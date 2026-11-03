@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }}</title>
+</head>
+<body>
+    <main>
+        <h1>{{ $title }}</h1>
+        <p>Nama: {{ auth()->user()->name }}</p>
+        <p>Peran: {{ auth()->user()->role->label() }}</p>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit">Keluar</button>
+        </form>
+    </main>
+</body>
+</html>

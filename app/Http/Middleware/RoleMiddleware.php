@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Middleware;
 
 use App\Enums\UserRole;
@@ -10,36 +9,20 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     * @param  string  ...$roles
-     */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
-
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
-
-        if (!$user->is_active) {
+        if (! $user->isActive()) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-
-            return redirect()->route('login')->with('error', 'Akun Anda dinonaktifkan. Silakan hubungi pihak tata usaha.');
+            return redirect()->route('login')->withErrors(['email' => 'Akun Anda dinonaktifkan. Silakan hubungi pihak madrasah.']);
         }
-
-        // Get user's role string value
-        $userRole = $user->role instanceof UserRole ? $user->role->value : (string) $user->role;
-
-        // Check against allowed roles
-        if (!in_array($userRole, $roles)) {
-            abort(403, 'Akses Ditolak. Anda tidak memiliki izin untuk mengakses halaman ini.');
-        }
-
+        $allowed = array_filter(array_map(fn (string $role) => UserRole::tryFrom($role), $roles));
+        abort_unless(in_array($user->role, $allowed, true), 403, 'Anda tidak memiliki izin untuk mengakses halaman ini.');
         return $next($request);
     }
 }

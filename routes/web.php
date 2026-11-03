@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ClassroomController;
@@ -56,17 +57,11 @@ Route::get('/ppdb/dokumen/{document}', [SiswaPpdbController::class, 'viewDocumen
 |--------------------------------------------------------------------------
 */
 Route::get('/dashboard', function () {
-    $user = auth()->user();
-
-    if ($user->isSuperAdmin() || $user->isAdmin()) {
-        return redirect()->route('admin.dashboard');
-    }
-
-    if ($user->isGuru()) {
-        return redirect()->route('guru.dashboard');
-    }
-
-    return redirect()->route('siswa.dashboard');
+    return redirect()->route(match (auth()->user()->role) {
+        UserRole::SUPERADMIN, UserRole::ADMIN => 'admin.dashboard',
+        UserRole::GURU => 'guru.dashboard',
+        UserRole::SISWA => 'siswa.dashboard',
+    });
 })->middleware(['auth'])->name('dashboard');
 
 /*
@@ -74,7 +69,7 @@ Route::get('/dashboard', function () {
 | Profile Akun Breeze Standar
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\IndonesianAuthMessages::class])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -86,20 +81,27 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::view('/', 'dashboard-placeholder', ['title' => 'Dasbor Admin'])->name('dashboard');
 
     // Berita & Pengumuman
     Route::resource('announcements', AnnouncementController::class)->except(['show']);
 
     // Master Data Akademik & PPDB
-    Route::resource('academic-years', AcademicYearController::class)->except(['show']);
-    Route::patch('academic-years/{academicYear}/activate', [AcademicYearController::class, 'activate'])->name('academic-years.activate');
-
-    Route::resource('classrooms', ClassroomController::class)->except(['show']);
-    Route::resource('ppdb-waves', PpdbWaveController::class)->except(['show']);
-    Route::resource('ppdb-tracks', PpdbTrackController::class)->except(['show']);
+    Route::resource('academic-years', AcademicYearController::class)->only(['index']);
+    Route::resource('classrooms', ClassroomController::class)->only(['index']);
+    Route::resource('ppdb-waves', PpdbWaveController::class)->only(['index']);
+    Route::resource('ppdb-tracks', PpdbTrackController::class)->only(['index']);
     Route::get('ppdb-quotas', [PpdbQuotaController::class, 'index'])->name('ppdb-quotas.index');
-    Route::post('ppdb-quotas', [PpdbQuotaController::class, 'update'])->name('ppdb-quotas.update');
+    Route::resource('spp-tariffs', SppTariffController::class)->only(['index']);
+
+    Route::middleware('role:superadmin')->group(function () {
+        Route::resource('academic-years', AcademicYearController::class)->except(['index', 'show']);
+        Route::patch('academic-years/{academicYear}/activate', [AcademicYearController::class, 'activate'])->name('academic-years.activate');
+        Route::resource('classrooms', ClassroomController::class)->except(['index', 'show']);
+        Route::resource('ppdb-waves', PpdbWaveController::class)->except(['index', 'show']);
+        Route::resource('ppdb-tracks', PpdbTrackController::class)->except(['index', 'show']);
+        Route::post('ppdb-quotas', [PpdbQuotaController::class, 'update'])->name('ppdb-quotas.update');
+    });
     Route::resource('teachers', TeacherController::class)->except(['show']);
 
     // Manajemen Santri (Data Hasil Konversi PPDB)
@@ -136,7 +138,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
 
     // Khusus Superadmin: Tarif SPP, Void Pembayaran, Pengguna Sistem, Profil Sekolah & Galeri
     Route::middleware('role:superadmin')->group(function () {
-        Route::resource('spp-tariffs', SppTariffController::class)->except(['show']);
+        Route::resource('spp-tariffs', SppTariffController::class)->except(['index', 'show']);
         Route::post('spp/payments/{sppPayment}/void', [SppPaymentController::class, 'void'])->name('spp-payments.void');
 
         Route::resource('users', UserController::class)->except(['show']);
@@ -152,7 +154,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
-    Route::get('/', [GuruDashboardController::class, 'index'])->name('dashboard');
+    Route::view('/', 'dashboard-placeholder', ['title' => 'Dasbor Guru'])->name('dashboard');
 
     // Rombongan Belajar / Kelas Binaan Guru
     Route::get('classes', [GuruClassroomController::class, 'index'])->name('classes.index');
@@ -166,7 +168,7 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->group(function () {
-    Route::get('/', [SiswaDashboardController::class, 'index'])->name('dashboard');
+    Route::view('/', 'dashboard-placeholder', ['title' => 'Dasbor Siswa'])->name('dashboard');
 
     // Portal Calon Siswa / Pendaftar PPDB
     Route::prefix('ppdb')->name('ppdb.')->group(function () {

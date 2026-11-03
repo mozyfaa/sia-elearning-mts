@@ -12,6 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectUsersTo(fn (Request $request) => route(match ($request->user()->role) {
+            \App\Enums\UserRole::SUPERADMIN, \App\Enums\UserRole::ADMIN => 'admin.dashboard',
+            \App\Enums\UserRole::GURU => 'guru.dashboard',
+            \App\Enums\UserRole::SISWA => 'siswa.dashboard',
+        }));
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'student.active' => \App\Http\Middleware\StudentActiveMiddleware::class,

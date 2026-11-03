@@ -1,36 +1,24 @@
 <?php
-
 namespace App\Http\Middleware;
 
+use App\Enums\StudentStatus;
+use App\Enums\UserRole;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class StudentActiveMiddleware
 {
-    /**
-     * Handle an incoming request.
-     * Only allow students who have an active student record to access academic/SPP features.
-     */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
-
-        if (!$user->isSiswa()) {
-            abort(403, 'Hanya siswa yang dapat mengakses fitur ini.');
+        abort_unless($user->role === UserRole::SISWA, 403, 'Hanya siswa yang dapat mengakses fitur ini.');
+        if ($user->student()->first()?->status !== StudentStatus::ACTIVE) {
+            return redirect()->route('siswa.ppdb.index')->with('warning', 'Fitur ini hanya tersedia bagi siswa aktif.');
         }
-
-        // Must have an active student record
-        $student = $user->student;
-        if (!$student || !$student->isActive()) {
-            return redirect()->route('siswa.ppdb.index')
-                ->with('warning', 'Fitur Tagihan SPP & Profil Akademik hanya dapat diakses setelah berkas pendaftaran Anda diverifikasi dan resmi diterima sebagai siswa aktif.');
-        }
-
         return $next($request);
     }
 }
