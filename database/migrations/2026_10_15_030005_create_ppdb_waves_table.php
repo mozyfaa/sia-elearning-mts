@@ -14,7 +14,8 @@ return new class extends Migration {
             $table->date('start_date');
             $table->date('end_date');
             $table->boolean('is_active')->default(false);
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->index(['academic_year_id', 'is_active']);
             $table->index(['start_date', 'end_date']);

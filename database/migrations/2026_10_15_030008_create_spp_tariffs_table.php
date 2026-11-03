@@ -13,7 +13,8 @@ return new class extends Migration {
             $table->foreignId('ppdb_wave_id')->constrained('ppdb_waves')->restrictOnDelete()->cascadeOnUpdate();
             $table->foreignId('ppdb_track_id')->constrained('ppdb_tracks')->restrictOnDelete()->cascadeOnUpdate();
             $table->unsignedInteger('amount_per_month');
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['academic_year_id', 'ppdb_wave_id', 'ppdb_track_id'], 'uk_spp_tariffs_year_wave_track');
         });

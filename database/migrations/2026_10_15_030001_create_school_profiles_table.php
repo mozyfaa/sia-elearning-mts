@@ -32,7 +32,8 @@ return new class extends Migration {
             $table->string('treasurer_name', 150);
             $table->text('ppdb_requirements');
             $table->text('ppdb_flow');
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
         });
     }
 

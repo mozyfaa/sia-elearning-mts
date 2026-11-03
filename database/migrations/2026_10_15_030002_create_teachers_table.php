@@ -16,7 +16,8 @@ return new class extends Migration {
             $table->string('photo', 255)->nullable();
             $table->string('position', 100)->nullable();
             $table->boolean('show_on_profile')->default(true)->index();
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
         });
     }
 

@@ -19,7 +19,8 @@ return new class extends Migration {
             $table->boolean('is_published')->default(false);
             $table->timestamp('published_at')->nullable();
             $table->foreignId('author_id')->constrained('users')->restrictOnDelete()->cascadeOnUpdate();
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->index(['is_published', 'category', 'is_important', 'published_at'], 'idx_announcements_pub_cat');
         });

@@ -12,7 +12,8 @@ return new class extends Migration {
             $table->foreignId('ppdb_wave_id')->constrained('ppdb_waves')->restrictOnDelete()->cascadeOnUpdate();
             $table->foreignId('ppdb_track_id')->constrained('ppdb_tracks')->restrictOnDelete()->cascadeOnUpdate();
             $table->unsignedSmallInteger('quota')->default(0);
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['ppdb_wave_id', 'ppdb_track_id']);
         });

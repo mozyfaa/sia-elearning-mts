@@ -20,7 +20,8 @@ return new class extends Migration {
             $table->timestamp('voided_at')->nullable();
             $table->foreignId('voided_by')->nullable()->constrained('users')->nullOnDelete()->cascadeOnUpdate();
             $table->string('void_reason', 500)->nullable();
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->index(['paid_at', 'method']);
         });

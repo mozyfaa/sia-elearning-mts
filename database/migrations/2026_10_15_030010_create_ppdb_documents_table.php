@@ -22,7 +22,8 @@ return new class extends Migration {
             $table->string('original_name', 255);
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending')->index();
             $table->string('note', 500)->nullable();
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['ppdb_registration_id', 'type']);
         });

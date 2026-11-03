@@ -12,7 +12,8 @@ return new class extends Migration {
             $table->string('title', 150);
             $table->string('image', 255);
             $table->unsignedInteger('sort_order')->default(0)->index();
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
         });
     }
 

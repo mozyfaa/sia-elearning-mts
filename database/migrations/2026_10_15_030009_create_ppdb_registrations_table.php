@@ -53,7 +53,8 @@ return new class extends Migration {
             $table->foreignId('classroom_id')->nullable()->constrained('classrooms')->nullOnDelete()->cascadeOnUpdate();
             $table->timestamp('submitted_at')->nullable();
 
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->index(['academic_year_id', 'ppdb_wave_id', 'ppdb_track_id', 'status'], 'idx_ppdb_reg_filter');
         });

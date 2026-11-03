@@ -18,7 +18,8 @@ return new class extends Migration {
             $table->enum('status', ['unpaid', 'paid'])->default('unpaid');
             $table->timestamp('paid_at')->nullable();
             $table->foreignId('spp_payment_id')->nullable()->constrained('spp_payments')->nullOnDelete()->cascadeOnUpdate();
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['student_id', 'month', 'year']);
             $table->index(['academic_year_id', 'status']);

@@ -12,7 +12,8 @@ return new class extends Migration {
             $table->string('name', 100);
             $table->string('code', 30)->unique();
             $table->boolean('requires_kip')->default(false);
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
         });
     }
 

@@ -14,7 +14,8 @@ return new class extends Migration {
             $table->unsignedTinyInteger('grade_level')->index();
             $table->foreignId('homeroom_teacher_id')->nullable()->constrained('users')->nullOnDelete()->cascadeOnUpdate();
             $table->unsignedSmallInteger('capacity')->default(32);
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['academic_year_id', 'name']);
         });

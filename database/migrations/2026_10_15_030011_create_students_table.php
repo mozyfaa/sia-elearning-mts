@@ -29,7 +29,8 @@ return new class extends Migration {
             $table->foreignId('ppdb_wave_id')->nullable()->constrained('ppdb_waves')->nullOnDelete()->cascadeOnUpdate();
             $table->foreignId('ppdb_track_id')->nullable()->constrained('ppdb_tracks')->nullOnDelete()->cascadeOnUpdate();
             $table->enum('status', ['active', 'inactive'])->default('active');
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent()->useCurrentOnUpdate();
 
             $table->index(['classroom_id', 'status']);
             $table->index(['ppdb_wave_id', 'ppdb_track_id']);
