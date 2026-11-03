@@ -1,47 +1,25 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# AGENTS.md
+Proyek: SIA MTsS SA Raudhotut Tholibin Kembaran (Laravel + Breeze Blade + Tailwind v4, Laragon, MySQL sia_elearning_mts).
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+## Sumber acuan
+- prd.md: arsitektur & alur bisnis. design.md: UI/UX. sia-elearning-mts.txt: DDL final.
+- Jika konflik, DDL di sia-elearning-mts.txt menang.
+- Baca hanya file yang relevan dengan tahap berjalan.
 
-## Prerequisites
+## Konvensi
+- Kode, tabel, kolom, Model, Controller, Service, Route: bahasa Inggris.
+- Teks UI, pesan validasi, flash message: bahasa Indonesia.
+- Tailwind v4 dan token warna sesuai design.md, tanpa dark mode.
 
-Verify that PHP and Composer are available:
+## Aturan kerja
+- Kerjakan hanya tahap yang diminta; jangan sentuh file di luar cakupan.
+- Jangan menjalankan perintah destruktif (migrate:fresh, hapus file) kecuali diminta eksplisit di prompt.
 
-```sh
-php -v
-composer -V
-```
-
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+## Penutup setiap tahap (wajib)
+Periksa hasil sendiri, lalu tampilkan:
+STATUS: SELESAI | SEBAGIAN | GAGAL
+FILE DIBUAT/DIUBAH: daftar path
+KRITERIA: tiap kriteria [OK]/[TIDAK] + alasan singkat
+ERROR/PERINGATAN: isi, atau 'tidak ada'
+YANG BELUM: sisa pekerjaan, atau 'tidak ada'
+Jika bukan SELESAI, perbaiki dulu sebelum melapor. Lalu perbarui progress.md (maks 15 baris: tahap selesai, file kunci, keputusan teknis).
