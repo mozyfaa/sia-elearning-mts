@@ -1,9 +1,9 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
+    <div class="mb-4 text-sm text-muted">
         {{ __('Ini adalah area aman. Konfirmasikan kata sandi Anda sebelum melanjutkan.') }}
     </div>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <form x-data="{ submitting: false }" @submit="submitting = true" method="POST" action="{{ route('password.confirm') }}">
         @csrf
 
         <!-- Password -->
@@ -19,7 +19,7 @@
         </div>
 
         <div class="flex justify-end mt-4">
-            <x-primary-button>
+            <x-primary-button x-bind:disabled="submitting">
                 {{ __('Konfirmasi') }}
             </x-primary-button>
         </div>

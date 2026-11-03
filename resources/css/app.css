@@ -53,3 +53,15 @@ body { @apply bg-surface text-ink font-sans antialiased; }
   .table td { @apply border-t border-line px-4 py-3; }
   .table tbody tr:hover { @apply bg-surface; }
 }
+
+[x-cloak] { display: none !important; }
+@layer base {
+  html { color-scheme: light; }
+  body { min-width: 0; overflow-wrap: break-word; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+}
+@layer components {
+  .btn, .btn-primary, .btn-outline, .btn-ghost, .btn-danger, .btn-accent { min-height: 2.75rem; }
+  .badge-gold { @apply text-base font-bold; }
+}

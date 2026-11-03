@@ -6,20 +6,13 @@
     'description' => null,
     'badge' => null,
     'color' => 'primary',
-    'highlight' => false,
+    'highlight' => true,
 ])
 
 @php
     $displayTitle = $title ?? $label ?? '';
 
-    $colorClasses = match($color) {
-        'info' => 'bg-blue-50 text-blue-600 border-blue-200/60',
-        'danger' => 'bg-rose-50 text-rose-600 border-rose-200/60',
-        'warning' => 'bg-amber-50 text-amber-600 border-amber-200/60',
-        'success' => 'bg-emerald-50 text-emerald-600 border-emerald-200/60',
-        'neutral' => 'bg-slate-50 text-slate-600 border-slate-200/60',
-        default => 'bg-emerald-50 text-emerald-700 border-emerald-200/60',
-    };
+    $colorClasses = 'bg-secondary text-primary border-primary/10';
 @endphp
 
 <div class="{{ $highlight ? 'card-highlight' : 'card' }} flex flex-col justify-between">

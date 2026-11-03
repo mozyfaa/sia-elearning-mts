@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
+    <form x-data="{ submitting: false }" @submit="submitting = true" method="POST" action="{{ route('password.store') }}">
         @csrf
 
         <!-- Password Reset Token -->
@@ -31,7 +31,7 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
+            <x-primary-button x-bind:disabled="submitting">
                 {{ __('Atur Ulang Kata Sandi') }}
             </x-primary-button>
         </div>

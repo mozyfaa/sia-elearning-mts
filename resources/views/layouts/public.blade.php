@@ -1,17 +1,5 @@
 @php
-    $school = \App\Models\SchoolProfile::first() ?? new \App\Models\SchoolProfile([
-        'name' => 'MTs SA Raudhotut Tholibin Kembaran',
-        'official_name' => 'MTsS SA Raudhotut Tholibin Kembaran',
-        'npsn' => '20363426',
-        'school_status' => 'Swasta',
-        'founded_date' => '2010-10-20',
-        'accreditation' => 'B',
-        'accreditation_sk' => '137/BAP-SM/X/2014',
-        'address' => 'Jl. Pesantren RT 02 RW 07, Desa Dukuhwaluh, Kecamatan Kembaran, Kabupaten Banyumas, Jawa Tengah',
-        'email' => 'info@mtssaraudhotuttholibin.sch.id',
-        'phone' => '081228491234',
-        'service_hours' => 'Senin - Sabtu: 07.00 - 14.30 WIB',
-    ]);
+    $school = \App\Models\SchoolProfile::first() ?? new \App\Models\SchoolProfile(['name' => 'Madrasah']);
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -37,6 +25,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
+    @if($school->logo)<meta property="og:image" content="{{ asset('storage/'.$school->logo) }}">@endif
 </head>
 <body class="bg-surface text-ink font-sans antialiased flex flex-col min-h-screen">
     <x-toast />
@@ -87,7 +77,7 @@
                         Profil
                     </a>
                     <a href="{{ route('news.index') }}" class="px-3 py-2 text-sm font-semibold transition text-white/90 hover:text-white {{ request()->routeIs('news.*') ? 'border-b-2 border-accent text-white' : '' }}">
-                        Berita & Pengumuman
+                        Berita
                     </a>
                     <a href="{{ route('ppdb.info') }}" class="px-3 py-2 text-sm font-semibold transition text-white/90 hover:text-white {{ request()->routeIs('ppdb.info') ? 'border-b-2 border-accent text-white' : '' }}">
                         PPDB
@@ -99,13 +89,13 @@
                     @auth
                         <a href="{{ route('dashboard') }}" class="btn inline-flex items-center gap-1.5 border border-white/30 text-white hover:bg-white/10 py-2 text-xs font-semibold">
                             <x-icon name="user" class="size-4" />
-                            <span>Dashboard ({{ auth()->user()->name }})</span>
+                            <span>Dasbor ({{ auth()->user()->name }})</span>
                         </a>
                     @else
                         <a href="{{ route('login') }}" class="btn inline-flex items-center gap-1 border border-white/30 text-white hover:bg-white/10 py-2 text-xs font-semibold">
                             <span>Masuk</span>
                         </a>
-                        <a href="{{ route('ppdb.register') }}" class="btn-accent py-2 text-xs shadow-xs">
+                        <a href="{{ route('ppdb.register') }}" class="btn-accent py-2 shadow-xs">
                             <span>Daftar PPDB</span>
                         </a>
                     @endauth
@@ -117,7 +107,7 @@
                         type="button"
                         @click="mobileMenu = !mobileMenu"
                         class="p-2 text-white hover:bg-primary-dark rounded-lg focus:outline-none"
-                        aria-label="Buka menu navigasi"
+                        :aria-expanded="mobileMenu" aria-controls="menu-publik" aria-label="Buka menu navigasi"
                     >
                         <x-icon x-show="!mobileMenu" name="bars-3" class="size-6" />
                         <x-icon x-show="mobileMenu" name="x-mark" class="size-6" style="display: none;" />
@@ -128,7 +118,7 @@
 
         <!-- Mobile Drawer -->
         <div
-            x-show="mobileMenu"
+            id="menu-publik" x-show="mobileMenu"
             x-transition
             class="lg:hidden border-t border-white/15 bg-primary-dark px-4 py-4 space-y-2"
             style="display: none;"
@@ -144,7 +134,7 @@
                 Profil Madrasah
             </a>
             <a href="{{ route('news.index') }}" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-white hover:bg-primary {{ request()->routeIs('news.*') ? 'bg-primary' : '' }}">
-                Berita & Pengumuman
+                Berita
             </a>
             <a href="{{ route('ppdb.info') }}" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-white hover:bg-primary {{ request()->routeIs('ppdb.info') ? 'bg-primary' : '' }}">
                 Info & Kuota PPDB
@@ -153,7 +143,7 @@
             <div class="pt-3 border-t border-white/10 flex flex-col gap-2">
                 @auth
                     <a href="{{ route('dashboard') }}" class="btn bg-white text-primary hover:bg-white/90 w-full text-center py-2.5 font-bold">
-                        Buka Dashboard
+                        Buka Dasbor
                     </a>
                 @else
                     <a href="{{ route('ppdb.register') }}" class="btn-accent w-full text-center py-2.5 text-base font-bold shadow-md">
@@ -168,7 +158,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1">
+    <main class="min-w-0 flex-1">
         {{ $slot }}
     </main>
 
@@ -230,7 +220,7 @@
                         <div class="flex items-center gap-3">
                             @foreach($school->social_links as $platform => $link)
                                 <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" class="flex size-8 items-center justify-center rounded-lg bg-white/10 hover:bg-accent text-white transition text-xs font-bold uppercase" title="{{ ucfirst($platform) }}">
-                                    {{ substr($platform, 0, 2) }}
+                                    <x-icon name="arrow-right" /> <span class="sr-only">{{ ucfirst($platform) }}</span>
                                 </a>
                             @endforeach
                         </div>
@@ -245,5 +235,6 @@
             </div>
         </div>
     </footer>
+    @stack('scripts')
 </body>
 </html>

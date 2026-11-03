@@ -1,90 +1,13 @@
-@props([
-    'name',
-    'title' => 'Konfirmasi Aksi',
-    'message' => 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
-    'confirmText' => 'Ya, Lanjutkan',
-    'cancelText' => 'Batal',
-    'variant' => 'danger', // 'danger' | 'primary' | 'accent'
-])
-
-<div
-    x-data="{ open: false, targetForm: null, customData: null }"
-    x-on:open-modal.window="if ($event.detail.name === '{{ $name }}') { open = true; targetForm = $event.detail.form || null; customData = $event.detail.data || null; }"
-    x-on:close-modal.window="if ($event.detail.name === '{{ $name }}') { open = false; targetForm = null; }"
-    x-on:keydown.escape.window="open = false"
-    x-show="open"
-    class="relative z-50"
-    style="display: none;"
->
-    <!-- Backdrop -->
-    <div
-        x-show="open"
-        x-transition:enter="ease-out duration-300"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="ease-in duration-200"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        class="fixed inset-0 bg-ink/50 backdrop-blur-xs transition-opacity"
-        @click="open = false"
-    ></div>
-
-    <div class="fixed inset-0 z-10 overflow-y-auto">
-        <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-            <div
-                x-show="open"
-                x-transition:enter="ease-out duration-300"
-                x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                x-transition:leave="ease-in duration-200"
-                x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg p-6 border border-line"
-                @click.stop
-            >
-                <div class="flex items-start gap-4">
-                    <div class="flex size-11 shrink-0 items-center justify-center rounded-xl
-                        @if($variant === 'danger') bg-danger-soft text-danger
-                        @elseif($variant === 'accent') bg-warning-soft text-accent-dark
-                        @else bg-secondary text-primary @endif"
-                    >
-                        <x-icon name="{{ $variant === 'danger' ? 'trash' : 'exclamation-triangle' }}" class="size-6" />
-                    </div>
-
-                    <div class="flex-1">
-                        <h3 class="text-lg font-bold text-ink" id="modal-title">
-                            {{ $title }}
-                        </h3>
-                        <div class="mt-2 text-sm text-muted leading-relaxed">
-                            {{ $slot->isEmpty() ? $message : $slot }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <button
-                        type="button"
-                        @click="open = false"
-                        class="btn-ghost"
-                    >
-                        {{ $cancelText }}
-                    </button>
-
-                    <button
-                        type="button"
-                        @click="
-                            if (targetForm) {
-                                document.getElementById(targetForm)?.submit();
-                            } else {
-                                $dispatch('confirmed', { name: '{{ $name }}', data: customData });
-                            }
-                            open = false;
-                        "
-                        class="{{ $variant === 'danger' ? 'btn-danger' : ($variant === 'accent' ? 'btn-accent' : 'btn-primary') }}"
-                    >
-                        {{ $confirmText }}
-                    </button>
-                </div>
+@props(['name', 'title' => 'Konfirmasi Tindakan', 'message' => 'Apakah Anda yakin ingin melanjutkan tindakan ini?', 'confirmText' => 'Ya, Lanjutkan', 'cancelText' => 'Batal', 'variant' => 'danger'])
+<div x-data="confirmDialog(@js($name))" @open-modal.window="show($event.detail)" @close-modal.window="if (($event.detail?.name || $event.detail) === @js($name)) close()" @keydown.escape.window="if (open) close()" x-cloak x-show="open" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="{{ $name }}-title">
+    <div class="fixed inset-0 bg-ink/50" @click="close()" aria-hidden="true"></div>
+    <div class="relative flex min-h-full items-center justify-center p-4 pointer-events-none">
+        <div x-ref="panel" @keydown.tab="trap($event)" class="card pointer-events-auto w-full max-w-lg" x-transition>
+            <h2 id="{{ $name }}-title" class="text-xl font-bold">{{ $title }}</h2>
+            <div class="mt-3 text-sm leading-relaxed text-muted">{{ $slot->isEmpty() ? $message : $slot }}</div>
+            <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button x-ref="cancel" type="button" @click="close()" class="btn-ghost">{{ $cancelText }}</button>
+                <button type="button" @click="confirm()" class="{{ match ($variant) { 'primary' => 'btn-primary', 'accent' => 'btn-accent', default => 'btn-danger' } }}">{{ $confirmText }}</button>
             </div>
         </div>
     </div>

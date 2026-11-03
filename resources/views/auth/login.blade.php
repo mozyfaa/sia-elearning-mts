@@ -2,7 +2,7 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    <form x-data="{ submitting: false }" @submit="submitting = true" method="POST" action="{{ route('login') }}">
         @csrf
 
         <!-- Email Address -->
@@ -27,19 +27,19 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Ingat saya') }}</span>
+                <input id="remember_me" type="checkbox" class="rounded border-line text-primary shadow-sm focus:ring-primary" name="remember">
+                <span class="ms-2 text-sm text-muted">{{ __('Ingat saya') }}</span>
             </label>
         </div>
 
         <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
+                <a class="underline text-sm text-muted hover:text-ink rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary" href="{{ route('password.request') }}">
                     {{ __('Lupa kata sandi?') }}
                 </a>
             @endif
 
-            <x-primary-button class="ms-3">
+            <x-primary-button x-bind:disabled="submitting" class="ms-3">
                 {{ __('Masuk') }}
             </x-primary-button>
         </div>

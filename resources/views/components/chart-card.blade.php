@@ -21,6 +21,6 @@
     </div>
 
     <div class="relative w-full {{ $height }}">
-        <canvas id="{{ $id }}"></canvas>
+        <canvas id="{{ $id }}" role="img" aria-label="{{ $title }}">{{ $subtitle ?? $title }}</canvas>
     </div>
 </div>

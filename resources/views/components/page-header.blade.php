@@ -3,10 +3,10 @@
 <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
         @if(!empty($breadcrumbs))
-            <nav class="mb-1 flex items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
+            <nav class="mb-1 flex items-center gap-1.5 text-xs text-muted" aria-label="Jejak navigasi">
                 <a href="{{ route('dashboard') }}" class="hover:text-primary transition flex items-center gap-1">
                     <x-icon name="home" class="size-3.5" />
-                    <span>Dashboard</span>
+                    <span>Dasbor</span>
                 </a>
                 @foreach($breadcrumbs as $label => $url)
                     <x-icon name="chevron-right" class="size-3 text-slate-300" />

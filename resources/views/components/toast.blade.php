@@ -1,14 +1,14 @@
+@props(['message' => null, 'type' => 'success'])
 @php
-    $type = null;
-    $message = null;
 
-    if (session()->has('success')) {
+
+    if (!$message && session()->has('success')) {
         $type = 'success';
         $message = session('success');
-    } elseif (session()->has('error')) {
+    } elseif (!$message && session()->has('error')) {
         $type = 'error';
         $message = session('error');
-    } elseif (session()->has('warning')) {
+    } elseif (!$message && session()->has('warning')) {
         $type = 'warning';
         $message = session('warning');
     }
@@ -18,7 +18,7 @@
     <div
         x-data="{ show: true }"
         x-show="show"
-        x-init="setTimeout(() => show = false, 4500)"
+        x-init="setTimeout(() => show = false, 4000)"
         x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="opacity-0 translate-y-2 sm:translate-y-0 sm:translate-x-2"
         x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"

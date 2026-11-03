@@ -1,57 +1,18 @@
-@props([
-    'name',
-    'label',
-    'type' => 'text',
-    'value' => null,
-    'required' => false,
-    'help' => null,
-    'placeholder' => null,
-    'disabled' => false,
-])
-
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'required' => false, 'help' => null, 'placeholder' => null, 'disabled' => false])
+@php
+    $id = $attributes->get('id', $name);
+    $described = trim(($help ? $id.'-help ' : '').($errors->has($name) ? $id.'-error' : ''));
+    $control = $attributes->except(['id'])->class(['input', 'input-error' => $errors->has($name)])->merge(['aria-invalid' => $errors->has($name) ? 'true' : 'false', 'aria-describedby' => $described ?: null]);
+@endphp
 <div>
-    <label for="{{ $name }}" class="label">
-        {{ $label }}
-        @if($required)
-            <span class="text-danger">*</span>
-        @endif
-    </label>
-
+    <label for="{{ $id }}" class="label">{{ $label }} @if($required)<span class="text-danger" aria-hidden="true">*</span>@endif</label>
     @if($type === 'textarea')
-        <textarea
-            name="{{ $name }}"
-            id="{{ $name }}"
-            rows="{{ $attributes->get('rows', 3) }}"
-            {{ $disabled ? 'disabled' : '' }}
-            placeholder="{{ $placeholder }}"
-            {{ $attributes->merge(['class' => 'input ' . ($errors->has($name) ? 'input-error' : '')]) }}
-        >{{ old($name, $value) }}</textarea>
+        <textarea id="{{ $id }}" name="{{ $name }}" @required($required) @disabled($disabled) placeholder="{{ $placeholder }}" {{ $control }}>{{ old($name, $value) }}</textarea>
     @elseif($type === 'select')
-        <select
-            name="{{ $name }}"
-            id="{{ $name }}"
-            {{ $disabled ? 'disabled' : '' }}
-            {{ $attributes->merge(['class' => 'input ' . ($errors->has($name) ? 'input-error' : '')]) }}
-        >
-            {{ $slot }}
-        </select>
+        <select id="{{ $id }}" name="{{ $name }}" @required($required) @disabled($disabled) {{ $control }}>{{ $slot }}</select>
     @else
-        <input
-            type="{{ $type }}"
-            name="{{ $name }}"
-            id="{{ $name }}"
-            value="{{ old($name, $value) }}"
-            {{ $disabled ? 'disabled' : '' }}
-            placeholder="{{ $placeholder }}"
-            {{ $attributes->merge(['class' => 'input ' . ($errors->has($name) ? 'input-error' : '')]) }}
-        >
+        <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}" value="{{ in_array($type, ['password','file']) ? '' : old($name, $value) }}" @required($required) @disabled($disabled) placeholder="{{ $placeholder }}" {{ $control }}>
     @endif
-
-    @if($help)
-        <p class="help">{{ $help }}</p>
-    @endif
-
-    @error($name)
-        <p class="error-text">{{ $message }}</p>
-    @enderror
+    @if($help)<p id="{{ $id }}-help" class="help">{{ $help }}</p>@endif
+    @error($name)<p id="{{ $id }}-error" class="error-text">{{ $message }}</p>@enderror
 </div>

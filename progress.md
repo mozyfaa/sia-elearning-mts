@@ -1,12 +1,12 @@
 # Progress Proyek SIA & E-Learning MTs
 
-- Tahap 1/18: skema dan migrasi 16 tabel sesuai DDL selesai.
-- Tahap 2/18: model, relasi, enum, dan generator nomor selesai.
-- Tahap 3/18: seeder idempoten; akun utama `superadmin@mts.com`, `admin@mts.com`, `guru@mts.com`, `siswa@mts.com` memakai password `password`.
-- Seeder mereset password empat akun utama; data siswa contoh dan tagihan memakai generator dalam transaksi.
-- Tahap 4/18: login email, penolakan akun nonaktif, middleware role dan student.active selesai.
-- Route `/register` ditiadakan; login mengarah ke dasbor sesuai enum role; dasbor sementara memakai `resources/views/dashboard-placeholder.blade.php`.
-- Admin dapat melihat master akademik dan tarif, sedangkan perubahan dibatasi untuk superadmin.
-- Teks dan pesan validasi autentikasi/profil menggunakan bahasa Indonesia melalui view dan middleware.
-- Verifikasi: 5 pengujian HTTP, 83 asersi, termasuk empat akun, 403 lintas role, akun/siswa nonaktif dan validasi.
-- Integrasi lanjutan: controller pembayaran, view, dan ekspor lain masih membandingkan status/gender dengan string; sesuaikan dengan enum pada tahap terkait.
+- Tahap 1–3/18 selesai: skema, model/enum/generator, dan seeder idempoten.
+- Akun utama: superadmin/admin/guru/siswa `@mts.com`, password `password`; seeder mereset empat password tersebut.
+- Tahap 4/18 selesai: login email, role, akun nonaktif, dan dashboard sementara.
+- Tahap 5/18 selesai: token Tailwind v4, font Plus Jakarta Sans, 13 komponen, layout publik/dashboard/guest.
+- File kunci: `resources/css/app.css`, `resources/js/app.js`, `resources/views/components`, `resources/views/layouts`, dan dashboard-placeholder.
+- Layout komponen memakai include ke layout utama; sidebar mengikuti enum role dan status siswa aktif.
+- Badge memakai label enum; modal menangani fokus/konfirmasi; form, empty state, tanggal Hijriah, toast 4 detik dan loading konsisten.
+- `@apply` tombol/badge diekspansi agar kompatibel Tailwind v4; pipeline PostCSS tetap digunakan.
+- Verifikasi: build berhasil, 13 komponen dirender, 6 pengujian HTTP/107 asersi lulus, login diperiksa pada viewport 360px.
+- Integrasi lanjutan: controller pembayaran, view dan ekspor modul lain masih membutuhkan penyesuaian perbandingan status/gender ke enum.

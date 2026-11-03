@@ -5,7 +5,7 @@
 @endphp
 
 @if ($school && $school->logo && file_exists(public_path('storage/' . $school->logo)))
-    <img src="{{ asset('storage/' . $school->logo) }}" alt="Logo {{ $school->name }}" {{ $attributes->merge(['class' => $class . ' object-contain rounded-lg']) }}>
+    <img loading="lazy" src="{{ asset('storage/' . $school->logo) }}" alt="Logo {{ $school->name }}" {{ $attributes->merge(['class' => $class . ' object-contain rounded-lg']) }}>
 @else
     <div {{ $attributes->merge(['class' => $class . ' flex items-center justify-center rounded-xl bg-primary text-white shadow-xs shrink-0 font-bold']) }}>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-3/5 text-secondary">
