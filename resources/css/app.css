@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: #047857;        /* Emerald Green */
+  --color-primary-dark: #065f46;   /* hover/active */
+  --color-secondary: #ecfdf5;      /* Soft Mint */
+  --color-accent: #d97706;         /* Warm Gold */
+  --color-accent-dark: #b45309;    /* hover/active */
+  --color-surface: #f8fafc;        /* Clean Slate */
+  --color-ink: #0f172a;            /* Dark Slate */
+  --color-muted: #475569;          /* teks sekunder */
+  --color-line: #e2e8f0;           /* border */
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-warning-soft: #fffbeb;
+
+  --radius-card: 0.875rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 4px 12px rgb(15 23 42 / 0.06);
+}
+
+body { @apply bg-surface text-ink font-sans antialiased; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed bg-primary text-white hover:bg-primary-dark; }
+  .btn-accent  { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed bg-accent text-white hover:bg-accent-dark shadow-sm; }
+  .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed border border-primary text-primary hover:bg-secondary; }
+  .btn-ghost   { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed text-ink hover:bg-secondary; }
+  .btn-danger  { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed bg-danger text-white hover:bg-red-700; }
+  .btn-lg { @apply px-6 py-3 text-base; }
+
+  .card { @apply rounded-2xl border border-line bg-white p-4 shadow-card md:p-6; }
+  .card-highlight { @apply rounded-2xl bg-secondary p-4 md:p-6 border border-primary/10; }
+
+  .label { @apply mb-1 block text-sm font-medium text-ink; }
+  .input { @apply block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none; }
+  .input-error { @apply border-danger focus:border-danger focus:ring-danger/30; }
+  .help { @apply mt-1 text-sm text-muted; }
+  .error-text { @apply mt-1 text-sm text-danger; }
+
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .badge-success { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-secondary text-primary-dark; }
+  .badge-warning { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-warning-soft text-accent-dark; }
+  .badge-danger  { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-danger-soft text-danger; }
+  .badge-info    { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-700; }
+  .badge-gold    { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-accent text-white; }
+
+  .table-wrap { @apply overflow-x-auto rounded-2xl border border-line bg-white; }
+  .table { @apply w-full min-w-[40rem] text-left text-sm; }
+  .table th { @apply bg-secondary px-4 py-3 font-semibold text-primary-dark whitespace-nowrap; }
+  .table td { @apply border-t border-line px-4 py-3; }
+  .table tbody tr:hover { @apply bg-surface; }
+}

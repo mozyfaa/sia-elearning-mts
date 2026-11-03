@@ -1,0 +1,1542 @@
+Dokumentasi rancangan sistem ini disusun berdasarkan spesifikasi kebutuhan fungsional untuk portal publik, Penerimaan Peserta Didik Baru (PPDB), serta pencatatan pembayaran SPP bulanan MTsS SA Raudhotut Tholibin Kembaran.
+1. Use Case Diagram
+A. Identifikasi Aktor dan Hak Akses
+Tabel berikut merinci aktor yang berinteraksi dengan sistem beserta batasan hak aksesnya.
+Aktor
+Role Sistem
+Cakupan Akses Utama
+Batasan Akses
+Pengunjung Publik
+Guest
+Portal publik dan form PPDB
+Tanpa akses dashboard internal
+Siswa Pendaftar
+siswa
+Dashboard PPDB dan unggah berkas
+Terkunci dari menu SPP
+Siswa Aktif
+siswa
+Kartu SPP, kwitansi, profil akademik
+Hanya baca data milik sendiri
+Guru Wali Kelas
+guru
+Daftar siswa dan pantau SPP
+Hanya baca kelas ampuan sendiri
+Admin TU
+admin
+Operasional PPDB, SPP, berita, laporan
+Tanpa akses master dan void
+Superadmin
+superadmin
+Akses penuh, master, akun, void
+Tanpa batasan modul
+
+Penjelasan detail setiap aktor diuraikan pada poin berikut:
+Pengunjung Publik: Calon siswa atau masyarakat umum yang melihat informasi madrasah, berita, kuota PPDB, serta mengisi formulir pendaftaran awal tanpa login
+Siswa Pendaftar: Akun berstatus siswa yang terbentuk otomatis setelah registrasi PPDB untuk mengunggah berkas persyaratan dan memantau hasil seleksi.
+Siswa Aktif: Pendaftar yang telah dinyatakan lulus dan dikonversi ke tabel siswa sehingga dapat melihat tagihan SPP serta mengunduh kwitansi.
+Guru Wali Kelas: Pendidik yang ditugaskan mengampu rombongan belajar tertentu untuk memantau daftar siswa dan status tunggakan SPP kelasnya.
+Admin TU: Staf Tata Usaha yang memverifikasi berkas PPDB, meluluskan siswa, mencatat pembayaran SPP manual, dan mengekspor laporan Excel.
+Superadmin: Pengelola tertinggi yang mewarisi seluruh hak akses Admin TU ditambah manajemen akun, pengaturan master, profil madrasah, dan pembatalan kwitansi.
+B. Visualisasi Use Case Diagram (Mermaid)
+Diagram berikut menampilkan pemetaan visual interaksi antara aktor dan fitur sistem.
+
+
+
+Cuplikan kode
+flowchart LR
+    subgraph Aktor
+        G[Pengunjung Publik]
+        SP[Siswa Pendaftar]
+        SA[Siswa Aktif / Wali]
+        GR[Guru Wali Kelas]
+        AD[Admin TU]
+        SU[Superadmin]
+    end
+
+    subgraph Portal_Publik
+        UC1([Lihat Beranda, Profil & Berita])
+        UC2([Lihat Info & Kuota PPDB])
+        UC3([Daftar PPDB Online])
+        UC3A([Buat Akun Siswa Otomatis])
+    end
+
+    subgraph Portal_Siswa
+        UC4([Login & Kelola Sesi])
+        UC5([Edit Biodata & Unggah Berkas])
+        UC5A([Unggah Berkas KIP])
+        UC6([Ajukan Verifikasi & Cetak Bukti PPDB])
+        UC7([Lihat Tagihan & Unduh Kwitansi SPP])
+    end
+
+    subgraph Portal_Guru
+        UC8([Lihat Siswa & Status SPP Kelas Ampuan])
+    end
+
+    subgraph Panel_Admin_TU
+        UC9([Kelola Berita & Pengumuman])
+        UC10([Verifikasi Berkas & Keputusan PPDB])
+        UC10A([Konversi Siswa, NIS & 12 Tagihan SPP])
+        UC11([Kelola Data Siswa & Pindah Kelas])
+        UC12([Generate Tagihan & Input Bayar SPP])
+        UC13([Lihat Grafik & Export Laporan Excel])
+    end
+
+    subgraph Panel_Superadmin
+        UC14([Kelola Akun & Data Guru])
+        UC15([Kelola Master Tahun, Kelas, PPDB & Tarif])
+        UC16([Kelola Profil Madrasah & Galeri])
+        UC17([Batalkan / Void Pembayaran SPP])
+    end
+
+    G --> UC1
+    G --> UC2
+    G --> UC3
+    UC3 -. include .-> UC3A
+
+    SP --> UC4
+    SP --> UC5
+    UC5A -. extend .-> UC5
+    SP --> UC6
+
+    SA --> UC4
+    SA --> UC7
+
+    GR --> UC4
+    GR --> UC8
+
+    AD --> UC4
+    AD --> UC9
+    AD --> UC10
+    UC10 -. include .-> UC10A
+    AD --> UC11
+    AD --> UC12
+    AD --> UC13
+
+    SU -->|Mewarisi Akses| AD
+    SU --> UC14
+    SU --> UC15
+    SU --> UC16
+    SU --> UC17
+
+
+C. Source Code Use Case Diagram (PlantUML)
+Kode PlantUML berikut dapat diedit dan dirender pada editor PlantUML standar.
+
+
+
+Cuplikan kode
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadow false
+
+actor "Pengunjung Publik" as Guest
+actor "Siswa Pendaftar" as Applicant
+actor "Siswa Aktif / Wali" as Student
+actor "Guru (Wali Kelas)" as Teacher
+actor "Admin (Staf TU)" as Admin
+actor "Superadmin" as Superadmin
+
+Superadmin --|> Admin
+Student --|> Applicant
+
+rectangle "Sistem Informasi Akademik, PPDB & SPP MTs" {
+
+    package "Portal Publik" {
+        usecase "UC01: Lihat Beranda, Profil & Berita" as UC01
+        usecase "UC02: Lihat Informasi & Kuota PPDB" as UC02
+        usecase "UC03: Isi Form Pendaftaran PPDB" as UC03
+        usecase "UC03a: Buat Akun & Auto-Login" as UC03a
+    }
+
+    package "Autentikasi" {
+        usecase "UC04: Login Sistem" as UC04
+    }
+
+    package "Modul PPDB Siswa" {
+        usecase "UC05: Lihat Status & Edit Biodata PPDB" as UC05
+        usecase "UC06: Unggah Berkas Persyaratan" as UC06
+        usecase "UC06a: Unggah Kartu KIP" as UC06a
+        usecase "UC07: Kirim Verifikasi Berkas" as UC07
+        usecase "UC08: Cetak Bukti Pendaftaran PDF" as UC08
+    }
+
+    package "Modul Akademik & SPP Siswa" {
+        usecase "UC09: Lihat Profil & Kartu Tagihan SPP" as UC09
+        usecase "UC10: Lihat Riwayat & Unduh Kwitansi PDF" as UC10
+    }
+
+    package "Modul Wali Kelas" {
+        usecase "UC11: Pantau Siswa & Status SPP Kelas" as UC11
+    }
+
+    package "Modul Operasional Admin & TU" {
+        usecase "UC12: Kelola Berita & Pengumuman" as UC12
+        usecase "UC13: Verifikasi Berkas PPDB" as UC13
+        usecase "UC13a: Minta Perbaikan Berkas" as UC13a
+        usecase "UC14: Terima & Konversi Jadi Siswa" as UC14
+        usecase "UC14a: Generate NIS & 12 Tagihan SPP" as UC14a
+        usecase "UC15: Kelola Siswa & Penempatan Kelas" as UC15
+        usecase "UC16: Generate Tagihan SPP Massal/Manual" as UC16
+        usecase "UC17: Input Pembayaran SPP Manual" as UC17
+        usecase "UC17a: Generate Nomor & Cetak Kwitansi" as UC17a
+        usecase "UC18: Lihat Dashboard Grafik & Export Excel" as UC18
+    }
+
+    package "Modul Eksklusif Superadmin" {
+        usecase "UC19: CRUD Akun Pengguna & Data Guru" as UC19
+        usecase "UC20: CRUD Master Tahun, Kelas, Jalur & Tarif" as UC20
+        usecase "UC21: Kelola Profil Madrasah & Galeri" as UC21
+        usecase "UC22: Void / Batalkan Pembayaran SPP" as UC22
+    }
+}
+
+Guest --> UC01
+Guest --> UC02
+Guest --> UC03
+UC03 ..> UC03a : <<include>>
+
+Applicant --> UC05
+Applicant --> UC06
+UC06 <.. UC06a : <<extend>>\n(Jalur Afirmasi/KIP)
+Applicant --> UC07
+Applicant --> UC08
+
+Student --> UC09
+Student --> UC10
+
+Teacher --> UC11
+
+Admin --> UC12
+Admin --> UC13
+UC13 <.. UC13a : <<extend>>\n(Jika Berkas Ditolak)
+Admin --> UC14
+UC14 ..> UC14a : <<include>>
+Admin --> UC15
+Admin --> UC16
+Admin --> UC17
+UC17 ..> UC17a : <<include>>
+Admin --> UC18
+
+Superadmin --> UC19
+Superadmin --> UC20
+Superadmin --> UC21
+Superadmin --> UC22
+
+UC05 ..> UC04 : <<include>>
+UC09 ..> UC04 : <<include>>
+UC11 ..> UC04 : <<include>>
+UC13 ..> UC04 : <<include>>
+UC17 ..> UC04 : <<include>>
+UC19 ..> UC04 : <<include>>
+@enduml
+
+
+D. Deskripsi Use Case
+Tabel berikut menjelaskan fungsi setiap use case beserta relasi yang digunakan.
+
+Kode
+Nama Use Case
+Aktor Utama
+Relasi
+Deskripsi Singkat
+UC01
+Lihat Beranda, Profil & Berita
+Pengunjung
+Association
+Menampilkan profil madrasah, statistik realtime, galeri, dan berita.
+UC02
+Lihat Informasi & Kuota PPDB
+Pengunjung
+Association
+Menampilkan syarat, alur, jadwal gelombang, dan sisa kuota jalur.
+UC03
+Isi Form Pendaftaran PPDB
+Pengunjung
+Include UC03a
+Mengisi biodata, asal sekolah, orang tua, jalur, email, dan sandi.
+UC04
+Login Sistem
+Semua Role
+Include
+Memvalidasi kredensial email dan kata sandi serta mengarahkan dashboard.
+UC05
+Lihat Status & Edit Biodata
+Siswa Pendaftar
+Include UC04
+Memperbarui biodata selama status masih menunggu dokumen atau revisi.
+UC06
+Unggah Berkas Persyaratan
+Siswa Pendaftar
+Extend UC06a
+Mengunggah 5 berkas wajib ke penyimpanan privat maksimal 2 MB.
+UC07
+Kirim Verifikasi Berkas
+Siswa Pendaftar
+Association
+Mengubah status pendaftaran menjadi menunggu verifikasi panitia.
+UC08
+Cetak Bukti Pendaftaran PDF
+Siswa Pendaftar
+Association
+Mengunduh dokumen bukti registrasi PPDB resmi berformat PDF.
+UC09
+Lihat Profil & Kartu SPP
+Siswa Aktif
+Include UC04
+Menampilkan biodata siswa aktif dan 12 kartu status SPP bulanan.
+UC10
+Lihat Riwayat & Unduh Kwitansi
+Siswa Aktif
+Association
+Menampilkan daftar transaksi lunas dan mengunduh kwitansi PDF.
+UC11
+Pantau Siswa & SPP Kelas
+Guru Wali Kelas
+Include UC04
+Melihat daftar siswa kelas ampuan dan rekap tunggakan secara baca saja.
+UC12
+Kelola Berita & Pengumuman
+Admin, Superadmin
+Association
+Membuat, mengubah, mempublikasikan, dan menghapus artikel berita.
+UC13
+Verifikasi Berkas PPDB
+Admin, Superadmin
+Extend UC13a
+Memeriksa setiap dokumen pendaftar untuk disetujui atau diminta revisi.
+UC14
+Terima & Konversi Jadi Siswa
+Admin, Superadmin
+Include UC14a
+Meluluskan pendaftar ke kelas tujuan, membuat NIS, dan 12 tagihan SPP.
+UC15
+Kelola Siswa & Pindah Kelas
+Admin, Superadmin
+Association
+Mengelola biodata siswa aktif dan memindahkan rombongan belajar.
+UC16
+Generate Tagihan SPP
+Admin, Superadmin
+Association
+Membuat tagihan SPP bulanan secara massal idempoten maupun manual.
+UC17
+Input Pembayaran SPP Manual
+Admin, Superadmin
+Include UC17a
+Mencatat pelunasan multi-bulan via tunai, transfer, atau QRIS.
+UC18
+Lihat Grafik & Export Excel
+Admin, Superadmin
+Association
+Menampilkan grafik Chart.js dan mengunduh laporan SPP serta PPDB.
+UC19
+CRUD Akun & Data Guru
+Superadmin
+Include UC04
+Mengelola akun seluruh level role dan profil dewan guru.
+UC20
+CRUD Master Data & Tarif
+Superadmin
+Association
+Mengatur tahun ajaran, kelas, gelombang, jalur, kuota, dan tarif SPP.
+UC21
+Kelola Profil & Galeri
+Superadmin
+Association
+Mengubah identitas madrasah, logo, struktur organisasi, dan foto galeri.
+UC22
+Void Pembayaran SPP
+Superadmin
+Association
+Membatalkan kwitansi pembayaran dengan alasan wajib dan membuka tagihan.
+
+2. Activity Diagram
+A. Alur 1: Pendaftaran PPDB Online dan Unggah Berkas
+Alur ini menggambarkan proses calon siswa mendaftar dari halaman publik, pembuatan akun otomatis dalam satu transaksi database, hingga pengunggahan berkas wajib untuk diajukan ke panitia.
+
+
+
+Cuplikan kode
+flowchart TD
+    subgraph Calon_Siswa
+        A([Mulai]) --> B[Buka Halaman Info PPDB]
+        D -->|Ya| E[Isi Form Biodata, Jalur, Email & Password]
+        G -->|Tidak Valid| E
+        K --> L[Unggah 5 Berkas Wajib & KIP jika Afirmasi]
+        N -->|Belum Lengkap| L
+        N -->|Lengkap| O[Klik Kirim untuk Verifikasi]
+        Q --> R([Selesai])
+    end
+
+    subgraph Sistem
+        B --> C{Ada Gelombang Aktif?}
+        C -->|Tidak| C1[Tampilkan Pesan Pendaftaran Ditutup]
+        C1 --> R
+        C -->|Ya| D[Aktifkan Tombol Daftar PPDB]
+        E --> F[Validasi Input & Keunikan Email/NISN]
+        F --> G{Input Valid?}
+        G -->|Valid| H[DB Transaction: Buat User Role Siswa & Record PPDB]
+        H --> I[Generate Nomor PPDB & Auto-Login]
+        I --> J[Redirect ke Dashboard Siswa Pendaftar]
+        J --> K[Tampilkan Status Berkas Belum Lengkap]
+        L --> M[Simpan File ke Disk Local Privat]
+        M --> N{Semua Berkas Wajib Terunggah?}
+        O --> P[Ubah Status ke Waiting Verification & Isi submitted_at]
+        P --> Q[Tampilkan Tombol Unduh Bukti Pendaftaran PDF]
+    end
+
+
+
+
+
+Cuplikan kode
+@startuml
+|Calon Siswa|
+start
+:Buka halaman publik /ppdb;
+
+|Sistem|
+if (Gelombang PPDB aktif & dalam rentang tanggal?) then (Tidak)
+    :Tampilkan pesan "Pendaftaran belum dibuka/ditutup";
+    stop
+else (Ya)
+    :Tampilkan tombol "Daftar PPDB";
+endif
+
+|Calon Siswa|
+:Klik "Daftar PPDB" dan isi form
+(Biodata, Asal Sekolah, Ortu, Jalur, Email, Password);
+:Kirim formulir pendaftaran;
+
+|Sistem|
+:Validasi format input, keunikan Email & NISN (10 digit);
+while (Data valid?) is (Tidak)
+    :Kembalikan pesan error validasi bahasa Indonesia;
+    |Calon Siswa|
+    :Perbaiki isian formulir;
+    |Sistem|
+    :Validasi ulang input;
+endwhile (Ya)
+
+:Mulai DB Transaction;
+:Buat record tabel users (role = siswa);
+:Generate nomor pendaftaran (PPDB-YYYY-XXXX);
+:Buat record ppdb_registrations (status = pending_documents);
+:Commit DB Transaction;
+:Auto-login akun siswa & redirect ke /siswa/ppdb;
+
+|Calon Siswa|
+repeat
+    :Unggah berkas wajib (Akta, KK, Ijazah, Foto, Rapor)
+    dan KIP (jika jalur membutuhkan KIP);
+    |Sistem|
+    if (Format jpg/png/pdf & ukuran <= 2MB?) then (Ya)
+        :Simpan berkas ke disk privat (local) dengan nama acak;
+        :Simpan record ppdb_documents (status = pending);
+    else (Tidak)
+        :Tampilkan pesan error ukuran/format berkas;
+    endif
+    |Calon Siswa|
+repeat while (Seluruh berkas wajib sudah terunggah?) is (Belum)
+-> Sudah Lengkap;
+
+:Klik tombol "Kirim untuk Verifikasi";
+
+|Sistem|
+:Update status registrasi menjadi waiting_verification;
+:Set waktu submitted_at = sekarang;
+:Tampilkan toast sukses & tombol "Unduh Bukti Pendaftaran PDF";
+stop
+@enduml
+
+
+B. Alur 2: Verifikasi Berkas dan Konversi Otomatis Menjadi Siswa Aktif
+Alur ini memetakan pemeriksaan berkas oleh Admin TU hingga proses konversi satu klik yang membentuk data siswa, Nomor Induk Siswa (NIS), dan 12 bulan tagihan SPP.
+
+
+
+Cuplikan kode
+flowchart TD
+    subgraph Admin_TU
+        A([Mulai]) --> B[Buka Detail Pendaftar PPDB]
+        C --> D[Periksa Setiap Berkas: Setujui atau Tolak]
+        E -->|Ada Ditolak| F[Klik Minta Perbaikan + Catatan]
+        E -->|Semua Disetujui| H{Keputusan Akhir?}
+        H -->|Tolak| I[Klik Tolak Pendaftar + Catatan]
+        H -->|Terima| K[Pilih Kelas Tujuan & Klik Terima]
+    end
+
+    subgraph Sistem
+        B --> C[Tampilkan Biodata & Pratinjau Berkas Privat]
+        D --> E{Status Seluruh Berkas?}
+        F --> G[Ubah Status Registrasi ke Revision]
+        G --> Z([Selesai])
+        I --> J[Ubah Status Registrasi ke Rejected]
+        J --> Z
+        K --> L{Cek Sisa Kuota Jalur & Tarif SPP}
+        L -->|Kuota Penuh / Tarif Belum Ada| M[Batalkan & Tampilkan Pesan Error]
+        M --> Z
+        L -->|Tersedia| N[DB Transaction: Set Accepted & Buat Record Students]
+        N --> O[Generate NIS Unik & 12 Tagihan SPP Bulanan]
+        O --> P[Buka Akses Menu SPP Akun Siswa]
+        P --> Z
+    end
+
+
+
+
+
+Cuplikan kode
+@startuml
+|Admin TU / Superadmin|
+start
+:Buka daftar pendaftar PPDB (/admin/ppdb/registrations);
+:Pilih pendaftar berstatus waiting_verification;
+
+|Sistem|
+:Tampilkan biodata lengkap dan pratinjau berkas dari disk privat;
+
+|Admin TU / Superadmin|
+:Periksa setiap berkas (Setujui atau Tolak disertai catatan);
+
+|Sistem|
+if (Ada berkas yang ditolak?) then (Ya)
+    |Admin TU / Superadmin|
+    :Klik tombol "Minta Perbaikan";
+    |Sistem|
+    :Update status registrasi menjadi revision;
+    :Tampilkan catatan perbaikan di dashboard pendaftar;
+    stop
+else (Semua Berkas Approved)
+    :Aktifkan tombol keputusan ("Tolak" & "Terima & Jadikan Siswa");
+endif
+
+|Admin TU / Superadmin|
+if (Keputusan Seleksi?) then (Tolak)
+    :Isi catatan penolakan & konfirmasi modal;
+    |Sistem|
+    :Update status registrasi menjadi rejected;
+    :Simpan decided_by dan decided_at;
+    stop
+else (Terima & Jadikan Siswa)
+    :Pilih kelas tujuan (classroom_id) & konfirmasi modal;
+endif
+
+|Sistem|
+:Mulai DB Transaction dengan Row Lock;
+if (Jumlah accepted pada Gelombang & Jalur < Kuota?) then (Tidak / Penuh)
+    :Rollback Transaction;
+    :Tampilkan error "Kuota jalur pada gelombang ini sudah penuh";
+    stop
+else (Ya)
+endif
+
+if (Tarif SPP untuk Tahun Ajaran, Gelombang & Jalur sudah diatur?) then (Belum)
+    :Rollback Transaction;
+    :Tampilkan error "Tarif SPP belum diatur";
+    stop
+else (Sudah Ada)
+    :Update ppdb_registrations (status = accepted, classroom_id, decided_by, decided_at);
+    :Generate NIS unik via NisGenerator ({Tahun}{Urut 4 Digit});
+    :Salin biodata pendaftar ke tabel students (status = active);
+    :Generate 12 record spp_bills (Juli-Juni) sesuai nominal spp_tariffs;
+    :Commit DB Transaction;
+    :Tampilkan toast sukses & aktifkan akses penuh menu SPP bagi akun siswa;
+    stop
+endif
+@enduml
+
+
+C. Alur 3: Pencatatan Pembayaran SPP Bulanan Manual dan Cetak Kwitansi
+Alur ini menangani pencatatan pembayaran multi-bulan di loket TU tanpa payment gateway beserta penguncian baris database untuk mencegah pembayaran ganda.
+
+
+
+Cuplikan kode
+flowchart TD
+    subgraph Admin_TU
+        A([Mulai]) --> B[Cari Siswa berdasarkan NIS atau Nama]
+        D --> E[Centang 1 atau Beberapa Bulan Tagihan Unpaid]
+        F --> G[Pilih Metode Tunai/TF/QRIS, Tanggal & Bukti Opsional]
+        G --> H[Klik Simpan Pembayaran]
+        M --> N[Klik Cetak Kwitansi PDF]
+    end
+
+    subgraph Sistem
+        B --> C[Ambil Daftar Tagihan SPP Berstatus Unpaid]
+        C --> D[Tampilkan Kartu Checklist Bulan & Nominal]
+        E --> F[Hitung Total Pembayaran Otomatis]
+        H --> I[DB Transaction: Lock Baris Tagihan Terpilih]
+        I --> J{Ada Tagihan Sudah Paid?}
+        J -->|Ya| K[Rollback & Tampilkan Pesan Tagihan Sudah Lunas]
+        K --> P([Selesai])
+        J -->|Tidak| L[Generate Nomor Kwitansi & Simpan spp_payments]
+        L --> M[Update spp_bills ke Paid & Tautkan spp_payment_id]
+        N --> O[Sanitasi Nama File & Render PDF A5 Landscape via DomPDF]
+        O --> P
+    end
+
+
+
+
+
+Cuplikan kode
+@startuml
+|Admin TU / Superadmin|
+start
+:Buka form input pembayaran SPP (/admin/spp/payments/create);
+:Cari siswa berdasarkan NIS atau Nama;
+
+|Sistem|
+:Cari data siswa aktif dan muat daftar spp_bills berstatus unpaid;
+:Tampilkan daftar tagihan beserta badge Belum Lunas / Menunggak;
+
+|Admin TU / Superadmin|
+:Centang satu atau beberapa bulan tagihan sekaligus (tanpa cicilan);
+
+|Sistem|
+:Kalkulasi total nominal tagihan terpilih secara realtime;
+
+|Admin TU / Superadmin|
+:Pilih metode bayar (Tunai / Transfer / QRIS);
+:Isi tanggal bayar, catatan, dan unggah foto bukti (opsional);
+:Klik "Simpan Pembayaran";
+
+|Sistem|
+:Validasi input form dan file bukti (maks 2MB);
+:Mulai DB Transaction;
+:Lock baris spp_bills terpilih (SELECT ... FOR UPDATE);
+
+if (Salah satu tagihan sudah berstatus paid?) then (Ya)
+    :Rollback Transaction;
+    :Tampilkan pesan error "Tagihan bulan terpilih sudah dibayar";
+    stop
+else (Masih Unpaid)
+    :Generate nomor kwitansi via ReceiptNumberGenerator (KW/YYYY/MM/XXXX);
+    :Simpan foto bukti ke disk privat (jika ada);
+    :Buat record spp_payments;
+    :Update seluruh spp_bills terpilih (status = paid, paid_at, spp_payment_id);
+    :Commit DB Transaction;
+    :Tampilkan toast sukses & tombol "Cetak Kwitansi";
+endif
+
+|Admin TU / Superadmin|
+:Klik tombol "Cetak Kwitansi";
+
+|Sistem|
+:Ambil data kop dari school_profiles dan rincian pembayaran;
+:Ganti karakter "/" menjadi "-" pada nama file PDF;
+:Render view pdf.spp-receipt ukuran A5 Landscape dengan DomPDF;
+:Stream file PDF ke browser;
+stop
+@enduml
+
+
+D. Alur 4: Pembatalan (Void) Pembayaran SPP oleh Superadmin
+Alur ini memetakan proses pembatalan transaksi kwitansi SPP yang keliru oleh Superadmin dan pengembalian status bulan tagihan menjadi belum lunas.
+
+
+
+Cuplikan kode
+flowchart TD
+    subgraph Superadmin
+        A([Mulai]) --> B[Buka Detail Pembayaran SPP]
+        B --> C[Klik Tombol Void / Batalkan Pembayaran]
+        C --> D[Isi Alasan Pembatalan Wajib pada Modal Konfirmasi]
+    end
+
+    subgraph Sistem
+        D --> E{Validasi Role & Status Void}
+        E -->|Sudah Void / Bukan Superadmin| F[Tolak Aksi & Tampilkan Pesan Error]
+        F --> I([Selesai])
+        E -->|Valid| G[DB Transaction: Isi voided_at, voided_by, void_reason]
+        G --> H[Kembalikan spp_bills Terkait ke Unpaid & Kosongkan spp_payment_id]
+        H --> H1[Nonaktifkan Pencetakan Kwitansi Void]
+        H1 --> I
+    end
+
+
+
+
+
+Cuplikan kode
+@startuml
+|Superadmin|
+start
+:Buka detail transaksi pembayaran SPP (/admin/spp/payments/{id});
+:Klik tombol "Batalkan (Void) Pembayaran";
+:Masukkan alasan pembatalan (void_reason) pada modal konfirmasi;
+:Kirim konfirmasi pembatalan;
+
+|Sistem|
+if (User adalah Superadmin & transaksi belum di-void?) then (Tidak)
+    :Tolak permintaan (403 Forbidden / Error Validasi);
+    stop
+else (Ya)
+    :Mulai DB Transaction;
+    :Update spp_payments (isi voided_at, voided_by, void_reason);
+    :Update seluruh spp_bills terkait (status = unpaid, paid_at = null, spp_payment_id = null);
+    :Commit DB Transaction;
+    :Blokir akses cetak PDF untuk nomor kwitansi tersebut;
+    :Tampilkan toast "Pembayaran berhasil dibatalkan";
+    stop
+endif
+@enduml
+
+
+3. Entity Relationship Diagram (ERD)
+A. Penerapan Normalisasi hingga 3NF
+Struktur basis data telah dinormalisasi hingga bentuk normal ketiga (3NF) dengan rincian sebagai berikut:
+Bentuk Normal Pertama (1NF): Setiap atribut bernilai atomik; dokumen pendaftaran dipisah ke tabel ppdb_documents dan tagihan 12 bulan dipisah ke tabel spp_bills.
+Bentuk Normal Kedua (2NF): Relasi Many-to-Many antara gelombang dan jalur PPDB dipecah menjadi tabel asosiatif ppdb_quotas serta matriks tarif spp_tariffs.
+Bentuk Normal Ketiga (3NF): Tidak ada ketergantungan transitif; label status tunggakan SPP dihitung dinamis dari kolom status dan due_date tanpa kolom redundan.
+B. Visualisasi ERD Notasi Crow's Foot (Mermaid)
+Diagram berikut menggambarkan seluruh 16 entitas beserta atribut kunci dan kardinalitas Crow's Foot.
+
+
+
+Cuplikan kode
+erDiagram
+    users ||--o| teachers : "memiliki profil guru"
+    users ||--o| ppdb_registrations : "mendaftar sebagai"
+    users ||--o| students : "menjadi akun siswa"
+    users ||--o{ classrooms : "mengampu wali kelas"
+    users ||--o{ ppdb_registrations : "memutuskan seleksi"
+    users ||--o{ spp_payments : "menerima pembayaran"
+    users ||--o{ spp_payments : "membatalkan void"
+    users ||--o{ announcements : "menulis berita"
+
+    academic_years ||--o{ classrooms : "memiliki rombel"
+    academic_years ||--o{ ppdb_waves : "membuka gelombang"
+    academic_years ||--o{ spp_tariffs : "menentukan tarif"
+    academic_years ||--o{ ppdb_registrations : "menerima pendaftar"
+    academic_years ||--o{ students : "tahun masuk siswa"
+    academic_years ||--o{ spp_bills : "periode tagihan"
+
+    ppdb_waves ||--o{ ppdb_quotas : "mengatur kuota"
+    ppdb_tracks ||--o{ ppdb_quotas : "memiliki kuota"
+
+    ppdb_waves ||--o{ spp_tariffs : "tarif gelombang"
+    ppdb_tracks ||--o{ spp_tariffs : "tarif jalur"
+
+    ppdb_waves ||--o{ ppdb_registrations : "gelombang daftar"
+    ppdb_tracks ||--o{ ppdb_registrations : "jalur daftar"
+    classrooms ||--o{ ppdb_registrations : "penempatan awal"
+
+    ppdb_registrations ||--o{ ppdb_documents : "melampirkan berkas"
+    ppdb_registrations ||--o| students : "dikonversi menjadi"
+
+    classrooms ||--o{ students : "menampung siswa"
+    ppdb_waves ||--o{ students : "asal gelombang"
+    ppdb_tracks ||--o{ students : "asal jalur"
+
+    students ||--o{ spp_bills : "memiliki tagihan"
+    students ||--o{ spp_payments : "melakukan pembayaran"
+    spp_payments ||--o{ spp_bills : "melunasi tagihan"
+
+    users {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        enum role
+        boolean is_active
+        string avatar
+    }
+
+    school_profiles {
+        bigint id PK
+        string name
+        string official_name
+        string npsn
+        string school_status
+        date founded_date
+        string accreditation
+        string accreditation_sk
+        string treasurer_name
+    }
+
+    teachers {
+        bigint id PK
+        bigint user_id FK,UK
+        string nip UK
+        string subject
+        string phone
+        boolean show_on_profile
+    }
+
+    academic_years {
+        bigint id PK
+        string name UK
+        date start_date
+        date end_date
+        boolean is_active
+    }
+
+    classrooms {
+        bigint id PK
+        bigint academic_year_id FK
+        string name
+        tinyint grade_level
+        bigint homeroom_teacher_id FK
+        smallint capacity
+    }
+
+    ppdb_waves {
+        bigint id PK
+        bigint academic_year_id FK
+        string name
+        date start_date
+        date end_date
+        boolean is_active
+    }
+
+    ppdb_tracks {
+        bigint id PK
+        string name
+        string code UK
+        boolean requires_kip
+    }
+
+    ppdb_quotas {
+        bigint id PK
+        bigint ppdb_wave_id FK
+        bigint ppdb_track_id FK
+        smallint quota
+    }
+
+    spp_tariffs {
+        bigint id PK
+        bigint academic_year_id FK
+        bigint ppdb_wave_id FK
+        bigint ppdb_track_id FK
+        int amount_per_month
+    }
+
+    ppdb_registrations {
+        bigint id PK
+        bigint user_id FK,UK
+        string registration_number UK
+        bigint academic_year_id FK
+        bigint ppdb_wave_id FK
+        bigint ppdb_track_id FK
+        string full_name
+        string nisn UK
+        string nik
+        enum status
+        bigint decided_by FK
+        bigint classroom_id FK
+    }
+
+    ppdb_documents {
+        bigint id PK
+        bigint ppdb_registration_id FK
+        enum type
+        string file_path
+        enum status
+    }
+
+    students {
+        bigint id PK
+        bigint user_id FK,UK
+        bigint ppdb_registration_id FK,UK
+        string nis UK
+        string nisn UK
+        string full_name
+        bigint classroom_id FK
+        bigint entry_academic_year_id FK
+        bigint ppdb_wave_id FK
+        bigint ppdb_track_id FK
+        enum status
+    }
+
+    spp_payments {
+        bigint id PK
+        string receipt_number UK
+        bigint student_id FK
+        int total_amount
+        enum method
+        date paid_at
+        bigint received_by FK
+        bigint voided_by FK
+    }
+
+    spp_bills {
+        bigint id PK
+        bigint student_id FK
+        bigint academic_year_id FK
+        tinyint month
+        smallint year
+        int amount
+        date due_date
+        enum status
+        bigint spp_payment_id FK
+    }
+
+    announcements {
+        bigint id PK
+        string title
+        string slug UK
+        enum category
+        boolean is_important
+        boolean is_published
+        bigint author_id FK
+    }
+
+    gallery_items {
+        bigint id PK
+        string title
+        string image
+        int sort_order
+    }
+
+
+C. Tabel Penjelasan Entitas
+Tabel berikut menjelaskan 16 entitas beserta kunci utama, kunci tamu, dan fungsinya di dalam sistem.
+
+No
+Nama Entitas
+Primary Key
+Foreign Key
+Fungsi Utama
+1
+users
+id
+-
+Menyimpan kredensial akun untuk 4 role pengguna.
+2
+school_profiles
+id
+-
+Menyimpan identitas tunggal madrasah dan kop dokumen.
+3
+teachers
+id
+user_id
+Menyimpan biodata guru, NIP, mapel, dan tampil profil.
+4
+academic_years
+id
+-
+Menyimpan periode tahun ajaran dan status aktif.
+5
+classrooms
+id
+academic_year_id, homeroom_teacher_id
+Menyimpan data kelas VII-IX, wali kelas, dan kapasitas.
+6
+ppdb_waves
+id
+academic_year_id
+Menyimpan jadwal gelombang pendaftaran PPDB.
+7
+ppdb_tracks
+id
+-
+Menyimpan jalur seleksi PPDB dan syarat KIP.
+8
+ppdb_quotas
+id
+ppdb_wave_id, ppdb_track_id
+Tabel penghubung kuota per gelombang dan jalur.
+9
+spp_tariffs
+id
+academic_year_id, ppdb_wave_id, ppdb_track_id
+Tabel penghubung matriks nominal tarif SPP bulanan.
+10
+ppdb_registrations
+id
+user_id, academic_year_id, ppdb_wave_id, ppdb_track_id, decided_by, classroom_id
+Menyimpan formulir pendaftaran calon siswa dan status seleksi.
+11
+ppdb_documents
+id
+ppdb_registration_id
+Menyimpan berkas unggahan PPDB dan status verifikasi item.
+12
+students
+id
+user_id, ppdb_registration_id, classroom_id, entry_academic_year_id, ppdb_wave_id, ppdb_track_id
+Menyimpan data induk siswa aktif hasil konversi PPDB.
+13
+spp_payments
+id
+student_id, received_by, voided_by
+Menyimpan transaksi kwitansi pembayaran SPP dan data void.
+14
+spp_bills
+id
+student_id, academic_year_id, spp_payment_id
+Menyimpan tagihan SPP per bulan untuk setiap siswa.
+15
+announcements
+id
+author_id
+Menyimpan artikel berita dan pengumuman portal publik.
+16
+gallery_items
+id
+-
+Menyimpan koleksi foto dokumentasi kegiatan madrasah.
+
+D. Tabel Penjelasan Relasi dan Kardinalitas
+Tabel berikut memetakan kardinalitas relasi antar-entitas beserta aturan integritas referensialnya.
+
+Entitas Induk
+Kardinalitas
+Entitas Anak
+Kunci Penghubung
+Aturan Bisnis
+users
+1 : 1
+teachers
+teachers.user_id
+Satu akun guru memiliki satu profil biodata guru.
+users
+1 : 1
+ppdb_registrations
+ppdb_registrations.user_id
+Satu akun pendaftar hanya memiliki satu data registrasi.
+users
+1 : 1
+students
+students.user_id
+Satu akun siswa aktif terhubung ke satu biodata siswa.
+ppdb_registrations
+1 : 1
+students
+students.ppdb_registration_id
+Satu registrasi yang diterima dikonversi menjadi satu siswa.
+ppdb_registrations
+1 : N
+ppdb_documents
+ppdb_documents.ppdb_registration_id
+Satu pendaftar mengunggah hingga 6 jenis berkas dokumen.
+academic_years
+1 : N
+classrooms
+classrooms.academic_year_id
+Satu tahun ajaran memiliki banyak rombongan belajar.
+users
+1 : N
+classrooms
+classrooms.homeroom_teacher_id
+Satu guru dapat menjadi wali kelas pada rombel.
+classrooms
+1 : N
+students
+students.classroom_id
+Satu rombel menampung banyak siswa aktif sesuai kapasitas.
+ppdb_waves
+1 : N
+ppdb_quotas
+ppdb_quotas.ppdb_wave_id
+Satu gelombang memiliki kuota terpisah untuk tiap jalur.
+ppdb_tracks
+1 : N
+ppdb_quotas
+ppdb_quotas.ppdb_track_id
+Satu jalur pendaftaran memiliki kuota di tiap gelombang.
+students
+1 : N
+spp_bills
+spp_bills.student_id
+Satu siswa memiliki 12 tagihan SPP per tahun ajaran.
+students
+1 : N
+spp_payments
+spp_payments.student_id
+Satu siswa dapat memiliki banyak riwayat kwitansi pembayaran.
+spp_payments
+1 : N
+spp_bills
+spp_bills.spp_payment_id
+Satu kwitansi pembayaran dapat melunasi banyak bulan tagihan.
+users
+1 : N
+announcements
+announcements.author_id
+Satu admin dapat menulis banyak berita dan pengumuman.
+
+4. Database Schema (MySQL DDL)
+A. Ringkasan Aturan Constraint dan Foreign Key
+Seluruh tabel menggunakan mesin penyimpanan InnoDB dengan aturan integritas referensial berikut:
+Restrict On Delete: Diterapkan pada tabel master, siswa, tagihan, dan pembayaran guna mencegah penghapusan riwayat keuangan atau akademik.
+Cascade On Delete: Diterapkan khusus pada tabel ppdb_documents terhadap ppdb_registrations agar berkas ikut terhapus bila registrasi dihapus.
+Set Null On Delete: Diterapkan pada kolom opsional seperti homeroom_teacher_id, decided_by, voided_by, dan spp_payment_id.
+Composite Unique Constraint: Diterapkan pada pasangan kolom di classrooms, ppdb_quotas, spp_tariffs, ppdb_documents, dan spp_bills untuk menjamin proses idempoten.
+B. Script SQL DDL Lengkap (Siap Dijalankan di MySQL / phpMyAdmin)
+Script SQL berikut telah diurutkan berdasarkan hierarki dependensi tabel sehingga dapat dieksekusi langsung tanpa error:
+
+
+
+SQL
+-- =========================================================================
+-- DATABASE DDL: SISTEM INFORMASI AKADEMIK, PPDB & SPP MTs
+-- Target DBMS : MySQL 8.0+ / MariaDB 10.6+ (Laragon)
+-- =========================================================================
+
+CREATE DATABASE IF NOT EXISTS sia_elearning_mts
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE sia_elearning_mts;
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- -------------------------------------------------------------------------
+-- 1. Tabel: users
+-- -------------------------------------------------------------------------
+CREATE TABLE users (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    role ENUM('superadmin', 'admin', 'guru', 'siswa') NOT NULL DEFAULT 'siswa',
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    avatar VARCHAR(255) NULL DEFAULT NULL,
+    email_verified_at TIMESTAMP NULL DEFAULT NULL,
+    password VARCHAR(255) NOT NULL,
+    remember_token VARCHAR(100) NULL DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_users_email (email),
+    KEY idx_users_role_active (role, is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 2. Tabel: school_profiles (Single-Row Configuration)
+-- -------------------------------------------------------------------------
+CREATE TABLE school_profiles (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL DEFAULT 'MTs SA Raudhotut Tholibin Kembaran',
+    official_name VARCHAR(200) NOT NULL DEFAULT 'MTsS SA Raudhotut Tholibin Kembaran',
+    npsn VARCHAR(20) NOT NULL DEFAULT '20363426',
+    school_status VARCHAR(50) NOT NULL DEFAULT 'Swasta',
+    founded_date DATE NULL DEFAULT '2010-10-20',
+    logo VARCHAR(255) NULL DEFAULT NULL,
+    address TEXT NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    phone VARCHAR(30) NOT NULL,
+    service_hours VARCHAR(150) NOT NULL,
+    social_links JSON NULL DEFAULT NULL,
+    welcome_message TEXT NOT NULL,
+    headmaster_name VARCHAR(150) NOT NULL,
+    headmaster_photo VARCHAR(255) NULL DEFAULT NULL,
+    history TEXT NOT NULL,
+    vision TEXT NOT NULL,
+    mission TEXT NOT NULL,
+    org_structure_image VARCHAR(255) NULL DEFAULT NULL,
+    accreditation VARCHAR(10) NOT NULL DEFAULT 'B',
+    accreditation_sk VARCHAR(100) NULL DEFAULT '137/BAP-SM/X/2014',
+    treasurer_name VARCHAR(150) NOT NULL,
+    ppdb_requirements TEXT NOT NULL,
+    ppdb_flow TEXT NOT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 3. Tabel: teachers
+-- -------------------------------------------------------------------------
+CREATE TABLE teachers (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
+    nip VARCHAR(30) NULL DEFAULT NULL,
+    subject VARCHAR(100) NULL DEFAULT NULL,
+    phone VARCHAR(25) NULL DEFAULT NULL,
+    photo VARCHAR(255) NULL DEFAULT NULL,
+    position VARCHAR(100) NULL DEFAULT NULL,
+    show_on_profile TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_teachers_user_id (user_id),
+    UNIQUE KEY uk_teachers_nip (nip),
+    KEY idx_teachers_show_profile (show_on_profile),
+    CONSTRAINT fk_teachers_user_id
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 4. Tabel: academic_years
+-- -------------------------------------------------------------------------
+CREATE TABLE academic_years (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(20) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_academic_years_name (name),
+    KEY idx_academic_years_active (is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 5. Tabel: classrooms
+-- -------------------------------------------------------------------------
+CREATE TABLE classrooms (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(50) NOT NULL,
+    grade_level TINYINT UNSIGNED NOT NULL,
+    homeroom_teacher_id BIGINT UNSIGNED NULL DEFAULT NULL,
+    capacity SMALLINT UNSIGNED NOT NULL DEFAULT 32,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_classrooms_year_name (academic_year_id, name),
+    KEY idx_classrooms_homeroom (homeroom_teacher_id),
+    KEY idx_classrooms_grade (grade_level),
+    CONSTRAINT fk_classrooms_academic_year
+        FOREIGN KEY (academic_year_id) REFERENCES academic_years (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_classrooms_homeroom_teacher
+        FOREIGN KEY (homeroom_teacher_id) REFERENCES users (id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 6. Tabel: ppdb_waves
+-- -------------------------------------------------------------------------
+CREATE TABLE ppdb_waves (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_ppdb_waves_year_active (academic_year_id, is_active),
+    KEY idx_ppdb_waves_dates (start_date, end_date),
+    CONSTRAINT fk_ppdb_waves_academic_year
+        FOREIGN KEY (academic_year_id) REFERENCES academic_years (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 7. Tabel: ppdb_tracks
+-- -------------------------------------------------------------------------
+CREATE TABLE ppdb_tracks (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    code VARCHAR(30) NOT NULL,
+    requires_kip TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_ppdb_tracks_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 8. Tabel: ppdb_quotas (Associative Entity Wave x Track)
+-- -------------------------------------------------------------------------
+CREATE TABLE ppdb_quotas (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    ppdb_wave_id BIGINT UNSIGNED NOT NULL,
+    ppdb_track_id BIGINT UNSIGNED NOT NULL,
+    quota SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_ppdb_quotas_wave_track (ppdb_wave_id, ppdb_track_id),
+    KEY idx_ppdb_quotas_track (ppdb_track_id),
+    CONSTRAINT fk_ppdb_quotas_wave
+        FOREIGN KEY (ppdb_wave_id) REFERENCES ppdb_waves (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_ppdb_quotas_track
+        FOREIGN KEY (ppdb_track_id) REFERENCES ppdb_tracks (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 9. Tabel: spp_tariffs (Associative Entity Year x Wave x Track)
+-- -------------------------------------------------------------------------
+CREATE TABLE spp_tariffs (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    ppdb_wave_id BIGINT UNSIGNED NOT NULL,
+    ppdb_track_id BIGINT UNSIGNED NOT NULL,
+    amount_per_month INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_spp_tariffs_year_wave_track (academic_year_id, ppdb_wave_id, ppdb_track_id),
+    KEY idx_spp_tariffs_wave (ppdb_wave_id),
+    KEY idx_spp_tariffs_track (ppdb_track_id),
+    CONSTRAINT fk_spp_tariffs_academic_year
+        FOREIGN KEY (academic_year_id) REFERENCES academic_years (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_spp_tariffs_wave
+        FOREIGN KEY (ppdb_wave_id) REFERENCES ppdb_waves (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_spp_tariffs_track
+        FOREIGN KEY (ppdb_track_id) REFERENCES ppdb_tracks (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 10. Tabel: ppdb_registrations
+-- -------------------------------------------------------------------------
+CREATE TABLE ppdb_registrations (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
+    registration_number VARCHAR(30) NOT NULL,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    ppdb_wave_id BIGINT UNSIGNED NOT NULL,
+    ppdb_track_id BIGINT UNSIGNED NOT NULL,
+    full_name VARCHAR(150) NOT NULL,
+    nisn CHAR(10) NOT NULL,
+    nik CHAR(16) NOT NULL,
+    family_card_number CHAR(16) NOT NULL,
+    gender ENUM('L', 'P') NOT NULL,
+    birth_place VARCHAR(100) NOT NULL,
+    birth_date DATE NOT NULL,
+    address TEXT NOT NULL,
+    phone VARCHAR(25) NOT NULL,
+    previous_school VARCHAR(150) NOT NULL,
+    graduation_year YEAR NOT NULL,
+    report_average DECIMAL(5,2) NULL DEFAULT NULL,
+    father_name VARCHAR(150) NOT NULL,
+    father_job VARCHAR(100) NOT NULL,
+    mother_name VARCHAR(150) NOT NULL,
+    mother_job VARCHAR(100) NOT NULL,
+    guardian_name VARCHAR(150) NULL DEFAULT NULL,
+    guardian_phone VARCHAR(25) NOT NULL,
+    status ENUM('pending_documents', 'waiting_verification', 'revision', 'accepted', 'rejected') NOT NULL DEFAULT 'pending_documents',
+    admin_note TEXT NULL DEFAULT NULL,
+    decided_by BIGINT UNSIGNED NULL DEFAULT NULL,
+    decided_at TIMESTAMP NULL DEFAULT NULL,
+    classroom_id BIGINT UNSIGNED NULL DEFAULT NULL,
+    submitted_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_ppdb_reg_user_id (user_id),
+    UNIQUE KEY uk_ppdb_reg_number (registration_number),
+    UNIQUE KEY uk_ppdb_reg_nisn (nisn),
+    KEY idx_ppdb_reg_filter (academic_year_id, ppdb_wave_id, ppdb_track_id, status),
+    KEY idx_ppdb_reg_decided_by (decided_by),
+    KEY idx_ppdb_reg_classroom (classroom_id),
+    CONSTRAINT fk_ppdb_reg_user
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_ppdb_reg_academic_year
+        FOREIGN KEY (academic_year_id) REFERENCES academic_years (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_ppdb_reg_wave
+        FOREIGN KEY (ppdb_wave_id) REFERENCES ppdb_waves (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_ppdb_reg_track
+        FOREIGN KEY (ppdb_track_id) REFERENCES ppdb_tracks (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_ppdb_reg_decided_by
+        FOREIGN KEY (decided_by) REFERENCES users (id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_ppdb_reg_classroom
+        FOREIGN KEY (classroom_id) REFERENCES classrooms (id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 11. Tabel: ppdb_documents
+-- -------------------------------------------------------------------------
+CREATE TABLE ppdb_documents (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    ppdb_registration_id BIGINT UNSIGNED NOT NULL,
+    type ENUM('birth_certificate', 'family_card', 'diploma', 'photo', 'kip', 'report_card') NOT NULL,
+    file_path VARCHAR(255) NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    note VARCHAR(500) NULL DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_ppdb_docs_reg_type (ppdb_registration_id, type),
+    KEY idx_ppdb_docs_status (status),
+    CONSTRAINT fk_ppdb_docs_registration
+        FOREIGN KEY (ppdb_registration_id) REFERENCES ppdb_registrations (id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 12. Tabel: students
+-- -------------------------------------------------------------------------
+CREATE TABLE students (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
+    ppdb_registration_id BIGINT UNSIGNED NULL DEFAULT NULL,
+    nis VARCHAR(20) NOT NULL,
+    nisn CHAR(10) NOT NULL,
+    nik CHAR(16) NULL DEFAULT NULL,
+    full_name VARCHAR(150) NOT NULL,
+    gender ENUM('L', 'P') NOT NULL,
+    birth_place VARCHAR(100) NOT NULL,
+    birth_date DATE NOT NULL,
+    address TEXT NOT NULL,
+    phone VARCHAR(25) NOT NULL,
+    father_name VARCHAR(150) NOT NULL,
+    mother_name VARCHAR(150) NOT NULL,
+    guardian_name VARCHAR(150) NULL DEFAULT NULL,
+    guardian_phone VARCHAR(25) NOT NULL,
+    classroom_id BIGINT UNSIGNED NOT NULL,
+    entry_academic_year_id BIGINT UNSIGNED NOT NULL,
+    ppdb_wave_id BIGINT UNSIGNED NULL DEFAULT NULL,
+    ppdb_track_id BIGINT UNSIGNED NULL DEFAULT NULL,
+    status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_students_user_id (user_id),
+    UNIQUE KEY uk_students_ppdb_reg_id (ppdb_registration_id),
+    UNIQUE KEY uk_students_nis (nis),
+    UNIQUE KEY uk_students_nisn (nisn),
+    KEY idx_students_classroom_status (classroom_id, status),
+    KEY idx_students_entry_year (entry_academic_year_id),
+    KEY idx_students_wave_track (ppdb_wave_id, ppdb_track_id),
+    CONSTRAINT fk_students_user
+        FOREIGN KEY (user_id) REFERENCES users (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_students_ppdb_registration
+        FOREIGN KEY (ppdb_registration_id) REFERENCES ppdb_registrations (id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_students_classroom
+        FOREIGN KEY (classroom_id) REFERENCES classrooms (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_students_entry_academic_year
+        FOREIGN KEY (entry_academic_year_id) REFERENCES academic_years (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_students_ppdb_wave
+        FOREIGN KEY (ppdb_wave_id) REFERENCES ppdb_waves (id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_students_ppdb_track
+        FOREIGN KEY (ppdb_track_id) REFERENCES ppdb_tracks (id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 13. Tabel: spp_payments (Dibuat sebelum spp_bills untuk referensi FK)
+-- -------------------------------------------------------------------------
+CREATE TABLE spp_payments (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    receipt_number VARCHAR(30) NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    total_amount INT UNSIGNED NOT NULL,
+    method ENUM('cash', 'transfer', 'qris') NOT NULL DEFAULT 'cash',
+    paid_at DATE NOT NULL,
+    proof_path VARCHAR(255) NULL DEFAULT NULL,
+    note VARCHAR(500) NULL DEFAULT NULL,
+    received_by BIGINT UNSIGNED NOT NULL,
+    voided_at TIMESTAMP NULL DEFAULT NULL,
+    voided_by BIGINT UNSIGNED NULL DEFAULT NULL,
+    void_reason VARCHAR(500) NULL DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_spp_payments_receipt (receipt_number),
+    KEY idx_spp_payments_student (student_id),
+    KEY idx_spp_payments_paid_at_method (paid_at, method),
+    KEY idx_spp_payments_received_by (received_by),
+    KEY idx_spp_payments_voided_by (voided_by),
+    CONSTRAINT fk_spp_payments_student
+        FOREIGN KEY (student_id) REFERENCES students (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_spp_payments_received_by
+        FOREIGN KEY (received_by) REFERENCES users (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_spp_payments_voided_by
+        FOREIGN KEY (voided_by) REFERENCES users (id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 14. Tabel: spp_bills
+-- -------------------------------------------------------------------------
+CREATE TABLE spp_bills (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    student_id BIGINT UNSIGNED NOT NULL,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    month TINYINT UNSIGNED NOT NULL,
+    year SMALLINT UNSIGNED NOT NULL,
+    amount INT UNSIGNED NOT NULL,
+    due_date DATE NOT NULL,
+    status ENUM('unpaid', 'paid') NOT NULL DEFAULT 'unpaid',
+    paid_at TIMESTAMP NULL DEFAULT NULL,
+    spp_payment_id BIGINT UNSIGNED NULL DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_spp_bills_student_month_year (student_id, month, year),
+    KEY idx_spp_bills_year_status (academic_year_id, status),
+    KEY idx_spp_bills_due_date_status (due_date, status),
+    KEY idx_spp_bills_payment_id (spp_payment_id),
+    CONSTRAINT fk_spp_bills_student
+        FOREIGN KEY (student_id) REFERENCES students (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_spp_bills_academic_year
+        FOREIGN KEY (academic_year_id) REFERENCES academic_years (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_spp_bills_payment
+        FOREIGN KEY (spp_payment_id) REFERENCES spp_payments (id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 15. Tabel: announcements
+-- -------------------------------------------------------------------------
+CREATE TABLE announcements (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL,
+    excerpt VARCHAR(500) NOT NULL,
+    content LONGTEXT NOT NULL,
+    image VARCHAR(255) NULL DEFAULT NULL,
+    category ENUM('berita', 'pengumuman') NOT NULL DEFAULT 'berita',
+    is_important TINYINT(1) NOT NULL DEFAULT 0,
+    is_published TINYINT(1) NOT NULL DEFAULT 0,
+    published_at TIMESTAMP NULL DEFAULT NULL,
+    author_id BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_announcements_slug (slug),
+    KEY idx_announcements_pub_cat (is_published, category, is_important, published_at),
+    KEY idx_announcements_author (author_id),
+    CONSTRAINT fk_announcements_author
+        FOREIGN KEY (author_id) REFERENCES users (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -------------------------------------------------------------------------
+-- 16. Tabel: gallery_items
+-- -------------------------------------------------------------------------
+CREATE TABLE gallery_items (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    title VARCHAR(150) NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_gallery_items_sort (sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+
+C. Daftar Asumsi Teknis yang Diterapkan
+Beberapa detail teknis yang belum disebutkan secara eksplisit pada spesifikasi awal ditetapkan dengan asumsi standar berikut:
+Atribut Identitas Resmi: Tabel school_profiles diperluas dengan kolom official_name, npsn, school_status, founded_date, dan accreditation_sk untuk menampung profil resmi MTsS SA Raudhotut Tholibin Kembaran.
+Kapasitas Default Rombel: Kolom capacity pada tabel classrooms diberi nilai bawaan 32 siswa per kelas sesuai standar rombongan belajar MTs.
+Keunikan NISN: Kolom nisn pada ppdb_registrations dan students ditetapkan unik (10 karakter) agar satu siswa tidak mendaftar ganda.
+Tabel Infrastruktur Laravel: Tabel internal kerangka kerja Laravel (sessions, cache, jobs, password_reset_tokens, dan migrations) dikelola langsung oleh migrasi bawaan Laravel dan tidak digabungkan ke dalam ERD domain bisnis.

@@ -1,0 +1,193 @@
+<?php
+
+use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\ClassroomController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\PpdbQuotaController;
+use App\Http\Controllers\Admin\PpdbTrackController;
+use App\Http\Controllers\Admin\PpdbVerificationController;
+use App\Http\Controllers\Admin\PpdbWaveController;
+use App\Http\Controllers\Admin\SchoolProfileController;
+use App\Http\Controllers\Admin\SppBillController;
+use App\Http\Controllers\Admin\SppPaymentController;
+use App\Http\Controllers\Admin\SppTariffController;
+use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Guru\ClassroomController as GuruClassroomController;
+use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
+use App\Http\Controllers\PpdbRegistrationController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicPortalController;
+use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
+use App\Http\Controllers\Siswa\PpdbController as SiswaPpdbController;
+use App\Http\Controllers\Siswa\SppController as SiswaSppController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Portal Publik (Bebas Akses Tanpa Login)
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [PublicPortalController::class, 'home'])->name('home');
+Route::get('/profil', [PublicPortalController::class, 'profile'])->name('profile.school');
+Route::get('/berita', [PublicPortalController::class, 'news'])->name('news.index');
+Route::get('/berita/{slug}', [PublicPortalController::class, 'newsDetail'])->name('news.detail');
+Route::get('/ppdb', [PublicPortalController::class, 'ppdbInfo'])->name('ppdb.info');
+
+// Pendaftaran PPDB Publik (Formulir pendaftaran daring)
+Route::get('/ppdb/daftar', [PpdbRegistrationController::class, 'showRegistrationForm'])->name('ppdb.register');
+Route::post('/ppdb/daftar', [PpdbRegistrationController::class, 'register'])->name('ppdb.register.store');
+
+/*
+|--------------------------------------------------------------------------
+| Unduh / Tinjau Berkas Privat Terproteksi (Siswa Pemilik & Admin)
+|--------------------------------------------------------------------------
+*/
+Route::get('/ppdb/dokumen/{document}', [SiswaPpdbController::class, 'viewDocument'])
+    ->middleware(['auth'])
+    ->name('siswa.ppdb.view-document');
+
+/*
+|--------------------------------------------------------------------------
+| Dashboard Central Dispatcher (Redirect Per Role)
+|--------------------------------------------------------------------------
+*/
+Route::get('/dashboard', function () {
+    $user = auth()->user();
+
+    if ($user->isSuperAdmin() || $user->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    if ($user->isGuru()) {
+        return redirect()->route('guru.dashboard');
+    }
+
+    return redirect()->route('siswa.dashboard');
+})->middleware(['auth'])->name('dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Profile Akun Breeze Standar
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin & Superadmin Area
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Berita & Pengumuman
+    Route::resource('announcements', AnnouncementController::class)->except(['show']);
+
+    // Master Data Akademik & PPDB
+    Route::resource('academic-years', AcademicYearController::class)->except(['show']);
+    Route::patch('academic-years/{academicYear}/activate', [AcademicYearController::class, 'activate'])->name('academic-years.activate');
+
+    Route::resource('classrooms', ClassroomController::class)->except(['show']);
+    Route::resource('ppdb-waves', PpdbWaveController::class)->except(['show']);
+    Route::resource('ppdb-tracks', PpdbTrackController::class)->except(['show']);
+    Route::get('ppdb-quotas', [PpdbQuotaController::class, 'index'])->name('ppdb-quotas.index');
+    Route::post('ppdb-quotas', [PpdbQuotaController::class, 'update'])->name('ppdb-quotas.update');
+    Route::resource('teachers', TeacherController::class)->except(['show']);
+
+    // Manajemen Santri (Data Hasil Konversi PPDB)
+    Route::get('students', [StudentController::class, 'index'])->name('students.index');
+    Route::get('students/{student}', [StudentController::class, 'show'])->name('students.show');
+    Route::post('students/{student}/transfer', [StudentController::class, 'transferClassroom'])->name('students.transfer-classroom');
+    Route::patch('students/{student}/status', [StudentController::class, 'updateStatus'])->name('students.update-status');
+
+    // Modul Verifikasi & Konversi PPDB
+    Route::get('ppdb', [PpdbVerificationController::class, 'index'])->name('ppdb.index');
+    Route::get('ppdb/{registration}', [PpdbVerificationController::class, 'show'])->name('ppdb.show');
+    Route::post('ppdb/document/{document}/verify', [PpdbVerificationController::class, 'verifyDocument'])->name('ppdb.verify-document');
+    Route::post('ppdb/{registration}/revision', [PpdbVerificationController::class, 'requestRevision'])->name('ppdb.request-revision');
+    Route::post('ppdb/{registration}/reject', [PpdbVerificationController::class, 'reject'])->name('ppdb.reject');
+    Route::post('ppdb/{registration}/accept', [PpdbVerificationController::class, 'accept'])->name('ppdb.accept');
+
+    // Modul SPP: Tagihan Bulanan
+    Route::get('spp/bills', [SppBillController::class, 'index'])->name('spp-bills.index');
+    Route::post('spp/bills/generate-mass', [SppBillController::class, 'generateMass'])->name('spp-bills.generate-mass');
+    Route::post('spp/bills/manual', [SppBillController::class, 'storeManual'])->name('spp-bills.store-manual');
+
+    // Modul SPP: Pembayaran & Kwitansi
+    Route::get('spp/payments', [SppPaymentController::class, 'index'])->name('spp-payments.index');
+    Route::get('spp/payments/create', [SppPaymentController::class, 'create'])->name('spp-payments.create');
+    Route::post('spp/payments', [SppPaymentController::class, 'store'])->name('spp-payments.store');
+    Route::get('spp/payments/{sppPayment}', [SppPaymentController::class, 'show'])->name('spp-payments.show');
+    Route::get('spp/payments/{sppPayment}/receipt', [SppPaymentController::class, 'receipt'])->name('spp-payments.receipt');
+    Route::get('spp/payments/{sppPayment}/proof', [SppPaymentController::class, 'proof'])->name('spp-payments.proof');
+
+    // Laporan & Export Excel
+    Route::get('reports/payments', [\App\Http\Controllers\Admin\ReportController::class, 'payments'])->name('reports.payments');
+    Route::get('reports/arrears', [\App\Http\Controllers\Admin\ReportController::class, 'arrears'])->name('reports.arrears');
+    Route::get('reports/ppdb', [\App\Http\Controllers\Admin\ReportController::class, 'ppdb'])->name('reports.ppdb');
+
+    // Khusus Superadmin: Tarif SPP, Void Pembayaran, Pengguna Sistem, Profil Sekolah & Galeri
+    Route::middleware('role:superadmin')->group(function () {
+        Route::resource('spp-tariffs', SppTariffController::class)->except(['show']);
+        Route::post('spp/payments/{sppPayment}/void', [SppPaymentController::class, 'void'])->name('spp-payments.void');
+
+        Route::resource('users', UserController::class)->except(['show']);
+        Route::get('/school-profile', [SchoolProfileController::class, 'edit'])->name('school-profile.edit');
+        Route::put('/school-profile', [SchoolProfileController::class, 'update'])->name('school-profile.update');
+        Route::resource('gallery', GalleryController::class)->only(['index', 'store', 'update', 'destroy']);
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Guru Area
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
+    Route::get('/', [GuruDashboardController::class, 'index'])->name('dashboard');
+
+    // Rombongan Belajar / Kelas Binaan Guru
+    Route::get('classes', [GuruClassroomController::class, 'index'])->name('classes.index');
+    Route::get('classes/{classroom}', [GuruClassroomController::class, 'show'])->name('classes.show');
+    Route::get('classes/{classroom}/students/{student}', [GuruClassroomController::class, 'studentDetail'])->name('classes.student-detail');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Siswa Area
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->group(function () {
+    Route::get('/', [SiswaDashboardController::class, 'index'])->name('dashboard');
+
+    // Portal Calon Siswa / Pendaftar PPDB
+    Route::prefix('ppdb')->name('ppdb.')->group(function () {
+        Route::get('/', [SiswaPpdbController::class, 'index'])->name('index');
+        Route::get('/biodata', [SiswaPpdbController::class, 'editBiodata'])->name('edit-biodata');
+        Route::put('/biodata', [SiswaPpdbController::class, 'updateBiodata'])->name('update-biodata');
+        Route::post('/upload', [SiswaPpdbController::class, 'uploadDocument'])->name('upload-document');
+        Route::post('/ajukan', [SiswaPpdbController::class, 'submitVerification'])->name('submit-verification');
+        Route::get('/cetak-bukti', [SiswaPpdbController::class, 'printProof'])->name('print-proof');
+    });
+
+    // Modul SPP Siswa Aktif (Dibatasi middleware student.active)
+    Route::middleware('student.active')->group(function () {
+        Route::get('/profil', [SiswaDashboardController::class, 'profile'])->name('profile');
+
+        Route::prefix('spp')->name('spp.')->group(function () {
+            Route::get('/', [SiswaSppController::class, 'index'])->name('index');
+            Route::get('/riwayat', [SiswaSppController::class, 'history'])->name('history');
+            Route::get('/kwitansi/{payment}', [SiswaSppController::class, 'receipt'])->name('receipt');
+        });
+    });
+});
+
+require __DIR__.'/auth.php';
