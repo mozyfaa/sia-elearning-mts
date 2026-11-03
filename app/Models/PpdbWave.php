@@ -54,4 +54,19 @@ class PpdbWave extends Model
         $today = Carbon::today();
         return $this->is_active && $today->betweenIncluded($this->start_date, $this->end_date);
     }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(Student::class);
+    }
+
+    public function scopeActive(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->where('is_active', true);
+    }
+
+    public function scopeOpen(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->active()->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today());
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Gender;
 use App\Enums\PpdbDocumentStatus;
 use App\Enums\PpdbDocumentType;
 use App\Enums\PpdbRegistrationStatus;
@@ -50,6 +51,7 @@ class PpdbRegistration extends Model
     protected function casts(): array
     {
         return [
+            'gender' => Gender::class,
             'birth_date' => 'date',
             'report_average' => 'decimal:2',
             'status' => PpdbRegistrationStatus::class,

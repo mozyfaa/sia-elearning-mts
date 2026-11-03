@@ -37,4 +37,9 @@ class PpdbTrack extends Model
     {
         return $this->hasMany(PpdbRegistration::class);
     }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(Student::class);
+    }
 }

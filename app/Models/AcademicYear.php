@@ -50,4 +50,14 @@ class AcademicYear extends Model
     {
         return $this->hasMany(SppBill::class);
     }
+
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(PpdbRegistration::class);
+    }
+
+    public function scopeActive(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->where('is_active', true);
+    }
 }

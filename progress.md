@@ -1,8 +1,8 @@
 # Progress Proyek SIA & E-Learning MTs
 
-- Tahap 1/18: Skema Database & Migrasi — SELESAI.
-- File kunci: `database/migrations/0001_01_01_000000_create_users_table.php` dan migrasi domain `2026_10_15_030001`–`030015`.
-- Migrasi users diperiksa langsung; 15 tabel domain memakai urutan dependensi, termasuk pembayaran sebelum tagihan.
-- Timestamp domain mengikuti default dan pembaruan otomatis DDL final Bagian 4B.
-- `php artisan migrate:fresh` berhasil pada `sia_elearning_mts`.
-- Verifikasi metadata: 16 tabel, 198 kolom, 46 indeks DDL, 29 FK dan lima default identitas sekolah sesuai DDL.
+- Tahap 1/18: skema dan migrasi 16 tabel selesai; DDL final diverifikasi di MySQL.
+- Tahap 2/18: model, relasi, enum, dan generator nomor selesai sesuai cakupan.
+- File kunci: `app/Models`, `app/Enums`, `app/Services/NumberSequence.php`, dan tiga generator nomor.
+- Seluruh 29 FK diverifikasi dua arah; enum, status tagihan, dan format nomor diuji.
+- Generator wajib dalam transaksi; simpan nomor sebelum meminta nomor berikutnya. Penguncian memakai baris migrasi users hingga transaksi berakhir.
+- Integrasi berikutnya: controller pembayaran, view, dan ekspor masih membandingkan status/gender dengan string; sesuaikan dengan enum pada tahap terkait.

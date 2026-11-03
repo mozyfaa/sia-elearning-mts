@@ -33,4 +33,9 @@ class Classroom extends Model
     {
         return $this->hasMany(Student::class);
     }
+
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(PpdbRegistration::class);
+    }
 }

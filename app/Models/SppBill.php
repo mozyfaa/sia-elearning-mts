@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SppBillStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,6 +28,7 @@ class SppBill extends Model
     protected function casts(): array
     {
         return [
+            'status' => SppBillStatus::class,
             'month' => 'integer',
             'year' => 'integer',
             'amount' => 'integer',
@@ -57,11 +59,11 @@ class SppBill extends Model
     {
         return Attribute::make(
             get: function () {
-                if ($this->status === 'paid') {
+                if ($this->status === SppBillStatus::PAID) {
                     return 'paid';
                 }
 
-                if ($this->due_date && Carbon::parse($this->due_date)->lt(Carbon::today())) {
+                if ($this->overdue) {
                     return 'overdue';
                 }
 
@@ -124,6 +126,15 @@ class SppBill extends Model
 
         return Attribute::make(
             get: fn() => $months[$this->month] ?? "Bulan {$this->month}"
+        );
+    }
+
+    protected function overdue(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): bool => $this->status === SppBillStatus::UNPAID
+                && $this->due_date !== null
+                && $this->due_date->lt(Carbon::today()),
         );
     }
 }

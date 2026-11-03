@@ -88,4 +88,24 @@ class User extends Authenticatable
     {
         return $this->hasMany(Announcement::class, 'author_id');
     }
+
+    public function hasRole(UserRole|string $role): bool
+    {
+        return $this->role?->value === ($role instanceof UserRole ? $role->value : $role);
+    }
+
+    public function isActive(): bool
+    {
+        return (bool) $this->is_active;
+    }
+
+    public function decidedRegistrations(): HasMany
+    {
+        return $this->hasMany(PpdbRegistration::class, 'decided_by');
+    }
+
+    public function voidedPayments(): HasMany
+    {
+        return $this->hasMany(SppPayment::class, 'voided_by');
+    }
 }

@@ -21,7 +21,6 @@ class SchoolProfile extends Model
         'phone',
         'service_hours',
         'social_links',
-        'short_description',
         'welcome_message',
         'headmaster_name',
         'headmaster_photo',

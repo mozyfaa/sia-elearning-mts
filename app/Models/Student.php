@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Gender;
+use App\Enums\StudentStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +40,8 @@ class Student extends Model
     protected function casts(): array
     {
         return [
+            'gender' => Gender::class,
+            'status' => StudentStatus::class,
             'birth_date' => 'date',
         ];
     }
@@ -84,7 +88,7 @@ class Student extends Model
 
     public function isActive(): bool
     {
-        return $this->status === 'active';
+        return $this->status === StudentStatus::ACTIVE;
     }
 
     public function unpaidBills()

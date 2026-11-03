@@ -38,4 +38,9 @@ class Announcement extends Model
     {
         return $this->belongsTo(User::class, 'author_id');
     }
+
+    public function scopePublished(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->where('is_published', true);
+    }
 }
