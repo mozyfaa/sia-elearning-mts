@@ -179,7 +179,6 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
         Route::put('/biodata', [SiswaPpdbController::class, 'updateBiodata'])->name('update-biodata');
         Route::post('/upload', [SiswaPpdbController::class, 'uploadDocument'])->name('upload-document');
         Route::post('/ajukan', [SiswaPpdbController::class, 'submitVerification'])->name('submit-verification');
-        Route::get('/cetak-bukti', [SiswaPpdbController::class, 'printProof'])->name('print-proof');
     });
 
     // Modul SPP Siswa Aktif (Dibatasi middleware student.active)
