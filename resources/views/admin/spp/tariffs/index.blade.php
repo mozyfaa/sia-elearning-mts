@@ -1,4 +1,5 @@
 <x-layouts.dashboard title="Matriks Tarif SPP Bulanan">
+@include('admin.content.errors')
     <x-page-header
         title="Matriks Tarif SPP Bulanan"
         :breadcrumbs="['Master Data' => null, 'Tarif SPP' => null]"
@@ -27,7 +28,7 @@
             <div class="mt-4 sm:mt-5 text-xs text-muted">
                 Tarif SPP ditentukan berdasarkan kombinasi <strong>Tahun Ajaran</strong>, <strong>Gelombang Pendaftaran</strong>, dan <strong>Jalur PPDB</strong>.
             </div>
-        </form>
+        <div><label class="label">Gelombang</label><select name="wave_id" class="input"><option value="">Semua Gelombang</option>@foreach($waves as $wave)<option value="{{ $wave->id }}" @selected(request('wave_id')==$wave->id)>{{ $wave->name }}</option>@endforeach</select></div><div><label class="label">Jalur</label><select name="track_id" class="input"><option value="">Semua Jalur</option>@foreach($tracks as $track)<option value="{{ $track->id }}" @selected(request('track_id')==$track->id)>{{ $track->name }}</option>@endforeach</select></div></form>
     </div>
 
     @if($tariffs->isEmpty())
@@ -71,10 +72,10 @@
                                         <a href="{{ route('admin.spp-tariffs.edit', $tariff) }}" class="btn-ghost p-1.5 text-muted hover:text-primary" title="Ubah Tarif">
                                             <x-icon name="pencil" class="size-4" />
                                         </a>
-                                        <form method="POST" action="{{ route('admin.spp-tariffs.destroy', $tariff) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tarif SPP ini?')">
+                                        <form method="POST" action="{{ route('admin.spp-tariffs.destroy', $tariff) }}" x-data="{ busy:false, submitting:false }" @submit.prevent="$dispatch('open-modal', { name: 'master-confirm', data: $el.id })" x-init="$el.id = 'master-' + Math.random().toString(36).slice(2)" @confirmed.window="if ($event.detail.data === $el.id) { busy=true; submitting=true; HTMLFormElement.prototype.submit.call($el) }">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus Tarif">
+                                            <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus Tarif">
                                                 <x-icon name="trash" class="size-4" />
                                             </button>
                                         </form>
@@ -87,4 +88,4 @@
             </div>
         </div>
     @endif
-</x-layouts.dashboard>
+<x-confirm-modal name="master-confirm" title="Konfirmasi Tindakan" message="Anda yakin ingin melanjutkan? Data yang masih digunakan akan dilindungi oleh sistem." /><div class="mt-6">{{ $tariffs->links() }}</div></x-layouts.dashboard>

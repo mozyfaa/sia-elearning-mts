@@ -2,12 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PpdbRegistrationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MasterData\ActivationRequest;
+use App\Http\Requests\MasterData\PpdbQuotaRequest;
 use App\Models\PpdbQuota;
+use App\Models\PpdbRegistration;
 use App\Models\PpdbTrack;
 use App\Models\PpdbWave;
+use App\Services\MasterDataGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PpdbQuotaController extends Controller
@@ -26,31 +32,46 @@ class PpdbQuotaController extends Controller
         if ($selectedWave) {
             $existing = PpdbQuota::where('ppdb_wave_id', $selectedWave->id)->get()->keyBy('ppdb_track_id');
             foreach ($tracks as $track) {
-                $quotas[$track->id] = $existing[$track->id]->quota ?? 0;
+                $quotas[$track->id] = $existing[$track->id]->quota ?? null;
             }
         }
 
-        return view('admin.ppdb-quotas.index', compact('waves', 'selectedWave', 'tracks', 'quotas'));
+        $quotaRecords = $selectedWave ? PpdbQuota::where('ppdb_wave_id', $selectedWave->id)->get() : collect();
+        $acceptedCounts = $selectedWave ? PpdbRegistration::where('ppdb_wave_id', $selectedWave->id)->where('status', PpdbRegistrationStatus::ACCEPTED)->selectRaw('ppdb_track_id, COUNT(*) as total')->groupBy('ppdb_track_id')->pluck('total', 'ppdb_track_id') : collect();
+
+        return view('admin.ppdb-quotas.index', compact('waves', 'selectedWave', 'tracks', 'quotas', 'quotaRecords', 'acceptedCounts'));
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(PpdbQuotaRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'ppdb_wave_id' => 'required|exists:ppdb_waves,id',
-            'quotas' => 'required|array',
-            'quotas.*' => 'required|integer|min:0|max:1000',
-        ]);
+        return MasterDataGuard::run(function () use ($request) {
 
-        $waveId = $validated['ppdb_wave_id'];
+            $validated = $request->validated();
 
-        foreach ($validated['quotas'] as $trackId => $quota) {
-            PpdbQuota::updateOrCreate(
-                ['ppdb_wave_id' => $waveId, 'ppdb_track_id' => $trackId],
-                ['quota' => $quota]
-            );
-        }
+            $waveId = $validated['ppdb_wave_id'];
 
-        return redirect()->route('admin.ppdb-quotas.index', ['wave_id' => $waveId])
-            ->with('success', 'Kuota PPDB per jalur berhasil diperbarui.');
+            foreach ($validated['quotas'] as $trackId => $quota) {
+                PpdbQuota::updateOrCreate(
+                    ['ppdb_wave_id' => $waveId, 'ppdb_track_id' => $trackId],
+                    ['quota' => $quota]
+                );
+            }
+
+            return redirect()->route('admin.ppdb-quotas.index', ['wave_id' => $waveId])
+                ->with('success', 'Kuota PPDB per jalur berhasil diperbarui.');
+
+        }, null, $request, 'update');
+    }
+
+    public function destroy(ActivationRequest $request, PpdbQuota $quota)
+    {
+        return MasterDataGuard::run(function () use ($quota) {
+            if (PpdbRegistration::where('ppdb_wave_id', $quota->ppdb_wave_id)->where('ppdb_track_id', $quota->ppdb_track_id)->where('status', PpdbRegistrationStatus::ACCEPTED)->exists()) {
+                throw ValidationException::withMessages(['data' => 'Kuota dengan pendaftar diterima tidak dapat dihapus.']);
+            }
+            $quota->delete();
+
+            return back()->with('success', 'Kuota dihapus. Pasangan jalur dan gelombang kembali belum diatur.');
+        }, $quota, $request, 'destroy');
     }
 }

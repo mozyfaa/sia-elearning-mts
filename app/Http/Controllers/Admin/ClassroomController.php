@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MasterData\ClassroomRequest;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\User;
+use App\Services\MasterDataGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ClassroomController extends Controller
@@ -24,7 +25,7 @@ class ClassroomController extends Controller
 
         $classrooms = Classroom::with(['academicYear', 'homeroomTeacher'])
             ->withCount('students')
-            ->when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))
+            ->when($selectedYearId, fn ($q) => $q->where('academic_year_id', $selectedYearId))
             ->orderBy('grade_level')
             ->orderBy('name')
             ->paginate(15)
@@ -41,28 +42,18 @@ class ClassroomController extends Controller
         return view('admin.classrooms.create', compact('academicYears', 'teachers'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ClassroomRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'academic_year_id' => 'required|exists:academic_years,id',
-            'name' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('classrooms')->where(fn($q) => $q->where('academic_year_id', $request->academic_year_id)),
-            ],
-            'grade_level' => 'required|integer|in:7,8,9',
-            'homeroom_teacher_id' => 'nullable|exists:users,id',
-            'capacity' => 'required|integer|min:1|max:50',
-        ], [
-            'name.unique' => 'Nama kelas ini sudah terdaftar pada tahun ajaran yang dipilih.',
-            'grade_level.in' => 'Tingkat kelas harus 7, 8, atau 9.',
-        ]);
+        return MasterDataGuard::run(function () use ($request) {
 
-        Classroom::create($validated);
+            $validated = $request->validated();
 
-        return redirect()->route('admin.classrooms.index', ['academic_year_id' => $validated['academic_year_id']])
-            ->with('success', 'Rombongan belajar (kelas) berhasil dibuat.');
+            Classroom::create($validated);
+
+            return redirect()->route('admin.classrooms.index', ['academic_year_id' => $validated['academic_year_id']])
+                ->with('success', 'Rombongan belajar (kelas) berhasil dibuat.');
+
+        }, null, $request, 'store');
     }
 
     public function edit(Classroom $classroom): View
@@ -73,38 +64,33 @@ class ClassroomController extends Controller
         return view('admin.classrooms.edit', compact('classroom', 'academicYears', 'teachers'));
     }
 
-    public function update(Request $request, Classroom $classroom): RedirectResponse
+    public function update(ClassroomRequest $request, Classroom $classroom): RedirectResponse
     {
-        $validated = $request->validate([
-            'academic_year_id' => 'required|exists:academic_years,id',
-            'name' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('classrooms')
-                    ->where(fn($q) => $q->where('academic_year_id', $request->academic_year_id))
-                    ->ignore($classroom->id),
-            ],
-            'grade_level' => 'required|integer|in:7,8,9',
-            'homeroom_teacher_id' => 'nullable|exists:users,id',
-            'capacity' => 'required|integer|min:1|max:50',
-        ]);
+        return MasterDataGuard::run(function () use ($request, $classroom) {
 
-        $classroom->update($validated);
+            $validated = $request->validated();
 
-        return redirect()->route('admin.classrooms.index', ['academic_year_id' => $validated['academic_year_id']])
-            ->with('success', 'Data rombongan belajar (kelas) berhasil diperbarui.');
+            $classroom->update($validated);
+
+            return redirect()->route('admin.classrooms.index', ['academic_year_id' => $validated['academic_year_id']])
+                ->with('success', 'Data rombongan belajar (kelas) berhasil diperbarui.');
+
+        }, $classroom, $request, 'update');
     }
 
     public function destroy(Classroom $classroom): RedirectResponse
     {
-        if ($classroom->students()->exists()) {
-            return back()->with('error', 'Kelas tidak dapat dihapus karena masih memiliki santri aktif.');
-        }
+        return MasterDataGuard::run(function () use ($classroom) {
 
-        $classroom->delete();
+            if ($classroom->students()->exists()) {
+                return back()->with('error', 'Kelas tidak dapat dihapus karena masih memiliki santri aktif.');
+            }
 
-        return redirect()->route('admin.classrooms.index')
-            ->with('success', 'Kelas berhasil dihapus.');
+            $classroom->delete();
+
+            return redirect()->route('admin.classrooms.index')
+                ->with('success', 'Kelas berhasil dihapus.');
+
+        }, $classroom, null, 'destroy');
     }
 }

@@ -4,141 +4,81 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MasterData\TeacherRequest;
 use App\Models\Teacher;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Services\MasterDataGuard;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\View\View;
 
 class TeacherController extends Controller
 {
-    public function index(): View
+    public function index()
     {
-        $teachers = Teacher::with(['user', 'classroom'])->paginate(15);
-        return view('admin.teachers.index', compact('teachers'));
+        return view('admin.teachers.index', ['teachers' => Teacher::with(['user', 'classroom'])->paginate(15)]);
     }
 
-    public function create(): View
+    public function create()
     {
-        return view('admin.teachers.create');
+        return view('admin.teachers.create', ['teacher' => new Teacher(['show_on_profile' => true]), 'users' => User::where('role', UserRole::GURU)->get()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function edit(Teacher $teacher)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|string|min:8',
-            'nip' => 'nullable|string|max:50',
-            'subject' => 'required|string|max:100',
-            'phone' => 'nullable|string|max:30',
-            'position' => 'nullable|string|max:100',
-            'show_on_profile' => 'nullable|boolean',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
+        return view('admin.teachers.edit', ['teacher' => $teacher, 'users' => User::where('role', UserRole::GURU)->get()]);
+    }
 
-        DB::transaction(function () use ($request, $validated) {
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-                'role' => UserRole::GURU,
-                'is_active' => true,
-            ]);
+    public function store(TeacherRequest $request)
+    {
+        return MasterDataGuard::run(function () use ($request) {
+            return $this->save($request, new Teacher);
+        }, null, $request, 'store');
+    }
 
-            $photoPath = null;
+    public function update(TeacherRequest $request, Teacher $teacher)
+    {
+        return MasterDataGuard::run(function () use ($request, $teacher) {
+            return $this->save($request, $teacher);
+        }, $teacher, $request, 'update');
+    }
+
+    private function save($request, $teacher)
+    {
+        $data = $request->safe()->except('photo');
+        $data['show_on_profile'] = $request->boolean('show_on_profile');
+        $path = null;
+        try {
             if ($request->hasFile('photo')) {
-                $photoPath = $request->file('photo')->store('teachers', 'public');
+                $path = $request->file('photo')->store('teachers', 'public');
+                $data['photo'] = $path;
+            } $old = $teacher->photo;
+            $teacher->fill($data)->save();
+            if ($path && $old && preg_match('~^teachers/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$~', $old)) {
+                DB::afterCommit(fn () => Storage::disk('public')->delete($old));
             }
-
-            Teacher::create([
-                'user_id' => $user->id,
-                'nip' => $validated['nip'],
-                'subject' => $validated['subject'],
-                'phone' => $validated['phone'],
-                'position' => $validated['position'],
-                'show_on_profile' => $request->boolean('show_on_profile', true),
-                'photo' => $photoPath,
-            ]);
-        });
-
-        return redirect()->route('admin.teachers.index')
-            ->with('success', 'Data guru baru berhasil ditambahkan.');
-    }
-
-    public function edit(Teacher $teacher): View
-    {
-        $teacher->load('user');
-        return view('admin.teachers.edit', compact('teacher'));
-    }
-
-    public function update(Request $request, Teacher $teacher): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $teacher->user_id,
-            'password' => 'nullable|string|min:8',
-            'nip' => 'nullable|string|max:50',
-            'subject' => 'required|string|max:100',
-            'phone' => 'nullable|string|max:30',
-            'position' => 'nullable|string|max:100',
-            'show_on_profile' => 'nullable|boolean',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
-
-        DB::transaction(function () use ($request, $teacher, $validated) {
-            $userData = [
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-            ];
-
-            if (!empty($validated['password'])) {
-                $userData['password'] = Hash::make($validated['password']);
-            }
-
-            $teacher->user->update($userData);
-
-            $teacherData = [
-                'nip' => $validated['nip'],
-                'subject' => $validated['subject'],
-                'phone' => $validated['phone'],
-                'position' => $validated['position'],
-                'show_on_profile' => $request->boolean('show_on_profile'),
-            ];
-
-            if ($request->hasFile('photo')) {
-                if ($teacher->photo) {
-                    Storage::disk('public')->delete($teacher->photo);
-                }
-                $teacherData['photo'] = $request->file('photo')->store('teachers', 'public');
-            }
-
-            $teacher->update($teacherData);
-        });
-
-        return redirect()->route('admin.teachers.index')
-            ->with('success', 'Data guru berhasil diperbarui.');
-    }
-
-    public function destroy(Teacher $teacher): RedirectResponse
-    {
-        if ($teacher->classroom()->exists()) {
-            return back()->with('error', 'Guru ini masih menjadi wali kelas. Ganti wali kelas terlebih dahulu.');
+        } catch (\Throwable $e) {
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }throw $e;
         }
 
-        DB::transaction(function () use ($teacher) {
-            if ($teacher->photo) {
-                Storage::disk('public')->delete($teacher->photo);
-            }
-            $user = $teacher->user;
-            $teacher->delete();
-            $user->delete();
-        });
+        return to_route('admin.teachers.index')->with('success', 'Profil guru berhasil disimpan.');
+    }
 
-        return redirect()->route('admin.teachers.index')
-            ->with('success', 'Data guru berhasil dihapus.');
+    public function destroy(Teacher $teacher)
+    {
+        return MasterDataGuard::run(function () use ($teacher) {
+            $photo = $teacher->photo;
+            $teacher->delete();
+            if ($photo && preg_match('~^teachers/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$~', $photo)) {
+                DB::afterCommit(function () use ($photo) {
+                    if (! Teacher::where('photo', $photo)->exists()) {
+                        Storage::disk('public')->delete($photo);
+                    }
+                });
+            }
+
+            return to_route('admin.teachers.index')->with('success', 'Profil guru dihapus. Akun guru dipertahankan.');
+        }, $teacher, null, 'destroy');
     }
 }

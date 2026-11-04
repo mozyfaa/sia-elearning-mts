@@ -3,85 +3,86 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MasterData\PpdbWaveRequest;
 use App\Models\AcademicYear;
 use App\Models\PpdbWave;
+use App\Services\MasterDataGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PpdbWaveController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $waves = PpdbWave::with('academicYear')
+        $academicYears = AcademicYear::orderByDesc('start_date')->get();
+        $waves = PpdbWave::with('academicYear')->when($request->integer('academic_year_id'), fn ($q, $id) => $q->where('academic_year_id', $id))
             ->withCount(['registrations', 'quotas'])
             ->orderByDesc('start_date')
             ->paginate(10);
 
-        return view('admin.ppdb-waves.index', compact('waves'));
+        return view('admin.ppdb-waves.index', compact('waves', 'academicYears'));
     }
 
     public function create(): View
     {
         $academicYears = AcademicYear::orderByDesc('start_date')->get();
+
         return view('admin.ppdb-waves.create', compact('academicYears'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(PpdbWaveRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'academic_year_id' => 'required|exists:academic_years,id',
-            'name' => 'required|string|max:100',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'name.required' => 'Nama gelombang wajib diisi.',
-            'end_date.after_or_equal' => 'Tanggal berakhir harus sama atau setelah tanggal mulai.',
-        ]);
+        return MasterDataGuard::run(function () use ($request) {
 
-        $validated['is_active'] = $request->boolean('is_active');
+            $validated = $request->validated();
 
-        PpdbWave::create($validated);
+            $validated['is_active'] = $request->boolean('is_active');
 
-        return redirect()->route('admin.ppdb-waves.index')
-            ->with('success', 'Gelombang PPDB berhasil ditambahkan.');
+            PpdbWave::create($validated);
+
+            return redirect()->route('admin.ppdb-waves.index')
+                ->with('success', 'Gelombang PPDB berhasil ditambahkan.');
+
+        }, null, $request, 'store');
     }
 
     public function edit(PpdbWave $ppdbWave): View
     {
         $academicYears = AcademicYear::orderByDesc('start_date')->get();
+
         return view('admin.ppdb-waves.edit', compact('ppdbWave', 'academicYears'));
     }
 
-    public function update(Request $request, PpdbWave $ppdbWave): RedirectResponse
+    public function update(PpdbWaveRequest $request, PpdbWave $ppdbWave): RedirectResponse
     {
-        $validated = $request->validate([
-            'academic_year_id' => 'required|exists:academic_years,id',
-            'name' => 'required|string|max:100',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'is_active' => 'nullable|boolean',
-        ]);
+        return MasterDataGuard::run(function () use ($request, $ppdbWave) {
 
-        $validated['is_active'] = $request->boolean('is_active');
+            $validated = $request->validated();
 
-        $ppdbWave->update($validated);
+            $validated['is_active'] = $request->boolean('is_active');
 
-        return redirect()->route('admin.ppdb-waves.index')
-            ->with('success', 'Gelombang PPDB berhasil diperbarui.');
+            $ppdbWave->update($validated);
+
+            return redirect()->route('admin.ppdb-waves.index')
+                ->with('success', 'Gelombang PPDB berhasil diperbarui.');
+
+        }, $ppdbWave, $request, 'update');
     }
 
     public function destroy(PpdbWave $ppdbWave): RedirectResponse
     {
-        if ($ppdbWave->registrations()->exists()) {
-            return back()->with('error', 'Gelombang tidak dapat dihapus karena sudah memiliki pendaftar.');
-        }
+        return MasterDataGuard::run(function () use ($ppdbWave) {
 
-        $ppdbWave->quotas()->delete();
-        $ppdbWave->delete();
+            if ($ppdbWave->registrations()->exists()) {
+                return back()->with('error', 'Gelombang tidak dapat dihapus karena sudah memiliki pendaftar.');
+            }
 
-        return redirect()->route('admin.ppdb-waves.index')
-            ->with('success', 'Gelombang PPDB berhasil dihapus.');
+            $ppdbWave->delete();
+
+            return redirect()->route('admin.ppdb-waves.index')
+                ->with('success', 'Gelombang PPDB berhasil dihapus.');
+
+        }, $ppdbWave, null, 'destroy');
     }
 }

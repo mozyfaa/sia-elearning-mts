@@ -1,4 +1,5 @@
 <x-layouts.dashboard title="Kuota PPDB">
+@include('admin.content.errors')
     <x-page-header
         title="Master Kuota PPDB"
         :breadcrumbs="['Master Data' => null, 'Kuota PPDB' => null]"
@@ -35,7 +36,7 @@
                 </p>
             </div>
 
-            <form method="POST" action="{{ route('admin.ppdb-quotas.update') }}" class="space-y-6">
+            <form method="POST" action="{{ route('admin.ppdb-quotas.update') }}" class="space-y-6" x-data="{ submitting:false }" @submit="submitting=true">
                 @csrf
                 <input type="hidden" name="ppdb_wave_id" value="{{ $selectedWave->id }}">
 
@@ -53,13 +54,13 @@
                             </div>
 
                             <div class="w-32">
-                                <label class="label text-xs">Kuota (Kursi)</label>
+                                <label class="label text-xs">Kuota (Kursi)</label><p class="help">Diterima: {{ $acceptedCounts[$track->id] ?? 0 }} · Sisa: {{ isset($quotas[$track->id]) ? max(0,$quotas[$track->id]-($acceptedCounts[$track->id] ?? 0)) : 'Belum diatur' }}</p>
                                 <input
                                     type="number"
                                     name="quotas[{{ $track->id }}]"
-                                    value="{{ old('quotas.' . $track->id, $quotas[$track->id] ?? 0) }}"
+                                    value="{{ old('quotas.' . $track->id, $quotas[$track->id] ?? '') }}"
                                     min="0"
-                                    max="1000"
+                                    max="65535" placeholder="Belum diatur"
                                     class="input text-center font-bold text-primary"
                                     required
                                 >
@@ -69,7 +70,7 @@
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
-                    <button type="submit" class="btn-primary">
+                    <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-primary">
                         <x-icon name="check" class="size-4" />
                         <span>Simpan Alokasi Kuota</span>
                     </button>
@@ -77,4 +78,8 @@
             </form>
         </div>
     @endif
+@if(auth()->user()->role === \App\Enums\UserRole::SUPERADMIN)
+<div class="mt-6 space-y-3">@foreach($quotaRecords as $record)<form method="POST" action="{{ route('admin.ppdb-quotas.destroy',$record) }}" x-data @submit.prevent="$dispatch('open-modal',{name:'delete-quota',data:$el.id})" x-init="$el.id='quota-'+{{ $record->id }}" @confirmed.window="if($event.detail.data===$el.id) HTMLFormElement.prototype.submit.call($el)">@csrf @method('DELETE')<button class="btn-ghost text-danger">Hapus Kuota {{ $tracks->firstWhere('id',$record->ppdb_track_id)?->name }}</button></form>@endforeach</div>
+<x-confirm-modal name="delete-quota" title="Hapus Kuota?" message="Kuota kembali menjadi belum diatur. Kuota dengan pendaftar diterima tidak dapat dihapus." />
+@endif
 </x-layouts.dashboard>

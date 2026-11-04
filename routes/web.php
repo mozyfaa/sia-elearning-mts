@@ -89,7 +89,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     // Master Data Akademik & PPDB
     Route::resource('academic-years', AcademicYearController::class)->only(['index']);
     Route::resource('classrooms', ClassroomController::class)->only(['index']);
-    Route::resource('ppdb-waves', PpdbWaveController::class)->only(['index']);
+    Route::resource('ppdb-waves', PpdbWaveController::class)->parameters(['ppdb-waves'=>'ppdbWave'])->only(['index']);
     Route::resource('ppdb-tracks', PpdbTrackController::class)->only(['index']);
     Route::get('ppdb-quotas', [PpdbQuotaController::class, 'index'])->name('ppdb-quotas.index');
     Route::resource('spp-tariffs', SppTariffController::class)->only(['index']);
@@ -98,11 +98,12 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
         Route::resource('academic-years', AcademicYearController::class)->except(['index', 'show']);
         Route::patch('academic-years/{academicYear}/activate', [AcademicYearController::class, 'activate'])->name('academic-years.activate');
         Route::resource('classrooms', ClassroomController::class)->except(['index', 'show']);
-        Route::resource('ppdb-waves', PpdbWaveController::class)->except(['index', 'show']);
+        Route::resource('ppdb-waves', PpdbWaveController::class)->parameters(['ppdb-waves'=>'ppdbWave'])->except(['index', 'show']);
         Route::resource('ppdb-tracks', PpdbTrackController::class)->except(['index', 'show']);
         Route::post('ppdb-quotas', [PpdbQuotaController::class, 'update'])->name('ppdb-quotas.update');
+        Route::delete('ppdb-quotas/{quota}', [PpdbQuotaController::class, 'destroy'])->name('ppdb-quotas.destroy');
     });
-    Route::resource('teachers', TeacherController::class)->except(['show']);
+    Route::resource('teachers', TeacherController::class)->except(['show'])->middleware('role:superadmin');
 
     // Manajemen Santri (Data Hasil Konversi PPDB)
     Route::get('students', [StudentController::class, 'index'])->name('students.index');

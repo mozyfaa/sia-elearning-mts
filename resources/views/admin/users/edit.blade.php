@@ -1,11 +1,12 @@
 <x-layouts.dashboard title="Ubah Akun Pengguna">
+@include('admin.content.errors')
     <x-page-header
         title="Ubah Akun Pengguna"
         :breadcrumbs="['Pengguna' => null, 'Akun' => route('admin.users.index'), 'Ubah' => null]"
     />
 
     <div class="card max-w-xl">
-        <form method="POST" action="{{ route('admin.users.update', $user) }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.users.update', $user) }}" class="space-y-6" x-data="{ submitting:false }" @submit="submitting=true">
             @csrf
             @method('PUT')
 
@@ -34,7 +35,7 @@
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
                 <a href="{{ route('admin.users.index') }}" class="btn-ghost">Batal</a>
-                <button type="submit" class="btn-primary">
+                <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-primary">
                     <x-icon name="check" class="size-4" />
                     <span>Perbarui Akun</span>
                 </button>

@@ -1,4 +1,5 @@
 <x-layouts.dashboard title="Jalur PPDB">
+@include('admin.content.errors')
     <x-page-header
         title="Master Jalur Pendaftaran PPDB"
         :breadcrumbs="['Master Data' => null, 'Jalur PPDB' => null]"
@@ -55,10 +56,10 @@
                                     <a href="{{ route('admin.ppdb-tracks.edit', $track) }}" class="btn-ghost p-1.5 text-muted hover:text-primary" title="Ubah">
                                         <x-icon name="pencil" class="size-4" />
                                     </a>
-                                    <form method="POST" action="{{ route('admin.ppdb-tracks.destroy', $track) }}" onsubmit="return confirm('Hapus jalur pendaftaran ini?')">
+                                    <form method="POST" action="{{ route('admin.ppdb-tracks.destroy', $track) }}" x-data="{ busy:false, submitting:false }" @submit.prevent="$dispatch('open-modal', { name: 'master-confirm', data: $el.id })" x-init="$el.id = 'master-' + Math.random().toString(36).slice(2)" @confirmed.window="if ($event.detail.data === $el.id) { busy=true; submitting=true; HTMLFormElement.prototype.submit.call($el) }">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
+                                        <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
                                             <x-icon name="trash" class="size-4" />
                                         </button>
                                     </form>
@@ -70,4 +71,4 @@
             </x-data-table>
         </div>
     @endif
-</x-layouts.dashboard>
+<x-confirm-modal name="master-confirm" title="Konfirmasi Tindakan" message="Anda yakin ingin melanjutkan? Data yang masih digunakan akan dilindungi oleh sistem." /><div class="mt-6">{{ $tracks->links() }}</div></x-layouts.dashboard>

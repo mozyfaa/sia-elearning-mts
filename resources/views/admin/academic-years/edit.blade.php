@@ -1,11 +1,12 @@
 <x-layouts.dashboard title="Ubah Tahun Ajaran">
+@include('admin.content.errors')
     <x-page-header
         title="Ubah Tahun Ajaran"
         :breadcrumbs="['Master Data' => null, 'Tahun Ajaran' => route('admin.academic-years.index'), 'Ubah' => null]"
     />
 
     <div class="card max-w-xl">
-        <form method="POST" action="{{ route('admin.academic-years.update', $academicYear) }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.academic-years.update', $academicYear) }}" class="space-y-6" x-data="{ submitting:false }" @submit="submitting=true">
             @csrf
             @method('PUT')
 
@@ -25,7 +26,7 @@
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
                 <a href="{{ route('admin.academic-years.index') }}" class="btn-ghost">Batal</a>
-                <button type="submit" class="btn-primary">
+                <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-primary">
                     <x-icon name="check" class="size-4" />
                     <span>Perbarui</span>
                 </button>

@@ -1,4 +1,5 @@
 <x-layouts.dashboard title="Manajemen Pengguna">
+@include('admin.content.errors')
     <x-page-header
         title="Manajemen Akun Pengguna"
         :breadcrumbs="['Pengguna' => null, 'Akun' => null]"
@@ -33,7 +34,7 @@
                 </select>
             </div>
             <div class="flex items-center gap-2">
-                <button type="submit" class="btn-primary text-xs py-2">
+                <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-primary text-xs py-2">
                     <x-icon name="magnifying-glass" class="size-4" />
                     <span>Filter</span>
                 </button>
@@ -43,7 +44,7 @@
                     </a>
                 @endif
             </div>
-        </form>
+        <div><label class="label">Status Akun</label><select name="active" class="input"><option value="">Semua Status</option><option value="1" @selected(request("active")==="1")>Aktif</option><option value="0" @selected(request("active")==="0")>Nonaktif</option></select></div></form>
     </div>
 
     <!-- Data Table -->
@@ -95,10 +96,10 @@
                                     <x-icon name="pencil" class="size-4" />
                                 </a>
                                 @if($u->id !== auth()->id())
-                                    <form method="POST" action="{{ route('admin.users.destroy', $u) }}" onsubmit="return confirm('Hapus akun ini?')">
+                                    <form method="POST" action="{{ route('admin.users.destroy', $u) }}" x-data="{ busy:false, submitting:false }" @submit.prevent="$dispatch('open-modal', { name: 'master-confirm', data: $el.id })" x-init="$el.id = 'master-' + Math.random().toString(36).slice(2)" @confirmed.window="if ($event.detail.data === $el.id) { busy=true; submitting=true; HTMLFormElement.prototype.submit.call($el) }">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
+                                        <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
                                             <x-icon name="trash" class="size-4" />
                                         </button>
                                     </form>
@@ -110,4 +111,4 @@
             </tbody>
         </x-data-table>
     </div>
-</x-layouts.dashboard>
+<x-confirm-modal name="master-confirm" title="Konfirmasi Tindakan" message="Anda yakin ingin melanjutkan? Data yang masih digunakan akan dilindungi oleh sistem." /></x-layouts.dashboard>

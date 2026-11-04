@@ -1,11 +1,12 @@
 <x-layouts.dashboard title="Ubah Kelas">
+@include('admin.content.errors')
     <x-page-header
         title="Ubah Rombel / Kelas"
         :breadcrumbs="['Master Data' => null, 'Kelas' => route('admin.classrooms.index'), 'Ubah' => null]"
     />
 
     <div class="card max-w-xl">
-        <form method="POST" action="{{ route('admin.classrooms.update', $classroom) }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.classrooms.update', $classroom) }}" class="space-y-6" x-data="{ submitting:false }" @submit="submitting=true">
             @csrf
             @method('PUT')
 
@@ -40,7 +41,7 @@
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
                 <a href="{{ route('admin.classrooms.index') }}" class="btn-ghost">Batal</a>
-                <button type="submit" class="btn-primary">
+                <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-primary">
                     <x-icon name="check" class="size-4" />
                     <span>Perbarui Kelas</span>
                 </button>

@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MasterData\SppTariffRequest;
 use App\Models\AcademicYear;
 use App\Models\PpdbTrack;
 use App\Models\PpdbWave;
 use App\Models\SppTariff;
+use App\Services\MasterDataGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SppTariffController extends Controller
@@ -23,11 +24,11 @@ class SppTariffController extends Controller
 
         $selectedYearId = $academicYearId ?: ($activeYear ? $activeYear->id : optional($academicYears->first())->id);
 
-        $tariffs = SppTariff::with(['academicYear', 'wave', 'track'])
-            ->when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))
-            ->get();
+        $tariffs = SppTariff::with(['academicYear', 'wave', 'track'])->when($request->integer('wave_id'), fn ($q, $id) => $q->where('ppdb_wave_id', $id))->when($request->integer('track_id'), fn ($q, $id) => $q->where('ppdb_track_id', $id))
+            ->when($selectedYearId, fn ($q) => $q->where('academic_year_id', $selectedYearId))
+            ->paginate(15)->withQueryString();
 
-        $waves = PpdbWave::when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))->get();
+        $waves = PpdbWave::when($selectedYearId, fn ($q) => $q->where('academic_year_id', $selectedYearId))->get();
         $tracks = PpdbTrack::all();
 
         return view('admin.spp.tariffs.index', compact('tariffs', 'academicYears', 'selectedYearId', 'waves', 'tracks'));
@@ -39,36 +40,24 @@ class SppTariffController extends Controller
         $activeYear = AcademicYear::where('is_active', true)->first();
         $selectedYearId = $request->get('academic_year_id', $activeYear ? $activeYear->id : null);
 
-        $waves = PpdbWave::when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))->get();
+        $waves = PpdbWave::when($selectedYearId, fn ($q) => $q->where('academic_year_id', $selectedYearId))->get();
         $tracks = PpdbTrack::all();
 
         return view('admin.spp.tariffs.create', compact('academicYears', 'selectedYearId', 'waves', 'tracks'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(SppTariffRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'academic_year_id' => 'required|exists:academic_years,id',
-            'ppdb_wave_id' => 'required|exists:ppdb_waves,id',
-            'ppdb_track_id' => [
-                'required',
-                'exists:ppdb_tracks,id',
-                Rule::unique('spp_tariffs')->where(function ($query) use ($request) {
-                    return $query->where('academic_year_id', $request->academic_year_id)
-                        ->where('ppdb_wave_id', $request->ppdb_wave_id);
-                }),
-            ],
-            'amount_per_month' => 'required|integer|min:0',
-        ], [
-            'ppdb_track_id.unique' => 'Tarif SPP untuk kombinasi Tahun Ajaran, Gelombang, dan Jalur ini sudah ada.',
-            'amount_per_month.required' => 'Nominal SPP per bulan wajib diisi.',
-            'amount_per_month.min' => 'Nominal SPP tidak boleh bernilai negatif.',
-        ]);
+        return MasterDataGuard::run(function () use ($request) {
 
-        SppTariff::create($validated);
+            $validated = $request->validated();
 
-        return redirect()->route('admin.spp-tariffs.index', ['academic_year_id' => $validated['academic_year_id']])
-            ->with('success', 'Tarif SPP baru berhasil disimpan.');
+            SppTariff::create($validated);
+
+            return redirect()->route('admin.spp-tariffs.index', ['academic_year_id' => $validated['academic_year_id']])
+                ->with('success', 'Tarif SPP baru berhasil disimpan.');
+
+        }, null, $request, 'store');
     }
 
     public function edit(SppTariff $sppTariff): View
@@ -78,27 +67,30 @@ class SppTariffController extends Controller
         return view('admin.spp.tariffs.edit', compact('sppTariff'));
     }
 
-    public function update(Request $request, SppTariff $sppTariff): RedirectResponse
+    public function update(SppTariffRequest $request, SppTariff $sppTariff): RedirectResponse
     {
-        $validated = $request->validate([
-            'amount_per_month' => 'required|integer|min:0',
-        ], [
-            'amount_per_month.required' => 'Nominal SPP per bulan wajib diisi.',
-            'amount_per_month.min' => 'Nominal SPP tidak boleh bernilai negatif.',
-        ]);
+        return MasterDataGuard::run(function () use ($request, $sppTariff) {
 
-        $sppTariff->update($validated);
+            $validated = $request->validated();
 
-        return redirect()->route('admin.spp-tariffs.index', ['academic_year_id' => $sppTariff->academic_year_id])
-            ->with('success', 'Besaran tarif SPP bulanan berhasil diperbarui.');
+            $sppTariff->update($validated);
+
+            return redirect()->route('admin.spp-tariffs.index', ['academic_year_id' => $sppTariff->academic_year_id])
+                ->with('success', 'Besaran tarif SPP bulanan berhasil diperbarui.');
+
+        }, $sppTariff, $request, 'update');
     }
 
     public function destroy(SppTariff $sppTariff): RedirectResponse
     {
-        $academicYearId = $sppTariff->academic_year_id;
-        $sppTariff->delete();
+        return MasterDataGuard::run(function () use ($sppTariff) {
 
-        return redirect()->route('admin.spp-tariffs.index', ['academic_year_id' => $academicYearId])
-            ->with('success', 'Tarif SPP berhasil dihapus.');
+            $academicYearId = $sppTariff->academic_year_id;
+            $sppTariff->delete();
+
+            return redirect()->route('admin.spp-tariffs.index', ['academic_year_id' => $academicYearId])
+                ->with('success', 'Tarif SPP berhasil dihapus.');
+
+        }, $sppTariff, null, 'destroy');
     }
 }

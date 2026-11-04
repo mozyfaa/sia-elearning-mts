@@ -1,4 +1,6 @@
 <x-layouts.dashboard title="Gelombang PPDB">
+@include('admin.content.errors')
+<form method="GET" class="card mb-6 flex flex-wrap gap-3"><label class="label" for="year-filter">Tahun Ajaran</label><select id="year-filter" name="academic_year_id" class="input"><option value="">Semua Tahun Ajaran</option>@foreach($academicYears as $year)<option value="{{ $year->id }}" @selected(request('academic_year_id')==$year->id)>{{ $year->name }}</option>@endforeach</select><button class="btn-primary">Filter</button></form>
     <x-page-header
         title="Master Gelombang PPDB"
         :breadcrumbs="['Master Data' => null, 'Gelombang PPDB' => null]"
@@ -59,10 +61,10 @@
                                     <a href="{{ route('admin.ppdb-waves.edit', $wave) }}" class="btn-ghost p-1.5 text-muted hover:text-primary" title="Ubah">
                                         <x-icon name="pencil" class="size-4" />
                                     </a>
-                                    <form method="POST" action="{{ route('admin.ppdb-waves.destroy', $wave) }}" onsubmit="return confirm('Hapus gelombang ini?')">
+                                    <form method="POST" action="{{ route('admin.ppdb-waves.destroy', $wave) }}" x-data="{ busy:false, submitting:false }" @submit.prevent="$dispatch('open-modal', { name: 'master-confirm', data: $el.id })" x-init="$el.id = 'master-' + Math.random().toString(36).slice(2)" @confirmed.window="if ($event.detail.data === $el.id) { busy=true; submitting=true; HTMLFormElement.prototype.submit.call($el) }">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
+                                        <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
                                             <x-icon name="trash" class="size-4" />
                                         </button>
                                     </form>
@@ -74,4 +76,4 @@
             </x-data-table>
         </div>
     @endif
-</x-layouts.dashboard>
+<x-confirm-modal name="master-confirm" title="Konfirmasi Tindakan" message="Anda yakin ingin melanjutkan? Data yang masih digunakan akan dilindungi oleh sistem." /></x-layouts.dashboard>

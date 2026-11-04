@@ -1,11 +1,12 @@
 <x-layouts.dashboard title="Tambah Gelombang PPDB">
+@include('admin.content.errors')
     <x-page-header
         title="Tambah Gelombang PPDB Baru"
         :breadcrumbs="['Master Data' => null, 'Gelombang PPDB' => route('admin.ppdb-waves.index'), 'Tambah' => null]"
     />
 
     <div class="card max-w-xl">
-        <form method="POST" action="{{ route('admin.ppdb-waves.store') }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.ppdb-waves.store') }}" class="space-y-6" x-data="{ submitting:false }" @submit="submitting=true">
             @csrf
 
             <x-form-field name="academic_year_id" label="Tahun Ajaran" type="select" required>
@@ -33,7 +34,7 @@
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
                 <a href="{{ route('admin.ppdb-waves.index') }}" class="btn-ghost">Batal</a>
-                <button type="submit" class="btn-primary">
+                <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-primary">
                     <x-icon name="check" class="size-4" />
                     <span>Simpan Gelombang</span>
                 </button>

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MasterData\AcademicYearRequest;
+use App\Http\Requests\MasterData\ActivationRequest;
 use App\Models\AcademicYear;
+use App\Services\MasterDataGuard;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -25,36 +27,31 @@ class AcademicYearController extends Controller
         return view('admin.academic-years.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(AcademicYearRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:20|unique:academic_years,name',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'name.required' => 'Nama tahun ajaran wajib diisi.',
-            'name.unique' => 'Nama tahun ajaran sudah ada.',
-            'end_date.after' => 'Tanggal selesai harus setelah tanggal mulai.',
-        ]);
+        return MasterDataGuard::run(function () use ($request) {
 
-        $isActive = $request->boolean('is_active');
+            $validated = $request->validated();
 
-        DB::transaction(function () use ($validated, $isActive) {
-            if ($isActive) {
-                AcademicYear::query()->update(['is_active' => false]);
-            }
+            $isActive = $request->boolean('is_active');
 
-            AcademicYear::create([
-                'name' => $validated['name'],
-                'start_date' => $validated['start_date'],
-                'end_date' => $validated['end_date'],
-                'is_active' => $isActive,
-            ]);
-        });
+            DB::transaction(function () use ($validated, $isActive) {
+                if ($isActive) {
+                    AcademicYear::query()->update(['is_active' => false]);
+                }
 
-        return redirect()->route('admin.academic-years.index')
-            ->with('success', 'Tahun ajaran berhasil ditambahkan.');
+                AcademicYear::create([
+                    'name' => $validated['name'],
+                    'start_date' => $validated['start_date'],
+                    'end_date' => $validated['end_date'],
+                    'is_active' => $isActive,
+                ]);
+            });
+
+            return redirect()->route('admin.academic-years.index')
+                ->with('success', 'Tahun ajaran berhasil ditambahkan.');
+
+        }, null, $request, 'store');
     }
 
     public function edit(AcademicYear $academicYear): View
@@ -62,43 +59,56 @@ class AcademicYearController extends Controller
         return view('admin.academic-years.edit', compact('academicYear'));
     }
 
-    public function update(Request $request, AcademicYear $academicYear): RedirectResponse
+    public function update(AcademicYearRequest $request, AcademicYear $academicYear): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:20|unique:academic_years,name,' . $academicYear->id,
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'is_active' => 'nullable|boolean',
-        ]);
+        return MasterDataGuard::run(function () use ($request, $academicYear) {
 
-        $isActive = $request->boolean('is_active');
+            $validated = $request->validated();
 
-        DB::transaction(function () use ($academicYear, $validated, $isActive) {
-            if ($isActive) {
-                AcademicYear::where('id', '!=', $academicYear->id)->update(['is_active' => false]);
-            }
+            $isActive = $request->boolean('is_active');
 
-            $academicYear->update([
-                'name' => $validated['name'],
-                'start_date' => $validated['start_date'],
-                'end_date' => $validated['end_date'],
-                'is_active' => $isActive,
-            ]);
-        });
+            DB::transaction(function () use ($academicYear, $validated, $isActive) {
+                if ($isActive) {
+                    AcademicYear::where('id', '!=', $academicYear->id)->update(['is_active' => false]);
+                }
 
-        return redirect()->route('admin.academic-years.index')
-            ->with('success', 'Tahun ajaran berhasil diperbarui.');
+                $academicYear->update([
+                    'name' => $validated['name'],
+                    'start_date' => $validated['start_date'],
+                    'end_date' => $validated['end_date'],
+                    'is_active' => $isActive,
+                ]);
+            });
+
+            return redirect()->route('admin.academic-years.index')
+                ->with('success', 'Tahun ajaran berhasil diperbarui.');
+
+        }, $academicYear, $request, 'update');
     }
 
     public function destroy(AcademicYear $academicYear): RedirectResponse
     {
-        if ($academicYear->students()->exists() || $academicYear->classrooms()->exists()) {
-            return back()->with('error', 'Tahun ajaran tidak dapat dihapus karena masih memiliki data siswa atau rombel.');
-        }
+        return MasterDataGuard::run(function () use ($academicYear) {
 
-        $academicYear->delete();
+            if ($academicYear->students()->exists() || $academicYear->classrooms()->exists()) {
+                return back()->with('error', 'Tahun ajaran tidak dapat dihapus karena masih memiliki data siswa atau rombel.');
+            }
 
-        return redirect()->route('admin.academic-years.index')
-            ->with('success', 'Tahun ajaran berhasil dihapus.');
+            $academicYear->delete();
+
+            return redirect()->route('admin.academic-years.index')
+                ->with('success', 'Tahun ajaran berhasil dihapus.');
+
+        }, $academicYear, null, 'destroy');
+    }
+
+    public function activate(ActivationRequest $request, AcademicYear $academicYear)
+    {
+        return MasterDataGuard::run(function () use ($academicYear) {
+            AcademicYear::query()->update(['is_active' => false]);
+            $academicYear->update(['is_active' => true]);
+
+            return to_route('admin.academic-years.index')->with('success', 'Tahun ajaran aktif diperbarui.');
+        }, $academicYear, $request, 'activate');
     }
 }

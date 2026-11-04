@@ -3,16 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MasterData\PpdbTrackRequest;
 use App\Models\PpdbTrack;
+use App\Services\MasterDataGuard;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PpdbTrackController extends Controller
 {
     public function index(): View
     {
-        $tracks = PpdbTrack::withCount(['registrations', 'quotas'])->get();
+        $tracks = PpdbTrack::withCount(['registrations', 'quotas'])->orderBy('name')->paginate(15);
+
         return view('admin.ppdb-tracks.index', compact('tracks'));
     }
 
@@ -21,24 +23,21 @@ class PpdbTrackController extends Controller
         return view('admin.ppdb-tracks.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(PpdbTrackRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:100',
-            'code' => 'required|string|max:10|unique:ppdb_tracks,code',
-            'requires_kip' => 'nullable|boolean',
-        ], [
-            'name.required' => 'Nama jalur wajib diisi.',
-            'code.unique' => 'Kode jalur sudah digunakan.',
-        ]);
+        return MasterDataGuard::run(function () use ($request) {
 
-        $validated['code'] = strtoupper($validated['code']);
-        $validated['requires_kip'] = $request->boolean('requires_kip');
+            $validated = $request->validated();
 
-        PpdbTrack::create($validated);
+            $validated['code'] = strtoupper($validated['code']);
+            $validated['requires_kip'] = $request->boolean('requires_kip');
 
-        return redirect()->route('admin.ppdb-tracks.index')
-            ->with('success', 'Jalur pendaftaran berhasil ditambahkan.');
+            PpdbTrack::create($validated);
+
+            return redirect()->route('admin.ppdb-tracks.index')
+                ->with('success', 'Jalur pendaftaran berhasil ditambahkan.');
+
+        }, null, $request, 'store');
     }
 
     public function edit(PpdbTrack $ppdbTrack): View
@@ -46,33 +45,36 @@ class PpdbTrackController extends Controller
         return view('admin.ppdb-tracks.edit', compact('ppdbTrack'));
     }
 
-    public function update(Request $request, PpdbTrack $ppdbTrack): RedirectResponse
+    public function update(PpdbTrackRequest $request, PpdbTrack $ppdbTrack): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:100',
-            'code' => 'required|string|max:10|unique:ppdb_tracks,code,' . $ppdbTrack->id,
-            'requires_kip' => 'nullable|boolean',
-        ]);
+        return MasterDataGuard::run(function () use ($request, $ppdbTrack) {
 
-        $validated['code'] = strtoupper($validated['code']);
-        $validated['requires_kip'] = $request->boolean('requires_kip');
+            $validated = $request->validated();
 
-        $ppdbTrack->update($validated);
+            $validated['code'] = strtoupper($validated['code']);
+            $validated['requires_kip'] = $request->boolean('requires_kip');
 
-        return redirect()->route('admin.ppdb-tracks.index')
-            ->with('success', 'Jalur pendaftaran berhasil diperbarui.');
+            $ppdbTrack->update($validated);
+
+            return redirect()->route('admin.ppdb-tracks.index')
+                ->with('success', 'Jalur pendaftaran berhasil diperbarui.');
+
+        }, $ppdbTrack, $request, 'update');
     }
 
     public function destroy(PpdbTrack $ppdbTrack): RedirectResponse
     {
-        if ($ppdbTrack->registrations()->exists()) {
-            return back()->with('error', 'Jalur tidak dapat dihapus karena sudah memiliki data pendaftar.');
-        }
+        return MasterDataGuard::run(function () use ($ppdbTrack) {
 
-        $ppdbTrack->quotas()->delete();
-        $ppdbTrack->delete();
+            if ($ppdbTrack->registrations()->exists()) {
+                return back()->with('error', 'Jalur tidak dapat dihapus karena sudah memiliki data pendaftar.');
+            }
 
-        return redirect()->route('admin.ppdb-tracks.index')
-            ->with('success', 'Jalur pendaftaran berhasil dihapus.');
+            $ppdbTrack->delete();
+
+            return redirect()->route('admin.ppdb-tracks.index')
+                ->with('success', 'Jalur pendaftaran berhasil dihapus.');
+
+        }, $ppdbTrack, null, 'destroy');
     }
 }

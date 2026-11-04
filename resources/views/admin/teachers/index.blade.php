@@ -1,4 +1,5 @@
 <x-layouts.dashboard title="Data Guru & Tenaga Pendidik">
+@include('admin.content.errors')
     <x-page-header
         title="Data Dewan Guru & Tenaga Pendidik"
         :breadcrumbs="['Pengguna' => null, 'Data Guru' => null]"
@@ -74,7 +75,7 @@
                                     <a href="{{ route('admin.teachers.edit', $teacher) }}" class="btn-ghost p-1.5 text-muted hover:text-primary" title="Ubah">
                                         <x-icon name="pencil" class="size-4" />
                                     </a>
-                                    <form method="POST" action="{{ route('admin.teachers.destroy', $teacher) }}" onsubmit="return confirm('Hapus data guru ini?')">
+                                    <form method="POST" action="{{ route('admin.teachers.destroy', $teacher) }}" x-data="{ busy:false }" @submit.prevent="$dispatch('open-modal', { name: 'master-confirm', data: $el.id })" x-init="$el.id = 'master-' + Math.random().toString(36).slice(2)" @confirmed.window="if ($event.detail.data === $el.id) { busy=true; HTMLFormElement.prototype.submit.call($el) }">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
@@ -89,4 +90,4 @@
             </x-data-table>
         </div>
     @endif
-</x-layouts.dashboard>
+<x-confirm-modal name="master-confirm" title="Konfirmasi Tindakan" message="Anda yakin ingin melanjutkan? Data yang masih digunakan akan dilindungi oleh sistem." /></x-layouts.dashboard>

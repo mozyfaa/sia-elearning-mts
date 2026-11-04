@@ -1,4 +1,5 @@
 <x-layouts.dashboard title="Tahun Ajaran">
+@include('admin.content.errors')
     <x-page-header
         title="Master Tahun Ajaran"
         :breadcrumbs="['Master Data' => null, 'Tahun Ajaran' => null]"
@@ -55,10 +56,10 @@
                                     <a href="{{ route('admin.academic-years.edit', $year) }}" class="btn-ghost p-1.5 text-muted hover:text-primary" title="Ubah">
                                         <x-icon name="pencil" class="size-4" />
                                     </a>
-                                    <form method="POST" action="{{ route('admin.academic-years.destroy', $year) }}" onsubmit="return confirm('Hapus tahun ajaran ini?')">
+                                    <form method="POST" action="{{ route('admin.academic-years.destroy', $year) }}" x-data="{ busy:false, submitting:false }" @submit.prevent="$dispatch('open-modal', { name: 'master-confirm', data: $el.id })" x-init="$el.id = 'master-' + Math.random().toString(36).slice(2)" @confirmed.window="if ($event.detail.data === $el.id) { busy=true; submitting=true; HTMLFormElement.prototype.submit.call($el) }">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
+                                        <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus">
                                             <x-icon name="trash" class="size-4" />
                                         </button>
                                     </form>
@@ -70,4 +71,4 @@
             </x-data-table>
         </div>
     @endif
-</x-layouts.dashboard>
+<x-confirm-modal name="master-confirm" title="Konfirmasi Tindakan" message="Anda yakin ingin melanjutkan? Data yang masih digunakan akan dilindungi oleh sistem." /></x-layouts.dashboard>

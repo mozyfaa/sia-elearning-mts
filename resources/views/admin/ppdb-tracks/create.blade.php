@@ -1,11 +1,12 @@
 <x-layouts.dashboard title="Tambah Jalur PPDB">
+@include('admin.content.errors')
     <x-page-header
         title="Tambah Jalur Pendaftaran"
         :breadcrumbs="['Master Data' => null, 'Jalur PPDB' => route('admin.ppdb-tracks.index'), 'Tambah' => null]"
     />
 
     <div class="card max-w-xl">
-        <form method="POST" action="{{ route('admin.ppdb-tracks.store') }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.ppdb-tracks.store') }}" class="space-y-6" x-data="{ submitting:false }" @submit="submitting=true">
             @csrf
 
             <x-form-field name="name" label="Nama Jalur Pendaftaran" required placeholder="Contoh: Jalur Prestasi Tahfidz" />
@@ -22,7 +23,7 @@
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-line">
                 <a href="{{ route('admin.ppdb-tracks.index') }}" class="btn-ghost">Batal</a>
-                <button type="submit" class="btn-primary">
+                <button type="submit" :disabled="submitting" :aria-busy="submitting" class="btn-primary">
                     <x-icon name="check" class="size-4" />
                     <span>Simpan Jalur</span>
                 </button>
