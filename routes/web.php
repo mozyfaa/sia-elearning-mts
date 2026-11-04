@@ -133,6 +133,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::post('spp/payments', [SppPaymentController::class, 'store'])->name('spp-payments.store');
     Route::get('spp/payments/{sppPayment}', [SppPaymentController::class, 'show'])->name('spp-payments.show');
     Route::patch('spp/payments/{sppPayment}/void', [SppPaymentController::class, 'void'])->middleware('role:superadmin')->name('spp-payments.void');
+    Route::get('spp/payments/{sppPayment}/receipt', [SppPaymentController::class, 'receipt'])->name('spp-payments.receipt');
     Route::get('spp/payments/{sppPayment}/proof', [SppPaymentController::class, 'proof'])->name('spp-payments.proof');
 
     // Laporan & Export Excel
@@ -176,6 +177,7 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
     // Portal Calon Siswa / Pendaftar PPDB
     Route::prefix('ppdb')->name('ppdb.')->group(function () {
         Route::get('/', [SiswaPpdbController::class, 'index'])->name('index');
+        Route::get('/proof', [SiswaPpdbController::class, 'proof'])->name('proof');
         Route::get('/biodata', [SiswaPpdbController::class, 'editBiodata'])->name('edit-biodata');
         Route::put('/biodata', [SiswaPpdbController::class, 'updateBiodata'])->name('update-biodata');
         Route::post('/upload', [SiswaPpdbController::class, 'uploadDocument'])->name('upload-document');

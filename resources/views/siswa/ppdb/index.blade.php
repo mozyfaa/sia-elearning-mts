@@ -1,5 +1,6 @@
 <x-layouts.dashboard title="Pendaftaran PPDB">
 <x-page-header title="Dashboard Pendaftar PPDB" />
+@if($registration->submitted_at && $registration->status !== \App\Enums\PpdbRegistrationStatus::PENDING_DOCUMENTS)<a class="btn-outline mb-5" href="{{ route('siswa.ppdb.proof') }}">Unduh Bukti Pendaftaran</a>@endif
 @include('admin.content.errors')
 @php
     $editable=in_array($registration->status,[\App\Enums\PpdbRegistrationStatus::PENDING_DOCUMENTS,\App\Enums\PpdbRegistrationStatus::REVISION],true);

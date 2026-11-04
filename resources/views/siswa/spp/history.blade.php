@@ -63,10 +63,10 @@
                                 {{ $payment->receiver->name ?? '-' }}
                             </td>
                             <td class="text-right">
-                                <a href="{{ route('siswa.spp.receipt', $payment) }}" target="_blank" class="btn-outline text-xs py-1 px-2.5 font-bold">
+                                @if($payment->canBePrinted())<a href="{{ route('siswa.spp.receipt', $payment) }}" target="_blank" class="btn-outline text-xs py-1 px-2.5 font-bold">
                                     <x-icon name="printer" class="size-3" />
                                     <span>Unduh PDF</span>
-                                </a>
+                                </a>@endif
                             </td>
                         </tr>
                     @endforeach

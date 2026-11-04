@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\VoidSppPaymentRequest;
 use App\Models\SppBill;
 use App\Models\SppPayment;
 use App\Models\Student;
+use App\Services\GenerateSppReceiptPdf;
 use App\Services\RecordSppPayment;
 use App\Services\VoidSppPayment;
 use Illuminate\Http\RedirectResponse;
@@ -94,6 +95,11 @@ class SppPaymentController extends Controller
         $service->void($sppPayment, $request->user(), $request->validated('void_reason'));
 
         return to_route('admin.spp-payments.show', $sppPayment)->with('success', 'Pembayaran dibatalkan. Seluruh tagihan terkait kembali belum lunas.');
+    }
+
+    public function receipt(SppPayment $sppPayment, GenerateSppReceiptPdf $pdf)
+    {
+        return $pdf->download($sppPayment);
     }
 
     public function proof(Request $request, SppPayment $sppPayment): StreamedResponse

@@ -9,6 +9,7 @@ use App\Http\Requests\Ppdb\BiodataRequest;
 use App\Http\Requests\Ppdb\DocumentRequest;
 use App\Http\Requests\Ppdb\SubmissionRequest;
 use App\Models\PpdbDocument;
+use App\Services\GeneratePpdbProofPdf;
 use App\Services\PpdbApplicant;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -75,6 +76,13 @@ class PpdbController extends Controller
         $applicant->submit($request->user());
 
         return to_route('siswa.ppdb.index')->with('success', 'Pendaftaran berhasil dikirim untuk verifikasi.');
+    }
+
+    public function proof(Request $request, GeneratePpdbProofPdf $pdf)
+    {
+        $registration = $request->user()->ppdbRegistration()->firstOrFail();
+
+        return $pdf->download($registration);
     }
 
     public function viewDocument(Request $request, PpdbDocument $document)

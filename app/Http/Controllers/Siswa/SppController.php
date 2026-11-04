@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
-use App\Models\SchoolProfile;
 use App\Models\SppPayment;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\GenerateSppReceiptPdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,7 +15,7 @@ class SppController extends Controller
     {
         $student = $request->user()->student;
 
-        if (!$student) {
+        if (! $student) {
             abort(403, 'Data santri Anda belum aktif.');
         }
 
@@ -62,7 +61,7 @@ class SppController extends Controller
     {
         $student = $request->user()->student;
 
-        if (!$student) {
+        if (! $student) {
             abort(403, 'Data santri Anda belum aktif.');
         }
 
@@ -76,24 +75,10 @@ class SppController extends Controller
         return view('siswa.spp.history', compact('student', 'payments'));
     }
 
-    public function receipt(Request $request, SppPayment $payment)
+    public function receipt(Request $request, SppPayment $payment, GenerateSppReceiptPdf $pdf)
     {
-        $student = $request->user()->student;
+        abort_unless($payment->student->user_id === $request->user()->id, 403, 'Anda tidak berhak mengakses kwitansi ini.');
 
-        if (!$student || $payment->student_id !== $student->id) {
-            abort(403, 'Anda tidak berhak mengakses kwitansi pembayaran ini.');
-        }
-
-        if ($payment->isVoided()) {
-            abort(403, 'Kwitansi ini telah dibatalkan.');
-        }
-
-        $payment->load(['student.classroom', 'student.entryAcademicYear', 'receiver', 'bills']);
-        $school = SchoolProfile::first();
-
-        $pdf = Pdf::loadView('pdf.spp-receipt', ['sppPayment' => $payment, 'school' => $school])
-            ->setPaper('a5', 'landscape');
-
-        return $pdf->stream("Kwitansi-{$payment->receipt_number}.pdf");
+        return $pdf->download($payment);
     }
 }

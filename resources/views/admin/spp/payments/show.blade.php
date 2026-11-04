@@ -12,6 +12,7 @@
                 @if(auth()->user()->role === \App\Enums\UserRole::SUPERADMIN && !$sppPayment->isVoided())
                     <button type="button" class="btn-danger" :disabled="submitting" @click="$dispatch('open-modal',{name:'void-payment',form:'void-payment-form'})">Batalkan Pembayaran</button>
                 @endif
+                @if($sppPayment->canBePrinted())<a class="btn-primary" href="{{ route('admin.spp-payments.receipt',$sppPayment) }}">Unduh Kwitansi PDF</a>@endif
             </x-slot:actions>
         </x-page-header>
 @include('admin.content.errors')
