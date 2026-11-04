@@ -5,144 +5,86 @@ namespace App\Http\Controllers\Admin;
 use App\Exports\ArrearsExport;
 use App\Exports\PpdbRegistrationsExport;
 use App\Exports\SppPaymentsExport;
+use App\Exports\StudentReportExport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ReportFilterRequest;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
-use App\Models\PpdbRegistration;
 use App\Models\PpdbTrack;
 use App\Models\PpdbWave;
-use App\Models\SppPayment;
 use App\Models\Student;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use App\Services\ReportData;
 use Maatwebsite\Excel\Facades\Excel;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
 {
-    public function payments(Request $request): View|BinaryFileResponse
+    public function index()
     {
-        $startDate = $request->get('start_date');
-        $endDate = $request->get('end_date');
-        $method = $request->get('method');
-
-        if ($request->get('export') === 'excel') {
-            $filename = 'Rekap-Pembayaran-SPP-' . date('Y-m-d') . '.xlsx';
-            return Excel::download(new SppPaymentsExport($startDate, $endDate, $method), $filename);
-        }
-
-        $payments = SppPayment::with(['student.classroom', 'receiver', 'bills'])
-            ->when($startDate, fn($q) => $q->whereDate('paid_at', '>=', $startDate))
-            ->when($endDate, fn($q) => $q->whereDate('paid_at', '<=', $endDate))
-            ->when($method, fn($q) => $q->where('method', $method))
-            ->orderByDesc('paid_at')
-            ->paginate(20)
-            ->withQueryString();
-
-        $totalAmount = SppPayment::whereNull('voided_at')
-            ->when($startDate, fn($q) => $q->whereDate('paid_at', '>=', $startDate))
-            ->when($endDate, fn($q) => $q->whereDate('paid_at', '<=', $endDate))
-            ->when($method, fn($q) => $q->where('method', $method))
-            ->sum('total_amount');
-
-        return view('admin.reports.payments', compact('payments', 'startDate', 'endDate', 'method', 'totalAmount'));
+        return view('admin.reports.index');
     }
 
-    public function arrears(Request $request): View|BinaryFileResponse
+    public function payments(ReportFilterRequest $request, ReportData $data)
     {
-        $classroomId = $request->get('classroom_id');
-        $academicYearId = $request->get('academic_year_id');
-
-        $activeYear = AcademicYear::where('is_active', true)->first();
-        $academicYears = AcademicYear::orderByDesc('start_date')->get();
-        $classrooms = Classroom::orderBy('grade_level')->orderBy('name')->get();
-
-        $selectedYearId = $academicYearId ?: ($activeYear ? $activeYear->id : optional($academicYears->first())->id);
-
-        if ($request->get('export') === 'excel') {
-            $filename = 'Daftar-Tunggakan-SPP-' . date('Y-m-d') . '.xlsx';
-            return Excel::download(new ArrearsExport($classroomId ? (int)$classroomId : null, (int)$selectedYearId), $filename);
-        }
-
-        $today = Carbon::today();
-
-        $students = Student::where('status', 'active')
-            ->when($classroomId, fn($q) => $q->where('classroom_id', $classroomId))
-            ->when($selectedYearId, fn($q) => $q->where('entry_academic_year_id', $selectedYearId))
-            ->with(['classroom', 'sppBills' => function ($q) use ($today) {
-                $q->where('status', 'unpaid')
-                    ->where('due_date', '<', $today)
-                    ->orderBy('year')
-                    ->orderBy('month');
-            }])
-            ->get()
-            ->filter(fn($st) => $st->sppBills->isNotEmpty());
-
-        $totalOverdueAmount = $students->sum(fn($st) => $st->sppBills->sum('amount'));
-
-        return view('admin.reports.arrears', compact(
-            'students',
-            'academicYears',
-            'classrooms',
-            'selectedYearId',
-            'classroomId',
-            'totalOverdueAmount'
-        ));
+        return $this->report('payments', $request, $data);
     }
 
-    public function ppdb(Request $request): View|BinaryFileResponse
+    public function arrears(ReportFilterRequest $request, ReportData $data)
     {
-        $academicYearId = $request->get('academic_year_id');
-        $waveId = $request->get('wave_id');
-        $trackId = $request->get('track_id');
-        $status = $request->get('status');
+        return $this->report('arrears', $request, $data);
+    }
 
-        $activeYear = AcademicYear::where('is_active', true)->first();
-        $academicYears = AcademicYear::orderByDesc('start_date')->get();
-        $selectedYearId = $academicYearId ?: ($activeYear ? $activeYear->id : optional($academicYears->first())->id);
+    public function ppdb(ReportFilterRequest $request, ReportData $data)
+    {
+        return $this->report('ppdb', $request, $data);
+    }
 
-        $waves = PpdbWave::when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))->get();
-        $tracks = PpdbTrack::all();
+    public function students(ReportFilterRequest $request, ReportData $data)
+    {
+        return $this->report('students', $request, $data);
+    }
 
-        if ($request->get('export') === 'excel') {
-            $filename = 'Rekap-Pendaftar-PPDB-' . date('Y-m-d') . '.xlsx';
-            return Excel::download(
-                new PpdbRegistrationsExport(
-                    $selectedYearId ? (int)$selectedYearId : null,
-                    $waveId ? (int)$waveId : null,
-                    $trackId ? (int)$trackId : null,
-                    $status
-                ),
-                $filename
-            );
+    public function student(ReportFilterRequest $request, Student $student, ReportData $data)
+    {
+        if ($request->routeIs('*.export') || $request->input('export') === 'excel') {
+            return $this->download(new StudentReportExport($student->id), 'Siswa-'.$student->id);
+        }
+        $filters = ['student_id' => $student->id, 'status' => 'all'];
+
+        return view('admin.reports.student', ['student' => $student, 'sections' => collect(['students', 'bills', 'payments'])->mapWithKeys(fn ($type) => [$type => ['headings' => $data->headings($type), 'rows' => $data->query($type, $filters)->paginate(20, ['*'], $type.'_page'), 'definition' => $data->definition($type)]]), 'data' => $data, 'filters' => $filters]);
+    }
+
+    private function report(string $type, ReportFilterRequest $request, ReportData $data)
+    {
+        $allowed = match ($type) {
+            'payments' => ['start_date', 'end_date', 'method', 'classroom_id', 'academic_year_id', 'status', 'student_id'],
+            'arrears' => ['academic_year_id', 'classroom_id', 'month', 'year', 'as_of', 'student_id'],
+            'ppdb' => ['academic_year_id', 'wave_id', 'track_id', 'status', 'start_date', 'end_date'],
+            'students' => ['classroom_id', 'search', 'student_id'],
+        };
+        $filters = array_filter(array_intersect_key($request->validated(), array_flip($allowed)), fn ($v) => $v !== null && $v !== '');
+        if ($type === 'arrears') {
+            $filters['as_of'] ??= today()->toDateString();
+        }
+        if ($request->routeIs('*.export') || $request->input('export') === 'excel') {
+            abort_if($type === 'students', 422, 'Pilih siswa terlebih dahulu untuk mengunduh laporan.');
+            $export = match ($type) {
+                'payments' => new SppPaymentsExport($filters),'arrears' => new ArrearsExport($filters),'ppdb' => new PpdbRegistrationsExport($filters)
+            };
+
+            return $this->download($export, $type);
         }
 
-        $registrations = PpdbRegistration::with(['wave', 'track', 'classroom', 'academicYear'])
-            ->when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))
-            ->when($waveId, fn($q) => $q->where('ppdb_wave_id', $waveId))
-            ->when($trackId, fn($q) => $q->where('ppdb_track_id', $trackId))
-            ->when($status, fn($q) => $q->where('status', $status))
-            ->orderByDesc('created_at')
-            ->paginate(20)
-            ->withQueryString();
+        return view('admin.reports.'.$type, [
+            'type' => $type, 'filters' => $filters, 'headings' => $data->headings($type),
+            'rows' => $data->query($type, $filters)->paginate(20)->withQueryString(),
+            'summary' => $data->summary($type, $filters), 'definition' => $data->definition($type), 'data' => $data,
+            'years' => AcademicYear::orderByDesc('start_date')->get(), 'classrooms' => Classroom::orderBy('name')->get(),
+            'waves' => PpdbWave::with('academicYear')->orderBy('id')->get(), 'tracks' => PpdbTrack::orderBy('id')->get(),
+        ]);
+    }
 
-        $totalRegistrations = PpdbRegistration::when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))
-            ->when($waveId, fn($q) => $q->where('ppdb_wave_id', $waveId))
-            ->when($trackId, fn($q) => $q->where('ppdb_track_id', $trackId))
-            ->when($status, fn($q) => $q->where('status', $status))
-            ->count();
-
-        return view('admin.reports.ppdb', compact(
-            'registrations',
-            'academicYears',
-            'waves',
-            'tracks',
-            'selectedYearId',
-            'waveId',
-            'trackId',
-            'status',
-            'totalRegistrations'
-        ));
+    private function download($export, string $name)
+    {
+        return Excel::download($export, 'Laporan-'.$name.'-'.now()->format('Y-m-d').'.xlsx', null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

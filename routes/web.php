@@ -137,6 +137,13 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::get('spp/payments/{sppPayment}/proof', [SppPaymentController::class, 'proof'])->name('spp-payments.proof');
 
     // Laporan & Export Excel
+    Route::get('reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/students', [\App\Http\Controllers\Admin\ReportController::class, 'students'])->name('reports.students');
+    Route::get('reports/students/{student}', [\App\Http\Controllers\Admin\ReportController::class, 'student'])->name('reports.student');
+    Route::get('reports/students/{student}/export', [\App\Http\Controllers\Admin\ReportController::class, 'student'])->name('reports.student.export');
+    Route::get('reports/payments/export', [\App\Http\Controllers\Admin\ReportController::class, 'payments'])->name('reports.payments.export');
+    Route::get('reports/arrears/export', [\App\Http\Controllers\Admin\ReportController::class, 'arrears'])->name('reports.arrears.export');
+    Route::get('reports/ppdb/export', [\App\Http\Controllers\Admin\ReportController::class, 'ppdb'])->name('reports.ppdb.export');
     Route::get('reports/payments', [\App\Http\Controllers\Admin\ReportController::class, 'payments'])->name('reports.payments');
     Route::get('reports/arrears', [\App\Http\Controllers\Admin\ReportController::class, 'arrears'])->name('reports.arrears');
     Route::get('reports/ppdb', [\App\Http\Controllers\Admin\ReportController::class, 'ppdb'])->name('reports.ppdb');
