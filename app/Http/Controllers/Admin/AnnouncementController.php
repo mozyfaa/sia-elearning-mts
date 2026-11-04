@@ -4,73 +4,55 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AnnouncementCategory;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Content\AnnouncementRequest;
 use App\Models\Announcement;
+use App\Services\PublicContentFiles;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AnnouncementController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = $request->get('search');
-        $category = $request->get('category');
+        $search = is_string($request->query('search')) ? mb_substr($request->query('search'), 0, 255) : '';
+        $category = is_string($request->query('category')) ? AnnouncementCategory::tryFrom($request->query('category')) : null;
+        $publication = in_array($request->query('publication'), ['draft', 'published', 'scheduled'], true) ? $request->query('publication') : null;
+        $announcements = Announcement::with('author')->when($search !== '', fn ($q) => $q->where('title', 'like', '%'.$search.'%'))
+            ->when($category, fn ($q) => $q->where('category', $category))
+            ->when($publication === 'draft', fn ($q) => $q->where('is_published', false))
+            ->when($publication === 'published', fn ($q) => $q->where('is_published', true)->whereNotNull('published_at')->where('published_at', '<=', now()))
+            ->when($publication === 'scheduled', fn ($q) => $q->where('is_published', true)->where('published_at', '>', now()))
+            ->orderByDesc('created_at')->orderByDesc('id')->paginate(10)->withQueryString();
 
-        $announcements = Announcement::with('author')
-            ->when($search, fn($q) => $q->where('title', 'like', "%{$search}%"))
-            ->when($category, fn($q) => $q->where('category', $category))
-            ->orderByDesc('published_at')
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('admin.announcements.index', compact('announcements', 'search', 'category'));
+        return view('admin.announcements.index', compact('announcements', 'search', 'category', 'publication'));
     }
 
     public function create(): View
     {
-        return view('admin.announcements.create');
+        return view('admin.announcements.create', ['announcement' => new Announcement]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(AnnouncementRequest $request, PublicContentFiles $files): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'excerpt' => 'required|string|max:500',
-            'content' => 'required|string',
-            'category' => 'required|string|in:berita,pengumuman',
-            'is_important' => 'nullable|boolean',
-            'is_published' => 'nullable|boolean',
-            'published_at' => 'nullable|date',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ], [
-            'title.required' => 'Judul informasi wajib diisi.',
-            'content.required' => 'Isi artikel wajib diisi.',
-            'image.max' => 'Ukuran gambar maksimal 2 MB.',
-        ]);
+        $data = $this->data($request);
+        $data['author_id'] = $request->user()->id;
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $data['slug'] = $request->filled('slug') ? $request->input('slug') : $this->availableSlug($data['title']);
+            try {
+                $files->save(new Announcement, $data, ['image' => $request->file('image')], 'announcements');
 
-        $slug = Str::slug($validated['title']);
-        $originalSlug = $slug;
-        $counter = 1;
-        while (Announcement::where('slug', $slug)->exists()) {
-            $slug = "{$originalSlug}-" . $counter++;
+                return to_route('admin.announcements.index')->with('success', 'Berita/pengumuman berhasil disimpan.');
+            } catch (UniqueConstraintViolationException $e) {
+                if ($request->filled('slug')) {
+                    break;
+                }
+            }
         }
-        $validated['slug'] = $slug;
-
-        $validated['author_id'] = $request->user()->id;
-        $validated['is_important'] = $request->boolean('is_important');
-        $validated['is_published'] = $request->boolean('is_published');
-        $validated['published_at'] = $validated['published_at'] ?? now();
-
-        if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('announcements', 'public');
-        }
-
-        Announcement::create($validated);
-
-        return redirect()->route('admin.announcements.index')
-            ->with('success', 'Berita/pengumuman berhasil diterbitkan.');
+        throw ValidationException::withMessages(['slug' => 'Slug sudah digunakan. Silakan pilih slug lain atau coba lagi.']);
     }
 
     public function edit(Announcement $announcement): View
@@ -78,54 +60,49 @@ class AnnouncementController extends Controller
         return view('admin.announcements.edit', compact('announcement'));
     }
 
-    public function update(Request $request, Announcement $announcement): RedirectResponse
+    public function update(AnnouncementRequest $request, Announcement $announcement, PublicContentFiles $files): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'excerpt' => 'required|string|max:500',
-            'content' => 'required|string',
-            'category' => 'required|string|in:berita,pengumuman',
-            'is_important' => 'nullable|boolean',
-            'is_published' => 'nullable|boolean',
-            'published_at' => 'nullable|date',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
-
-        if ($validated['title'] !== $announcement->title) {
-            $slug = Str::slug($validated['title']);
-            $originalSlug = $slug;
-            $counter = 1;
-            while (Announcement::where('slug', $slug)->where('id', '!=', $announcement->id)->exists()) {
-                $slug = "{$originalSlug}-" . $counter++;
-            }
-            $validated['slug'] = $slug;
+        $data = $this->data($request, $announcement);
+        // A title edit alone never changes the public permalink or original author.
+        $data['slug'] = $request->filled('slug') ? $request->input('slug') : $announcement->slug;
+        try {
+            $files->save($announcement, $data, ['image' => $request->file('image')], 'announcements');
+        } catch (UniqueConstraintViolationException $e) {
+            throw ValidationException::withMessages(['slug' => 'Slug sudah digunakan. Pilih slug lain.']);
         }
 
-        $validated['is_important'] = $request->boolean('is_important');
-        $validated['is_published'] = $request->boolean('is_published');
-
-        if ($request->hasFile('image')) {
-            if ($announcement->image) {
-                Storage::disk('public')->delete($announcement->image);
-            }
-            $validated['image'] = $request->file('image')->store('announcements', 'public');
-        }
-
-        $announcement->update($validated);
-
-        return redirect()->route('admin.announcements.index')
-            ->with('success', 'Berita/pengumuman berhasil diperbarui.');
+        return to_route('admin.announcements.index')->with('success', 'Berita/pengumuman berhasil diperbarui.');
     }
 
-    public function destroy(Announcement $announcement): RedirectResponse
+    public function destroy(Announcement $announcement, PublicContentFiles $files): RedirectResponse
     {
-        if ($announcement->image) {
-            Storage::disk('public')->delete($announcement->image);
+        $files->delete($announcement);
+
+        return to_route('admin.announcements.index')->with('success', 'Berita/pengumuman berhasil dihapus.');
+    }
+
+    private function data(AnnouncementRequest $request, ?Announcement $announcement = null): array
+    {
+        $data = $request->safe()->except(['image', 'slug']);
+        $data['is_important'] = $request->boolean('is_important');
+        $data['is_published'] = $request->boolean('is_published');
+        $data['published_at'] = $data['published_at'] ?? $announcement?->published_at;
+        if ($data['is_published'] && ! $data['published_at']) {
+            $data['published_at'] = now();
         }
 
-        $announcement->delete();
+        return $data;
+    }
 
-        return redirect()->route('admin.announcements.index')
-            ->with('success', 'Berita/pengumuman berhasil dihapus.');
+    private function availableSlug(string $title): string
+    {
+        $base = Str::limit(Str::slug($title) ?: 'informasi', 240, '');
+        $slug = $base;
+        $suffix = 2;
+        while (Announcement::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 }

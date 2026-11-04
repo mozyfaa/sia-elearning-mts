@@ -6,7 +6,12 @@
             <p class="mt-5 text-sm text-muted">Oleh {{ $announcement->author->name }}</p><x-hijri-date :date="$announcement->published_at" class="mt-2 block text-sm text-muted" />
         </header>
         @if($announcement->image)<img src="{{ asset('storage/'.$announcement->image) }}" alt="{{ $announcement->title }}" loading="lazy" class="mt-8 aspect-video w-full rounded-2xl object-cover">@endif
-        <div class="mt-8 min-w-0 space-y-4 text-base leading-7 [&_img]:max-w-full [&_p]:mb-4 [&_a]:text-primary [&_ul]:list-inside [&_ul]:list-disc [&_ol]:list-inside [&_ol]:list-decimal [&_table]:block [&_table]:overflow-x-auto">{!! $announcement->content !!}</div>
+        @php
+            // Older seeded articles may contain markup; render all article bodies as escaped text.
+            $plainContent = preg_replace('~<(?:br\s*/?|/p|/div)>~i', "\n", $announcement->content);
+            $plainContent = html_entity_decode(strip_tags($plainContent), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        @endphp
+        <div class="mt-8 min-w-0 whitespace-pre-line text-base leading-7">{{ trim($plainContent) }}</div>
         <a href="{{ route('news.index') }}" class="btn-outline mt-10"><x-icon name="arrow-left" />Kembali ke Berita</a>
         <section class="mt-12 border-t border-line pt-8"><h2 class="mb-6 text-xl font-bold md:text-2xl">Informasi Terkait</h2><div class="grid gap-4 md:grid-cols-2">@forelse($related as $news) @include('public.partials.news-card') @empty<div class="col-span-full"><x-empty-state icon="newspaper" title="Belum ada informasi terkait" description="Publikasi lain dengan kategori yang sama akan ditampilkan di sini." /></div>@endforelse</div></section>
     </article>

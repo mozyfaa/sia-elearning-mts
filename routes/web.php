@@ -144,7 +144,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
         Route::resource('users', UserController::class)->except(['show']);
         Route::get('/school-profile', [SchoolProfileController::class, 'edit'])->name('school-profile.edit');
         Route::put('/school-profile', [SchoolProfileController::class, 'update'])->name('school-profile.update');
-        Route::resource('gallery', GalleryController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('gallery', GalleryController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
     });
 });
 

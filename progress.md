@@ -1,13 +1,15 @@
 # Progress Proyek SIA & E-Learning MTs
 
-- Tahap 1–3/18 selesai: skema, model/enum/generator, seeder idempoten.
-- Akun utama superadmin/admin/guru/siswa `@mts.com`: password `password`; seeder mereset empat password ini.
+- Tahap 1–3/18 selesai: skema 16 tabel, model/enum/generator, dan seeder idempoten; keputusan kredensial mengikuti Tahap 3.
 - Tahap 4–5/18 selesai: autentikasi, middleware role, design system, 13 komponen dan layout utama.
 - Tahap 6/18 selesai: Beranda 7 section, Profil, Berita daftar/detail, dan Info PPDB dinamis.
-- File kunci: `app/Http/Controllers/PublicPortalController.php`, `resources/views/public`, dan dua partial publik.
-- Berita memakai aturan publikasi yang sama: is_published, published_at terisi dan tidak melewati sekarang; penting didahulukan.
-- Statistik rombel/pendaftar mengikuti tahun ajaran aktif; siswa aktif memakai enum StudentStatus.
-- Sisa kuota dihitung dari pendaftar accepted per tahun ajaran/gelombang/jalur; minimum nol, kuota kosong ditandai belum diatur.
-- Identitas, sambutan, alur, syarat dan kontak berasal dari profil; data kosong ditangani tanpa identitas atau struktur organisasi rekaan.
-- Verifikasi: 4 pengujian HTTP/76 asersi lulus, build berhasil; 4 halaman diuji pada viewport 360px tanpa luapan horizontal.
-- Integrasi lanjutan: controller pembayaran, view dan ekspor modul lain masih membutuhkan perbandingan status/gender berbasis enum.
+- Tahap 7/18 selesai: pengelolaan profil singleton, berita/pengumuman, dan galeri sesuai hak akses PRD.
+- File kunci: tiga controller Admin, `app/Http/Requests/Content`, `app/Services/PublicContentFiles.php`, view admin konten, dan tes Tahap 7.
+- Validasi mengikuti DDL; gambar JPG/JPEG/PNG/WebP maksimal 2 MB, path acak disk public, file lama dibersihkan setelah commit dan jika tidak direferensikan.
+- Slug otomatis menangani konflik; perubahan judul mempertahankan permalink dan penulis; tanggal publikasi kosong diisi saat diterbitkan.
+- Draft/future tetap tersembunyi; isi artikel dirender sebagai teks ter-escape untuk mencegah XSS, termasuk konten lama berformat HTML.
+- Statistik dan sisa kuota Tahap 6 dipertahankan; navigasi konten yang sudah sesuai role digunakan kembali.
+- Verifikasi: 11 tes/219 asersi lulus pada SQLite in-memory melalui migrate biasa; tanpa reset atau pengujian pada database utama.
+- Build berhasil; tiga formulir diperiksa pada 360px tanpa luapan horizontal, serta tampilan desktop.
+- Berkas handover yang dirujuk tidak ditemukan di repository; implementasi mengikuti AGENTS, PRD, desain, DDL dan artefak tahap sebelumnya.
+- Integrasi berikutnya: controller pembayaran, view dan ekspor modul lain masih membutuhkan perbandingan status/gender berbasis enum.

@@ -1,125 +1,21 @@
 <x-layouts.dashboard title="Berita & Pengumuman">
-    <x-page-header
-        title="Berita & Pengumuman"
-        :breadcrumbs="['Konten' => null, 'Berita' => null]"
-    >
-        <x-slot:actions>
-            <a href="{{ route('admin.announcements.create') }}" class="btn-primary">
-                <x-icon name="pencil" class="size-4" />
-                <span>Tulis Berita Baru</span>
-            </a>
-        </x-slot:actions>
-    </x-page-header>
-
-    <!-- Filter Card -->
-    <div class="card p-4 mb-6">
-        <form method="GET" action="{{ route('admin.announcements.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ $search }}"
-                    placeholder="Cari judul berita..."
-                    class="input text-xs"
-                >
-            </div>
-            <div>
-                <select name="category" class="input text-xs">
-                    <option value="">Semua Kategori</option>
-                    <option value="berita" {{ $category === 'berita' ? 'selected' : '' }}>Berita</option>
-                    <option value="pengumuman" {{ $category === 'pengumuman' ? 'selected' : '' }}>Pengumuman</option>
-                </select>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="submit" class="btn-primary text-xs py-2">
-                    <x-icon name="magnifying-glass" class="size-4" />
-                    <span>Filter</span>
-                </button>
-                @if($search || $category)
-                    <a href="{{ route('admin.announcements.index') }}" class="btn-ghost text-xs py-2">
-                        Reset
-                    </a>
-                @endif
-            </div>
-        </form>
-    </div>
-
-    <!-- Data Table -->
-    @if($announcements->isEmpty())
-        <x-empty-state
-            icon="newspaper"
-            title="Belum Ada Berita"
-            description="Tulis berita atau pengumuman pertama Anda untuk ditampilkan pada portal madrasah."
-            actionLabel="Tulis Berita Baru"
-            :actionUrl="route('admin.announcements.create')"
-        />
-    @else
-        <div class="card p-0 overflow-hidden">
-            <x-data-table :paginator="$announcements">
-                <thead>
-                    <tr>
-                        <th class="w-16">Cover</th>
-                        <th>Judul & Ringkasan</th>
-                        <th>Kategori</th>
-                        <th>Status</th>
-                        <th>Tanggal Terbit</th>
-                        <th class="w-28 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($announcements as $item)
-                        <tr>
-                            <td>
-                                @if($item->image && file_exists(public_path('storage/' . $item->image)))
-                                    <img src="{{ asset('storage/' . $item->image) }}" alt="" class="size-12 rounded-lg object-cover border border-line">
-                                @else
-                                    <div class="size-12 rounded-lg bg-surface flex items-center justify-center text-muted border border-line">
-                                        <x-icon name="photo" class="size-5" />
-                                    </div>
-                                @endif
-                            </td>
-                            <td>
-                                <div class="font-bold text-ink hover:text-primary">
-                                    <a href="{{ route('news.detail', $item->slug) }}" target="_blank">
-                                        {{ $item->title }}
-                                    </a>
-                                </div>
-                                <p class="text-xs text-muted line-clamp-1 mt-0.5">{{ $item->excerpt }}</p>
-                            </td>
-                            <td>
-                                <span class="badge badge-info text-xs">{{ $item->category->label() }}</span>
-                                @if($item->is_important)
-                                    <span class="badge badge-gold text-xs ml-1">Penting</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if($item->is_published)
-                                    <span class="badge badge-success text-xs">Terbit</span>
-                                @else
-                                    <span class="badge badge-warning text-xs">Draf</span>
-                                @endif
-                            </td>
-                            <td class="text-xs text-muted">
-                                {{ $item->published_at?->format('d M Y H:i') }}
-                            </td>
-                            <td class="text-right">
-                                <div class="inline-flex items-center gap-1">
-                                    <a href="{{ route('admin.announcements.edit', $item) }}" class="btn-ghost p-1.5 text-muted hover:text-primary" title="Ubah Berita">
-                                        <x-icon name="pencil" class="size-4" />
-                                    </a>
-                                    <form method="POST" action="{{ route('admin.announcements.destroy', $item) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus berita ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-ghost p-1.5 text-danger hover:bg-danger-soft" title="Hapus Berita">
-                                            <x-icon name="trash" class="size-4" />
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </x-data-table>
-        </div>
-    @endif
+    <x-page-header title="Berita & Pengumuman"><x-slot:actions><a href="{{ route('admin.announcements.create') }}" class="btn-primary"><x-icon name="pencil" />Tulis Berita</a></x-slot:actions></x-page-header>
+    <form method="GET" class="card mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div><label for="search" class="label">Cari Judul</label><input id="search" name="search" value="{{ $search }}" class="input" maxlength="255"></div>
+        <div><label for="category" class="label">Kategori</label><select id="category" name="category" class="input"><option value="">Semua Kategori</option>@foreach(\App\Enums\AnnouncementCategory::cases() as $option)<option value="{{ $option->value }}" @selected($category === $option)>{{ $option->label() }}</option>@endforeach</select></div>
+        <div><label for="publication" class="label">Status</label><select id="publication" name="publication" class="input"><option value="">Semua Status</option>@foreach(['draft'=>'Draf','published'=>'Terbit','scheduled'=>'Terjadwal'] as $value=>$label)<option value="{{ $value }}" @selected($publication === $value)>{{ $label }}</option>@endforeach</select></div>
+        <div class="flex items-end gap-2"><button class="btn-primary">Filter</button><a href="{{ route('admin.announcements.index') }}" class="btn-ghost">Atur Ulang</a></div>
+    </form>
+    <x-data-table :paginator="$announcements" emptyTitle="Belum ada berita" emptyDescription="Tambahkan berita atau ubah filter untuk melihat data.">
+        <thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Penulis</th><th>Aksi</th></tr></thead><tbody>
+        @foreach($announcements as $item)
+            <tr><td><p class="font-semibold">{{ $item->title }}</p><p class="mt-1 text-xs text-muted">{{ $item->slug }}</p>@if($item->is_important)<x-status-badge type="important" status="important" />@endif</td>
+                <td>{{ $item->category->label() }}</td><td>@if(!$item->is_published)<span class="badge-warning">Draf</span>@elseif($item->published_at?->isFuture())<span class="badge-info">Terjadwal</span>@elseif($item->published_at)<span class="badge-success">Terbit</span>@else<span class="badge-warning">Tanggal belum diatur</span>@endif<p class="mt-2 text-xs text-muted">{{ $item->published_at?->locale('id')->translatedFormat('j F Y H:i') }}</p></td><td>{{ $item->author->name }}</td>
+                <td><div class="flex flex-wrap gap-2"><a href="{{ route('admin.announcements.edit', $item) }}" class="btn-outline">Ubah</a>@if($item->is_published && $item->published_at && !$item->published_at->isFuture())<a href="{{ route('news.detail', $item->slug) }}" class="btn-ghost">Lihat</a>@endif
+                    <form id="delete-news-{{ $item->id }}" method="POST" action="{{ route('admin.announcements.destroy', $item) }}" x-data="{ submitting: false }" @submit="submitting = true">@csrf @method('DELETE')<button type="button" class="btn-ghost text-danger" :disabled="submitting" @click="$dispatch('open-modal', { name: 'delete-news', form: 'delete-news-{{ $item->id }}' })">Hapus</button></form>
+                </div></td></tr>
+        @endforeach
+        </tbody>
+    </x-data-table>
+    <x-confirm-modal name="delete-news" title="Hapus Artikel?" message="Artikel akan dihapus dari dashboard dan portal publik. Tindakan ini tidak dapat dibatalkan." confirmText="Ya, Hapus Artikel" />
 </x-layouts.dashboard>

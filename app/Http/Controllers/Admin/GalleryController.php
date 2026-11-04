@@ -3,71 +3,44 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Content\GalleryRequest;
 use App\Models\GalleryItem;
+use App\Services\PublicContentFiles;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class GalleryController extends Controller
 {
     public function index(): View
     {
-        $gallery = GalleryItem::orderBy('sort_order')->paginate(12);
+        $gallery = GalleryItem::orderBy('sort_order')->orderBy('id')->paginate(12);
+
         return view('admin.gallery.index', compact('gallery'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function edit(GalleryItem $gallery): View
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'sort_order' => 'nullable|integer',
-        ], [
-            'title.required' => 'Judul foto galeri wajib diisi.',
-            'image.required' => 'File foto wajib diunggah.',
-            'image.max' => 'Ukuran foto maksimal 2 MB.',
-        ]);
-
-        $validated['sort_order'] = $validated['sort_order'] ?? 0;
-        $validated['image'] = $request->file('image')->store('gallery', 'public');
-
-        GalleryItem::create($validated);
-
-        return redirect()->route('admin.gallery.index')
-            ->with('success', 'Foto galeri berhasil ditambahkan.');
+        return view('admin.gallery.edit', compact('gallery'));
     }
 
-    public function update(Request $request, GalleryItem $gallery): RedirectResponse
+    public function store(GalleryRequest $request, PublicContentFiles $files): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'sort_order' => 'nullable|integer',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
+        $files->save(new GalleryItem, $request->safe()->except('image'), ['image' => $request->file('image')], 'gallery');
 
-        if ($request->hasFile('image')) {
-            if ($gallery->image) {
-                Storage::disk('public')->delete($gallery->image);
-            }
-            $validated['image'] = $request->file('image')->store('gallery', 'public');
-        }
-
-        $gallery->update($validated);
-
-        return redirect()->route('admin.gallery.index')
-            ->with('success', 'Foto galeri berhasil diperbarui.');
+        return to_route('admin.gallery.index')->with('success', 'Foto galeri berhasil ditambahkan.');
     }
 
-    public function destroy(GalleryItem $gallery): RedirectResponse
+    public function update(GalleryRequest $request, GalleryItem $gallery, PublicContentFiles $files): RedirectResponse
     {
-        if ($gallery->image) {
-            Storage::disk('public')->delete($gallery->image);
-        }
+        $files->save($gallery, $request->safe()->except('image'), ['image' => $request->file('image')], 'gallery');
 
-        $gallery->delete();
+        return to_route('admin.gallery.index')->with('success', 'Foto galeri berhasil diperbarui.');
+    }
 
-        return redirect()->route('admin.gallery.index')
-            ->with('success', 'Foto galeri berhasil dihapus.');
+    public function destroy(GalleryItem $gallery, PublicContentFiles $files): RedirectResponse
+    {
+        $files->delete($gallery);
+
+        return to_route('admin.gallery.index')->with('success', 'Foto galeri berhasil dihapus.');
     }
 }
