@@ -67,7 +67,7 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
+                <table class="table">
                     <thead class="bg-surface text-muted uppercase border-b border-line">
                         <tr>
                             <th class="py-3 px-4">Santri</th>

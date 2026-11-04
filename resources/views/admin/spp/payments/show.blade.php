@@ -183,14 +183,14 @@
             </div>
         </div>
 
-    </div>
     @if(auth()->user()->role === \App\Enums\UserRole::SUPERADMIN && !$sppPayment->isVoided())
         <x-confirm-modal name="void-payment" title="Batalkan Pembayaran?" confirmText="Ya, Batalkan Pembayaran">
             <p class="mb-4">Pembayaran {{ $sppPayment->receipt_number }} senilai Rp {{ number_format($sppPayment->total_amount,0,',','.') }} akan dibatalkan. Seluruh tagihan terkait kembali belum lunas.</p>
             <form id="void-payment-form" method="POST" action="{{ route('admin.spp-payments.void',$sppPayment) }}" @submit="if(submitting){$event.preventDefault()}else{submitting=true}">
                 @csrf @method('PATCH')
-                <x-form-field name="void_reason" label="Alasan Pembatalan" type="textarea" maxlength="500" rows="4" aria-required="true" help="Wajib diisi, maksimal 500 karakter. Alasan tersimpan dalam riwayat transaksi." />
+                <x-form-field name="void_reason" label="Alasan Pembatalan" type="textarea" maxlength="500" rows="4" required aria-required="true" help="Wajib diisi, maksimal 500 karakter. Alasan tersimpan dalam riwayat transaksi." />
             </form>
         </x-confirm-modal>
     @endif
+    </div>
 </x-layouts.dashboard>

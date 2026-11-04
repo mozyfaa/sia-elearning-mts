@@ -4,7 +4,7 @@
         :breadcrumbs="['Keuangan' => null, 'Tagihan SPP' => null]"
     >
         <x-slot:actions>
-            <a href="{{ route('siswa.spp.history') }}" class="btn-secondary">
+            <a href="{{ route('siswa.spp.history') }}" class="btn-outline">
                 <x-icon name="clock" class="size-4" />
                 <span>Riwayat Pembayaran Lengkap</span>
             </a>
@@ -15,7 +15,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <x-stat-card
             icon="credit-card"
-            label="Total Tagihan 1 Tahun"
+            label="Total Tagihan Tersimpan"
             :value="'Rp ' . number_format($totalBills, 0, ',', '.')"
             color="info"
         />
@@ -45,9 +45,9 @@
             <div>
                 <h3 class="font-bold text-base text-ink flex items-center gap-2">
                     <x-icon name="calendar" class="size-5 text-primary" />
-                    <span>Kartu SPP 12 Bulan (Tahun Ajaran {{ $student->entryAcademicYear->name ?? '-' }})</span>
+                    <span>Kartu Tagihan SPP · Seluruh Periode</span>
                 </h3>
-                <p class="text-xs text-muted mt-0.5">Status pembayaran SPP per bulan dari Juli hingga Juni.</p>
+                <p class="text-xs text-muted mt-0.5">Status tagihan tersimpan menurut bulan dan tahun kalender.</p>
             </div>
             <div class="hidden sm:flex items-center gap-3 text-xs">
                 <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-emerald-500"></span> Lunas</span>
@@ -88,7 +88,7 @@
                                 </span>
                             </div>
 
-                            @if($bill->status === 'paid' && $bill->payment)
+                            @if($bill->status === \App\Enums\SppBillStatus::PAID && $bill->payment && !$bill->payment->isVoided())
                                 <a href="{{ route('siswa.spp.receipt', $bill->payment) }}" target="_blank" class="btn-ghost text-primary text-xs py-1 px-2 font-bold" title="Unduh Kwitansi">
                                     <x-icon name="printer" class="size-3.5" />
                                     <span>Kwitansi</span>

@@ -11,21 +11,21 @@
 </head>
 <body class="bg-surface font-sans text-ink min-h-screen flex items-center justify-center p-4">
     <div class="max-w-md w-full text-center card p-8 shadow-lg border border-line">
-        <div class="size-20 rounded-full bg-accent-soft text-accent flex items-center justify-center mx-auto mb-6">
+        <div class="size-20 rounded-full bg-warning-soft text-accent flex items-center justify-center mx-auto mb-6">
             <x-icon name="clock" class="size-10" />
         </div>
 
         <h1 class="text-4xl font-extrabold text-accent mb-2">419</h1>
         <h2 class="text-lg font-bold text-ink mb-2">Sesi Halaman Kedaluwarsa</h2>
         <p class="text-xs text-muted leading-relaxed mb-6">
-            Halaman formulir telah kedaluwarsa karena tidak ada aktivitas dalam beberapa waktu. Silakan muat ulang halaman untuk mencoba kembali.
+            Halaman formulir telah kedaluwarsa karena tidak ada aktivitas dalam beberapa waktu. Buka kembali formulir melalui halaman utama atau masuk ulang sebelum mengirim data.
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <button onclick="window.location.reload()" class="btn-primary text-xs justify-center">
-                <span>Muat Ulang Halaman</span>
-            </button>
-            <a href="{{ route('login') }}" class="btn-secondary text-xs justify-center">
+            <a href="{{ url('/') }}" class="btn-primary text-xs justify-center">
+                <span>Buka Halaman Utama</span>
+            </a>
+            <a href="{{ route('login') }}" class="btn-outline text-xs justify-center">
                 <span>Masuk Ulang</span>
             </a>
         </div>

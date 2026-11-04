@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Siswa;
 
+use App\Enums\SppBillStatus;
 use App\Http\Controllers\Controller;
 use App\Models\SppPayment;
 use App\Services\GenerateSppReceiptPdf;
@@ -21,14 +22,14 @@ class SppController extends Controller
 
         $student->load(['classroom', 'entryAcademicYear']);
 
-        $bills = $student->sppBills()
+        $bills = $student->sppBills()->with('payment')
             ->orderBy('year')
             ->orderBy('month')
             ->get();
 
         $totalBills = $bills->sum('amount');
-        $totalPaid = $bills->where('status', 'paid')->sum('amount');
-        $totalOverdue = $bills->where('status', 'unpaid')->filter(function ($b) {
+        $totalPaid = $bills->where('status', SppBillStatus::PAID)->sum('amount');
+        $totalOverdue = $bills->where('status', SppBillStatus::UNPAID)->filter(function ($b) {
             return $b->due_date && Carbon::parse($b->due_date)->lt(Carbon::today());
         })->sum('amount');
         $totalRemaining = $bills->where('status', 'unpaid')->sum('amount');

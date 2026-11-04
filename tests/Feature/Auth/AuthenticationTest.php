@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,15 +20,19 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
-        $user = User::factory()->create();
-
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'isolated-fixture-pass-2026',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        foreach (UserRole::cases() as $role) {
+            $user = User::factory()->create(['role' => $role]);
+            $target = match ($role) {
+                UserRole::SUPERADMIN, UserRole::ADMIN => '/admin',
+                UserRole::GURU => '/guru',
+                UserRole::SISWA => '/siswa',
+            };
+            $this->withSession(['url.intended' => 'https://outside.example.test'])
+                ->post('/login', ['email' => $user->email, 'password' => 'isolated-fixture-pass-2026'])->assertRedirect($target);
+            $this->assertAuthenticatedAs($user);
+            $this->get('/login')->assertRedirect($target);
+            auth()->logout();
+        }
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -39,6 +44,14 @@ class AuthenticationTest extends TestCase
             'password' => 'wrong-password',
         ]);
 
+        $this->assertGuest();
+    }
+
+    public function test_inactive_users_cannot_login(): void
+    {
+        $user = User::factory()->create(['is_active' => false]);
+        $this->post('/login', ['email' => $user->email, 'password' => 'isolated-fixture-pass-2026'])
+            ->assertRedirect('/login')->assertSessionHasErrors('email');
         $this->assertGuest();
     }
 

@@ -123,11 +123,11 @@ class PpdbRegistration extends Model
     public function allMandatoryDocumentsUploaded(): bool
     {
         $requiredTypes = $this->getRequiredDocumentTypes();
-        $uploadedTypes = $this->documents()->pluck('type')->map(fn($t) => $t instanceof PpdbDocumentType ? $t->value : $t)->toArray();
+        $uploadedTypes = $this->documents()->pluck('type')->map(fn ($t) => $t instanceof PpdbDocumentType ? $t->value : $t)->toArray();
 
         foreach ($requiredTypes as $req) {
             $val = $req instanceof PpdbDocumentType ? $req->value : $req;
-            if (!in_array($val, $uploadedTypes)) {
+            if (! in_array($val, $uploadedTypes)) {
                 return false;
             }
         }
@@ -138,11 +138,11 @@ class PpdbRegistration extends Model
     public function allMandatoryDocumentsApproved(): bool
     {
         $requiredTypes = $this->getRequiredDocumentTypes();
-        $documents = $this->documents->keyBy(fn($doc) => $doc->type instanceof PpdbDocumentType ? $doc->type->value : $doc->type);
+        $documents = $this->documents->keyBy(fn ($doc) => $doc->type instanceof PpdbDocumentType ? $doc->type->value : $doc->type);
 
         foreach ($requiredTypes as $req) {
             $val = $req instanceof PpdbDocumentType ? $req->value : $req;
-            if (!isset($documents[$val]) || $documents[$val]->status !== PpdbDocumentStatus::APPROVED) {
+            if (! isset($documents[$val]) || $documents[$val]->status !== PpdbDocumentStatus::APPROVED) {
                 return false;
             }
         }

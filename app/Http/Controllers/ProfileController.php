@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Http\Requests\ProfileUpdateRequest;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -48,9 +52,20 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        Auth::logout();
+        try {
+            DB::transaction(function () use ($user) {
+                // Keep the auth model intact so logout cannot re-insert a deleted model when rotating its remember token.
+                $current = $user->newQuery()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                if ($current->role === UserRole::SUPERADMIN) {
+                    throw ValidationException::withMessages(['account' => 'Akun Superadmin tidak dapat menghapus dirinya sendiri.'])->errorBag('userDeletion');
+                }
+                $current->delete();
+            });
+        } catch (QueryException $e) {
+            throw ValidationException::withMessages(['account' => 'Akun masih digunakan oleh data madrasah atau belum dapat dihapus. Hubungi pengelola.'])->errorBag('userDeletion');
+        }
 
-        $user->delete();
+        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\UserRole;
@@ -23,11 +24,13 @@ class AuthenticatedSessionController extends Controller
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
             return redirect()->route('login')->withInput($request->only('email'))
                 ->withErrors(['email' => 'Akun Anda dinonaktifkan. Silakan hubungi pihak madrasah.']);
         }
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
+
         return redirect()->route(match ($request->user()->role) {
             UserRole::SUPERADMIN, UserRole::ADMIN => 'admin.dashboard',
             UserRole::GURU => 'guru.dashboard',
@@ -40,6 +43,7 @@ class AuthenticatedSessionController extends Controller
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 }

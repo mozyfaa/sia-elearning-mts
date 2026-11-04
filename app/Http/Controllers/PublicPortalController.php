@@ -55,6 +55,7 @@ class PublicPortalController extends Controller
     public function profile(): View
     {
         $teachers = Teacher::with('user')->where('show_on_profile', true)->orderBy('id')->get();
+
         return $this->page('profile', 'Profil Madrasah', 'Kenali identitas resmi madrasah, sambutan kepala madrasah, sejarah, visi, misi, struktur organisasi, dan dewan guru.', compact('teachers'));
     }
 
@@ -66,6 +67,7 @@ class PublicPortalController extends Controller
             ->when($category, fn (Builder $query) => $query->where('category', $category))
             ->orderByDesc('is_important')->orderByDesc('published_at')->orderByDesc('id')
             ->paginate(9)->withQueryString();
+
         return $this->page('news.index', 'Berita & Pengumuman', 'Berita kegiatan dan pengumuman resmi madrasah. Temukan informasi terbaru untuk siswa, orang tua, dan masyarakat.', compact('announcements', 'category'));
     }
 
@@ -74,6 +76,7 @@ class PublicPortalController extends Controller
         $announcement = $this->publishedNews()->with('author')->where('slug', $slug)->firstOrFail();
         $related = $this->publishedNews()->with('author')->whereKeyNot($announcement->id)->where('category', $announcement->category)
             ->orderByDesc('is_important')->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get();
+
         return $this->page('news.detail', $announcement->title, $announcement->excerpt, compact('announcement', 'related'));
     }
 
@@ -87,6 +90,7 @@ class PublicPortalController extends Controller
             ->where('status', PpdbRegistrationStatus::ACCEPTED)
             ->selectRaw('ppdb_wave_id, ppdb_track_id, COUNT(*) AS total')
             ->groupBy('ppdb_wave_id', 'ppdb_track_id')->get()->keyBy(fn ($row) => $row->ppdb_wave_id.':'.$row->ppdb_track_id) : collect();
+
         return $this->page('ppdb.info', 'Informasi PPDB', 'Persyaratan, alur, jadwal gelombang, pilihan jalur, dan sisa kuota penerimaan peserta didik baru madrasah.', compact('academicYear', 'waves', 'tracks', 'activeWave', 'acceptedCounts'));
     }
 }

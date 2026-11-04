@@ -22,7 +22,7 @@
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <button onclick="window.history.back()" class="btn-secondary text-xs justify-center">
+            <button onclick="window.history.back()" class="btn-outline text-xs justify-center">
                 <span>Kembali</span>
             </button>
             <a href="{{ url('/') }}" class="btn-primary text-xs justify-center">

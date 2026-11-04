@@ -125,7 +125,7 @@ class SppBill extends Model
         ];
 
         return Attribute::make(
-            get: fn() => $months[$this->month] ?? "Bulan {$this->month}"
+            get: fn () => $months[$this->month] ?? "Bulan {$this->month}"
         );
     }
 

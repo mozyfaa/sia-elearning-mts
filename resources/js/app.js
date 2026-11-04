@@ -24,7 +24,11 @@ Alpine.data('confirmDialog', (name) => ({
         if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     },
     confirm() {
-        if (this.targetForm) document.getElementById(this.targetForm)?.requestSubmit();
+        if (this.targetForm) {
+            const form = document.getElementById(this.targetForm);
+            if (!form || !form.reportValidity()) return;
+            form.requestSubmit();
+        }
         else this.$dispatch('confirmed', { name, data: this.customData });
         this.close();
     },

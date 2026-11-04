@@ -22,7 +22,7 @@
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="{{ url('/') }}" class="btn-secondary text-xs justify-center">
+            <a href="{{ url('/') }}" class="btn-outline text-xs justify-center">
                 <span>Ke Halaman Utama</span>
             </a>
             @auth

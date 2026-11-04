@@ -9,14 +9,15 @@ class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_screen_can_be_rendered(): void
+    public function test_breeze_registration_screen_is_disabled(): void
     {
         $response = $this->get('/register');
 
-        $response->assertStatus(200);
+        $response->assertNotFound();
+        $this->get('/login')->assertDontSee('href="'.url('/register').'"', false);
     }
 
-    public function test_new_users_can_register(): void
+    public function test_breeze_registration_cannot_create_users(): void
     {
         $response = $this->post('/register', [
             'name' => 'Test User',
@@ -25,7 +26,9 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'isolated-fixture-pass-2026',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertNotFound();
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
     }
 }

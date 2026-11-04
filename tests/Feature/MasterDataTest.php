@@ -63,8 +63,11 @@ class MasterDataTest extends TestCase
     }
 
     public function test_role_restrictions_and_lockout(): void
-    {        $this->post('/logout');
-        foreach (['academic-years','classrooms','ppdb-waves','ppdb-tracks','ppdb-quotas','spp-tariffs','users','teachers'] as $module) $this->get('/admin/'.$module)->assertRedirect('/login');
+    {
+        $this->post('/logout');
+        foreach (['academic-years', 'classrooms', 'ppdb-waves', 'ppdb-tracks', 'ppdb-quotas', 'spp-tariffs', 'users', 'teachers'] as $module) {
+            $this->get('/admin/'.$module)->assertRedirect('/login');
+        }
         foreach (['admin', 'guru', 'siswa'] as $role) {
             $this->actingAs(User::factory()->create(['role' => $role, 'is_active' => true]));
             foreach (['academic-years', 'classrooms', 'ppdb-waves', 'ppdb-tracks', 'ppdb-quotas', 'spp-tariffs', 'users', 'teachers'] as $module) {

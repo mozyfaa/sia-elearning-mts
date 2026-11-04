@@ -222,8 +222,8 @@ class PublicContentManagementTest extends TestCase
                 $css = 'file:///'.str_replace('\\', '/', public_path('build/'.$manifest['resources/css/app.css']['file']));
                 $js = file_get_contents(public_path('build/'.$manifest['resources/js/app.js']['file']));
                 $html = str_replace('</head>', '<link rel="stylesheet" href="'.$css.'"></head>', $response->getContent());
-                $html = str_replace('</body>', '<script type="module">'.str_replace('</script','<\/script',$js).'</script></body>', $html);
-                file_put_contents($dir.'/'.$name.'.html',$html);
+                $html = str_replace('</body>', '<script type="module">'.str_replace('</script', '<\/script', $js).'</script></body>', $html);
+                file_put_contents($dir.'/'.$name.'.html', $html);
             }
         }
     }

@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PpdbQuotaController;
 use App\Http\Controllers\Admin\PpdbTrackController;
 use App\Http\Controllers\Admin\PpdbVerificationController;
 use App\Http\Controllers\Admin\PpdbWaveController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SchoolProfileController;
 use App\Http\Controllers\Admin\SppBillController;
 use App\Http\Controllers\Admin\SppPaymentController;
@@ -25,6 +26,8 @@ use App\Http\Controllers\PublicPortalController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
 use App\Http\Controllers\Siswa\PpdbController as SiswaPpdbController;
 use App\Http\Controllers\Siswa\SppController as SiswaSppController;
+use App\Http\Middleware\IndonesianAuthMessages;
+use App\Models\PpdbRegistration;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,7 +43,7 @@ Route::get('/ppdb', [PublicPortalController::class, 'ppdbInfo'])->name('ppdb.inf
 
 // Pendaftaran PPDB Publik (Formulir pendaftaran daring)
 Route::get('/ppdb/daftar', [PpdbRegistrationController::class, 'showRegistrationForm'])->middleware('guest')->name('ppdb.register');
-Route::post('/ppdb/daftar', [PpdbRegistrationController::class, 'register'])->middleware(['guest','throttle:10,1'])->name('ppdb.register.store');
+Route::post('/ppdb/daftar', [PpdbRegistrationController::class, 'register'])->middleware(['guest', 'throttle:10,1'])->name('ppdb.register.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -69,7 +72,7 @@ Route::get('/dashboard', function () {
 | Profile Akun Breeze Standar
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', \App\Http\Middleware\IndonesianAuthMessages::class])->group(function () {
+Route::middleware(['auth', IndonesianAuthMessages::class])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -89,7 +92,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     // Master Data Akademik & PPDB
     Route::resource('academic-years', AcademicYearController::class)->only(['index']);
     Route::resource('classrooms', ClassroomController::class)->only(['index']);
-    Route::resource('ppdb-waves', PpdbWaveController::class)->parameters(['ppdb-waves'=>'ppdbWave'])->only(['index']);
+    Route::resource('ppdb-waves', PpdbWaveController::class)->parameters(['ppdb-waves' => 'ppdbWave'])->only(['index']);
     Route::resource('ppdb-tracks', PpdbTrackController::class)->only(['index']);
     Route::get('ppdb-quotas', [PpdbQuotaController::class, 'index'])->name('ppdb-quotas.index');
     Route::resource('spp-tariffs', SppTariffController::class)->only(['index']);
@@ -98,7 +101,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
         Route::resource('academic-years', AcademicYearController::class)->except(['index', 'show']);
         Route::patch('academic-years/{academicYear}/activate', [AcademicYearController::class, 'activate'])->name('academic-years.activate');
         Route::resource('classrooms', ClassroomController::class)->except(['index', 'show']);
-        Route::resource('ppdb-waves', PpdbWaveController::class)->parameters(['ppdb-waves'=>'ppdbWave'])->except(['index', 'show']);
+        Route::resource('ppdb-waves', PpdbWaveController::class)->parameters(['ppdb-waves' => 'ppdbWave'])->except(['index', 'show']);
         Route::resource('ppdb-tracks', PpdbTrackController::class)->except(['index', 'show']);
         Route::post('ppdb-quotas', [PpdbQuotaController::class, 'update'])->name('ppdb-quotas.update');
         Route::delete('ppdb-quotas/{quota}', [PpdbQuotaController::class, 'destroy'])->name('ppdb-quotas.destroy');
@@ -121,7 +124,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::post('ppdb/registrations/{registration}/accept', [PpdbVerificationController::class, 'accept'])->name('ppdb.accept');
     Route::patch('ppdb/registrations/{registration}/reject', [PpdbVerificationController::class, 'reject'])->name('ppdb.reject');
     Route::get('ppdb', fn () => redirect()->route('admin.ppdb.index', request()->query()));
-    Route::get('ppdb/{registration}', fn (\App\Models\PpdbRegistration $registration) => redirect()->route('admin.ppdb.show', $registration))->whereNumber('registration');
+    Route::get('ppdb/{registration}', fn (PpdbRegistration $registration) => redirect()->route('admin.ppdb.show', $registration))->whereNumber('registration');
     // Modul SPP: Tagihan Bulanan
     Route::get('spp/bills', [SppBillController::class, 'index'])->name('spp-bills.index');
     Route::post('spp/bills/generate-mass', [SppBillController::class, 'generateMass'])->name('spp-bills.generate-mass');
@@ -137,16 +140,16 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::get('spp/payments/{sppPayment}/proof', [SppPaymentController::class, 'proof'])->name('spp-payments.proof');
 
     // Laporan & Export Excel
-    Route::get('reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
-    Route::get('reports/students', [\App\Http\Controllers\Admin\ReportController::class, 'students'])->name('reports.students');
-    Route::get('reports/students/{student}', [\App\Http\Controllers\Admin\ReportController::class, 'student'])->name('reports.student');
-    Route::get('reports/students/{student}/export', [\App\Http\Controllers\Admin\ReportController::class, 'student'])->name('reports.student.export');
-    Route::get('reports/payments/export', [\App\Http\Controllers\Admin\ReportController::class, 'payments'])->name('reports.payments.export');
-    Route::get('reports/arrears/export', [\App\Http\Controllers\Admin\ReportController::class, 'arrears'])->name('reports.arrears.export');
-    Route::get('reports/ppdb/export', [\App\Http\Controllers\Admin\ReportController::class, 'ppdb'])->name('reports.ppdb.export');
-    Route::get('reports/payments', [\App\Http\Controllers\Admin\ReportController::class, 'payments'])->name('reports.payments');
-    Route::get('reports/arrears', [\App\Http\Controllers\Admin\ReportController::class, 'arrears'])->name('reports.arrears');
-    Route::get('reports/ppdb', [\App\Http\Controllers\Admin\ReportController::class, 'ppdb'])->name('reports.ppdb');
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/students', [ReportController::class, 'students'])->name('reports.students');
+    Route::get('reports/students/{student}', [ReportController::class, 'student'])->name('reports.student');
+    Route::get('reports/students/{student}/export', [ReportController::class, 'student'])->name('reports.student.export');
+    Route::get('reports/payments/export', [ReportController::class, 'payments'])->name('reports.payments.export');
+    Route::get('reports/arrears/export', [ReportController::class, 'arrears'])->name('reports.arrears.export');
+    Route::get('reports/ppdb/export', [ReportController::class, 'ppdb'])->name('reports.ppdb.export');
+    Route::get('reports/payments', [ReportController::class, 'payments'])->name('reports.payments');
+    Route::get('reports/arrears', [ReportController::class, 'arrears'])->name('reports.arrears');
+    Route::get('reports/ppdb', [ReportController::class, 'ppdb'])->name('reports.ppdb');
 
     // Khusus Superadmin: Tarif SPP, Void Pembayaran, Pengguna Sistem, Profil Sekolah & Galeri
     Route::middleware('role:superadmin')->group(function () {

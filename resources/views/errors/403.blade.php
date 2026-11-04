@@ -18,11 +18,11 @@
         <h1 class="text-4xl font-extrabold text-ink mb-2">403</h1>
         <h2 class="text-lg font-bold text-ink mb-2">Akses Terlarang / Ditolak</h2>
         <p class="text-xs text-muted leading-relaxed mb-6">
-            {{ $exception->getMessage() ?: 'Mohon maaf, Anda tidak memiliki hak akses (otorisasi) untuk membuka halaman atau data ini.' }}
+            Anda tidak memiliki izin untuk membuka halaman ini. Silakan kembali ke halaman utama atau dasbor Anda.
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="{{ url('/') }}" class="btn-secondary text-xs justify-center">
+            <a href="{{ url('/') }}" class="btn-outline text-xs justify-center">
                 <span>Ke Halaman Utama</span>
             </a>
             @auth

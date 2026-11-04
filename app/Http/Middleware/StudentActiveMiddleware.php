@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Middleware;
 
 use App\Enums\StudentStatus;
@@ -19,6 +20,7 @@ class StudentActiveMiddleware
         if ($user->student()->first()?->status !== StudentStatus::ACTIVE) {
             return redirect()->route('siswa.ppdb.index')->with('warning', 'Fitur ini hanya tersedia bagi siswa aktif.');
         }
+
         return $next($request);
     }
 }

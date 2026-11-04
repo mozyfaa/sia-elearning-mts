@@ -8,9 +8,10 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Middleware\IndonesianAuthMessages;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['guest', \App\Http\Middleware\IndonesianAuthMessages::class])->group(function () {
+Route::middleware(['guest', IndonesianAuthMessages::class])->group(function () {
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -30,7 +31,7 @@ Route::middleware(['guest', \App\Http\Middleware\IndonesianAuthMessages::class])
         ->name('password.store');
 });
 
-Route::middleware(['auth', \App\Http\Middleware\IndonesianAuthMessages::class])->group(function () {
+Route::middleware(['auth', IndonesianAuthMessages::class])->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 

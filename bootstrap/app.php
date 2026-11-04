@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\UserRole;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\StudentActiveMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,13 +16,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectUsersTo(fn (Request $request) => route(match ($request->user()->role) {
-            \App\Enums\UserRole::SUPERADMIN, \App\Enums\UserRole::ADMIN => 'admin.dashboard',
-            \App\Enums\UserRole::GURU => 'guru.dashboard',
-            \App\Enums\UserRole::SISWA => 'siswa.dashboard',
+            UserRole::SUPERADMIN, UserRole::ADMIN => 'admin.dashboard',
+            UserRole::GURU => 'guru.dashboard',
+            UserRole::SISWA => 'siswa.dashboard',
         }));
         $middleware->alias([
-            'role' => \App\Http\Middleware\RoleMiddleware::class,
-            'student.active' => \App\Http\Middleware\StudentActiveMiddleware::class,
+            'role' => RoleMiddleware::class,
+            'student.active' => StudentActiveMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

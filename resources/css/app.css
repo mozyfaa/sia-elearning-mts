@@ -26,7 +26,7 @@ body { @apply bg-surface text-ink font-sans antialiased; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed; }
   .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed bg-primary text-white hover:bg-primary-dark; }
   .btn-accent  { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed bg-accent text-white hover:bg-accent-dark shadow-sm; }
-  .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed border border-primary text-primary hover:bg-secondary; }
+  .btn-outline, .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed border border-primary text-primary hover:bg-secondary; }
   .btn-ghost   { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed text-ink hover:bg-secondary; }
   .btn-danger  { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed bg-danger text-white hover:bg-red-700; }
   .btn-lg { @apply px-6 py-3 text-base; }
@@ -62,6 +62,6 @@ body { @apply bg-surface text-ink font-sans antialiased; }
   button:not(:disabled), [role="button"] { cursor: pointer; }
 }
 @layer components {
-  .btn, .btn-primary, .btn-outline, .btn-ghost, .btn-danger, .btn-accent { min-height: 2.75rem; }
+  .btn, .btn-primary, .btn-outline, .btn-secondary, .btn-ghost, .btn-danger, .btn-accent { min-height: 2.75rem; }
   .badge-gold { @apply text-base font-bold; }
 }

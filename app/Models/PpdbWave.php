@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,6 +53,7 @@ class PpdbWave extends Model
     public function isOpen(): bool
     {
         $today = Carbon::today();
+
         return $this->is_active && $today->betweenIncluded($this->start_date, $this->end_date);
     }
 
@@ -60,12 +62,12 @@ class PpdbWave extends Model
         return $this->hasMany(Student::class);
     }
 
-    public function scopeActive(\Illuminate\Database\Eloquent\Builder $query): void
+    public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
     }
 
-    public function scopeOpen(\Illuminate\Database\Eloquent\Builder $query): void
+    public function scopeOpen(Builder $query): void
     {
         $query->active()->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today());
     }

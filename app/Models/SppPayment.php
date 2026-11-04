@@ -63,6 +63,6 @@ class SppPayment extends Model
 
     public function canBePrinted(): bool
     {
-        return !$this->isVoided();
+        return ! $this->isVoided();
     }
 }

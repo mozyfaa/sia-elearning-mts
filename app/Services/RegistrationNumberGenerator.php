@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Models\PpdbRegistration;
@@ -14,6 +15,7 @@ class RegistrationNumberGenerator
         if ($year < 1000 || $year > 9999) {
             throw new InvalidArgumentException('Tahun harus terdiri dari empat digit.');
         }
+
         return $this->sequence->next(PpdbRegistration::class, 'registration_number', "PPDB-{$year}-");
     }
 }
