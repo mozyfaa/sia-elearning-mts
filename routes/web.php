@@ -111,14 +111,15 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::post('students/{student}/transfer', [StudentController::class, 'transferClassroom'])->name('students.transfer-classroom');
     Route::patch('students/{student}/status', [StudentController::class, 'updateStatus'])->name('students.update-status');
 
-    // Modul Verifikasi & Konversi PPDB
-    Route::get('ppdb', [PpdbVerificationController::class, 'index'])->name('ppdb.index');
-    Route::get('ppdb/{registration}', [PpdbVerificationController::class, 'show'])->name('ppdb.show');
-    Route::post('ppdb/document/{document}/verify', [PpdbVerificationController::class, 'verifyDocument'])->name('ppdb.verify-document');
-    Route::post('ppdb/{registration}/revision', [PpdbVerificationController::class, 'requestRevision'])->name('ppdb.request-revision');
-    Route::post('ppdb/{registration}/reject', [PpdbVerificationController::class, 'reject'])->name('ppdb.reject');
-    Route::post('ppdb/{registration}/accept', [PpdbVerificationController::class, 'accept'])->name('ppdb.accept');
-
+    // Panel verifikasi administratif; keputusan akhir disediakan pada Tahap 10b.
+    Route::get('ppdb/registrations', [PpdbVerificationController::class, 'index'])->name('ppdb.index');
+    Route::get('ppdb/registrations/{registration}', [PpdbVerificationController::class, 'show'])->name('ppdb.show');
+    Route::get('ppdb/registrations/{registration}/documents/{document}/preview', [PpdbVerificationController::class, 'preview'])->name('ppdb.preview-document');
+    Route::patch('ppdb/registrations/{registration}/documents/{document}/approve', [PpdbVerificationController::class, 'approve'])->name('ppdb.approve-document');
+    Route::patch('ppdb/registrations/{registration}/documents/{document}/reject', [PpdbVerificationController::class, 'rejectDocument'])->name('ppdb.reject-document');
+    Route::patch('ppdb/registrations/{registration}/request-revision', [PpdbVerificationController::class, 'requestRevision'])->name('ppdb.request-revision');
+    Route::get('ppdb', fn () => redirect()->route('admin.ppdb.index', request()->query()));
+    Route::get('ppdb/{registration}', fn (\App\Models\PpdbRegistration $registration) => redirect()->route('admin.ppdb.show', $registration))->whereNumber('registration');
     // Modul SPP: Tagihan Bulanan
     Route::get('spp/bills', [SppBillController::class, 'index'])->name('spp-bills.index');
     Route::post('spp/bills/generate-mass', [SppBillController::class, 'generateMass'])->name('spp-bills.generate-mass');

@@ -5,157 +5,75 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PpdbDocumentStatus;
 use App\Enums\PpdbRegistrationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Ppdb\PreviewDocumentRequest;
+use App\Http\Requests\Ppdb\RegistrationFilterRequest;
+use App\Http\Requests\Ppdb\RequestRevisionRequest;
+use App\Http\Requests\Ppdb\VerifyDocumentRequest;
 use App\Models\AcademicYear;
-use App\Models\Classroom;
 use App\Models\PpdbDocument;
-use App\Models\PpdbQuota;
 use App\Models\PpdbRegistration;
 use App\Models\PpdbTrack;
 use App\Models\PpdbWave;
-use App\Services\ConvertRegistrationToStudent;
-use Exception;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use App\Services\PpdbDocumentReview;
+use Illuminate\Support\Facades\Storage;
 
 class PpdbVerificationController extends Controller
 {
-    public function index(Request $request): View
+    public function index(RegistrationFilterRequest $request)
     {
-        $search = $request->get('search');
-        $waveId = $request->get('wave_id');
-        $trackId = $request->get('track_id');
-        $status = $request->get('status');
-
-        $activeYear = AcademicYear::where('is_active', true)->first();
-
-        $waves = PpdbWave::when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))->get();
-        $tracks = PpdbTrack::all();
-
-        $registrations = PpdbRegistration::with(['wave', 'track', 'academicYear', 'classroom'])
-            ->when($search, function ($q) use ($search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('full_name', 'like', "%{$search}%")
-                        ->orWhere('registration_number', 'like', "%{$search}%")
-                        ->orWhere('nisn', 'like', "%{$search}%");
-                });
-            })
-            ->when($waveId, fn($q) => $q->where('ppdb_wave_id', $waveId))
-            ->when($trackId, fn($q) => $q->where('ppdb_track_id', $trackId))
-            ->when($status, fn($q) => $q->where('status', $status))
-            ->orderByDesc('created_at')
-            ->paginate(15)
-            ->withQueryString();
-
-        return view('admin.ppdb.index', compact('registrations', 'waves', 'tracks', 'search', 'waveId', 'trackId', 'status'));
-    }
-
-    public function show(PpdbRegistration $registration): View
-    {
-        $registration->load(['user', 'wave', 'track', 'documents', 'academicYear', 'decidedBy', 'classroom', 'student']);
-
-        // Classrooms available in that academic year with capacity count
-        $classrooms = Classroom::withCount('students')
-            ->where('academic_year_id', $registration->academic_year_id)
-            ->where('grade_level', 7) // Entry grade
-            ->get();
-
-        // Check quota info
-        $quota = PpdbQuota::where('ppdb_wave_id', $registration->ppdb_wave_id)
-            ->where('ppdb_track_id', $registration->ppdb_track_id)
-            ->first();
-
-        $acceptedCount = PpdbRegistration::where('ppdb_wave_id', $registration->ppdb_wave_id)
-            ->where('ppdb_track_id', $registration->ppdb_track_id)
-            ->where('status', PpdbRegistrationStatus::ACCEPTED)
-            ->count();
-
-        $quotaRemaining = $quota ? max(0, $quota->quota - $acceptedCount) : 0;
-
-        $allApproved = $registration->allMandatoryDocumentsApproved();
-        $hasRejected = $registration->hasRejectedDocument();
-
-        return view('admin.ppdb.show', compact(
-            'registration',
-            'classrooms',
-            'quota',
-            'acceptedCount',
-            'quotaRemaining',
-            'allApproved',
-            'hasRejected'
-        ));
-    }
-
-    public function verifyDocument(Request $request, PpdbDocument $document): RedirectResponse
-    {
-        $validated = $request->validate([
-            'status' => 'required|in:approved,rejected',
-            'note' => 'nullable|string|max:500',
-        ]);
-
-        if ($validated['status'] === 'rejected' && empty($validated['note'])) {
-            return back()->with('error', 'Harap sertakan catatan alasan penolakan berkas.');
+        $filters = $request->validated();
+        $query = PpdbRegistration::with(['academicYear', 'wave', 'track', 'documents']);
+        if ($search = $filters['search'] ?? null) {
+            $query->where(fn ($q) => $q->where('full_name', 'like', '%'.$search.'%')->orWhere('registration_number', 'like', '%'.$search.'%'));
         }
-
-        $document->update([
-            'status' => $validated['status'] === 'approved' ? PpdbDocumentStatus::APPROVED : PpdbDocumentStatus::REJECTED,
-            'note' => $validated['status'] === 'approved' ? null : $validated['note'],
-        ]);
-
-        return back()->with('success', 'Status berkas berhasil diperbarui.');
-    }
-
-    public function requestRevision(Request $request, PpdbRegistration $registration): RedirectResponse
-    {
-        $request->validate([
-            'admin_note' => 'nullable|string|max:1000',
-        ]);
-
-        $registration->update([
-            'status' => PpdbRegistrationStatus::REVISION,
-            'admin_note' => $request->input('admin_note') ?? 'Mohon perbaiki berkas yang ditolak sesuai catatan panitia.',
-        ]);
-
-        return redirect()->route('admin.ppdb.show', $registration)
-            ->with('success', 'Status pendaftaran diubah menjadi Perlu Perbaikan.');
-    }
-
-    public function reject(Request $request, PpdbRegistration $registration): RedirectResponse
-    {
-        $request->validate([
-            'admin_note' => 'nullable|string|max:1000',
-        ]);
-
-        $registration->update([
-            'status' => PpdbRegistrationStatus::REJECTED,
-            'admin_note' => $request->input('admin_note') ?? 'Tidak memenuhi kualifikasi penerimaan.',
-            'decided_by' => $request->user()->id,
-            'decided_at' => now(),
-        ]);
-
-        return redirect()->route('admin.ppdb.show', $registration)
-            ->with('success', 'Pendaftaran telah ditolak.');
-    }
-
-    public function accept(Request $request, PpdbRegistration $registration, ConvertRegistrationToStudent $converter): RedirectResponse
-    {
-        $request->validate([
-            'classroom_id' => 'required|exists:classrooms,id',
-        ], [
-            'classroom_id.required' => 'Pilih kelas penempatan siswa.',
-        ]);
-
-        if (!$registration->allMandatoryDocumentsApproved()) {
-            return back()->with('error', 'Semua berkas wajib harus disetujui terlebih dahulu sebelum calon siswa dapat diterima.');
+        foreach (['year_id' => 'academic_year_id', 'wave_id' => 'ppdb_wave_id', 'track_id' => 'ppdb_track_id', 'status' => 'status'] as $key => $column) {
+            if (isset($filters[$key])) {
+                $query->where($column, $filters[$key]);
+            }
         }
+        $registrations = $query->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [PpdbRegistrationStatus::WAITING_VERIFICATION->value])->orderByDesc('submitted_at')->orderByDesc('id')->paginate(15)->withQueryString();
 
-        try {
-            $student = $converter->convert($registration, (int) $request->classroom_id, $request->user());
+        return view('admin.ppdb.index', ['registrations' => $registrations, 'filters' => $filters, 'academicYears' => AcademicYear::orderByDesc('start_date')->get(), 'waves' => PpdbWave::with('academicYear')->orderBy('id')->get(), 'tracks' => PpdbTrack::orderBy('name')->get()]);
+    }
 
-            return redirect()->route('admin.ppdb.show', $registration)
-                ->with('success', "Calon siswa berhasil diterima! Dibuatkan data Siswa Baru dengan NIS {$student->nis} dan tagihan SPP 12 bulan.");
-        } catch (Exception $e) {
-            return back()->with('error', $e->getMessage());
-        }
+    public function show(PpdbRegistration $registration)
+    {
+        $registration->load(['academicYear', 'wave', 'track', 'documents', 'user']);
+        $requiredTypes = $registration->getRequiredDocumentTypes();
+        $documents = $registration->documents->keyBy(fn ($d) => $d->type->value);
+        $requiredDocuments = collect($requiredTypes)->map(fn ($type) => $documents->get($type->value))->filter();
+        $allApproved = $requiredDocuments->count() === count($requiredTypes) && $requiredDocuments->every(fn ($d) => $d->status === PpdbDocumentStatus::APPROVED);
+        $hasRejected = $registration->documents->contains(fn ($d) => $d->status === PpdbDocumentStatus::REJECTED);
+
+        return view('admin.ppdb.show', compact('registration', 'requiredTypes', 'documents', 'allApproved', 'hasRejected'));
+    }
+
+    public function preview(PreviewDocumentRequest $request, PpdbRegistration $registration, PpdbDocument $document, PpdbDocumentReview $review)
+    {
+        $info = $review->fileInfo($registration, $document);
+        $headers = ['Content-Type' => $info['mime'], 'Cache-Control' => 'private, no-store, max-age=0', 'X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => "default-src 'none'; sandbox"];
+
+        return Storage::disk('local')->response($document->file_path, $info['name'], $headers, $request->boolean('download') ? 'attachment' : 'inline');
+    }
+
+    public function approve(VerifyDocumentRequest $request, PpdbRegistration $registration, PpdbDocument $document, PpdbDocumentReview $review)
+    {
+        $review->verify($registration, $document, PpdbDocumentStatus::APPROVED, $request->validated('version'), null);
+
+        return to_route('admin.ppdb.show', $registration)->with('success', 'Dokumen berhasil disetujui. Status pendaftaran tetap menunggu verifikasi.');
+    }
+
+    public function rejectDocument(VerifyDocumentRequest $request, PpdbRegistration $registration, PpdbDocument $document, PpdbDocumentReview $review)
+    {
+        $review->verify($registration, $document, PpdbDocumentStatus::REJECTED, $request->validated('version'), $request->validated('note'));
+
+        return to_route('admin.ppdb.show', $registration)->with('success', 'Dokumen ditolak. Catatan akan tersedia bagi pendaftar.');
+    }
+
+    public function requestRevision(RequestRevisionRequest $request, PpdbRegistration $registration, PpdbDocumentReview $review)
+    {
+        $review->revision($registration, $request->validated('admin_note'));
+
+        return to_route('admin.ppdb.show', $registration)->with('success', 'Permintaan perbaikan berhasil dikirim kepada pendaftar.');
     }
 }

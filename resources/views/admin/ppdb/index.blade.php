@@ -1,115 +1,24 @@
 <x-layouts.dashboard title="Pendaftar PPDB">
-    <x-page-header
-        title="Daftar Pendaftar PPDB"
-        :breadcrumbs="['PPDB' => null, 'Pendaftar' => null]"
-    />
-
-    <!-- Filter Card -->
-    <div class="card p-4 mb-6">
-        <form method="GET" action="{{ route('admin.ppdb.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div>
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ $search }}"
-                    placeholder="Nama / No. PPDB / NISN..."
-                    class="input text-xs"
-                >
-            </div>
-            <div>
-                <select name="wave_id" class="input text-xs">
-                    <option value="">Semua Gelombang</option>
-                    @foreach($waves as $w)
-                        <option value="{{ $w->id }}" {{ $waveId == $w->id ? 'selected' : '' }}>{{ $w->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <select name="track_id" class="input text-xs">
-                    <option value="">Semua Jalur</option>
-                    @foreach($tracks as $t)
-                        <option value="{{ $t->id }}" {{ $trackId == $t->id ? 'selected' : '' }}>{{ $t->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <select name="status" class="input text-xs">
-                    <option value="">Semua Status</option>
-                    <option value="pending_documents" {{ $status === 'pending_documents' ? 'selected' : '' }}>Berkas Belum Lengkap</option>
-                    <option value="waiting_verification" {{ $status === 'waiting_verification' ? 'selected' : '' }}>Menunggu Verifikasi</option>
-                    <option value="revision" {{ $status === 'revision' ? 'selected' : '' }}>Perlu Perbaikan</option>
-                    <option value="accepted" {{ $status === 'accepted' ? 'selected' : '' }}>Diterima</option>
-                    <option value="rejected" {{ $status === 'rejected' ? 'selected' : '' }}>Tidak Diterima</option>
-                </select>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="submit" class="btn-primary text-xs py-2 w-full">
-                    <x-icon name="magnifying-glass" class="size-4" />
-                    <span>Filter</span>
-                </button>
-                @if($search || $waveId || $trackId || $status)
-                    <a href="{{ route('admin.ppdb.index') }}" class="btn-ghost text-xs py-2">
-                        Reset
-                    </a>
-                @endif
-            </div>
-        </form>
-    </div>
-
-    <!-- Data Table -->
-    @if($registrations->isEmpty())
-        <x-empty-state
-            icon="document-check"
-            title="Tidak Ada Data Pendaftar"
-            description="Belum ada pendaftar PPDB yang sesuai dengan filter pencarian."
-        />
-    @else
-        <div class="card p-0 overflow-hidden">
-            <x-data-table :paginator="$registrations">
-                <thead>
-                    <tr>
-                        <th>No. Pendaftaran</th>
-                        <th>Nama Calon Santri</th>
-                        <th>Jalur & Gelombang</th>
-                        <th>Asal Sekolah</th>
-                        <th>Status</th>
-                        <th>Waktu Daftar</th>
-                        <th class="w-24 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($registrations as $reg)
-                        <tr>
-                            <td class="font-bold text-primary font-mono text-xs">
-                                {{ $reg->registration_number }}
-                            </td>
-                            <td>
-                                <div class="font-bold text-ink">{{ $reg->full_name }}</div>
-                                <div class="text-[11px] text-muted">NISN: {{ $reg->nisn }} &bull; {{ $reg->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}</div>
-                            </td>
-                            <td class="text-xs">
-                                <span class="badge badge-info">{{ $reg->track->name }}</span>
-                                <div class="text-[11px] text-muted mt-0.5">{{ $reg->wave->name }}</div>
-                            </td>
-                            <td class="text-xs text-muted">
-                                {{ $reg->previous_school }}
-                            </td>
-                            <td>
-                                <x-status-badge :status="$reg->status" type="ppdb" />
-                            </td>
-                            <td class="text-xs text-muted">
-                                {{ $reg->created_at->format('d/m/Y H:i') }}
-                            </td>
-                            <td class="text-right">
-                                <a href="{{ route('admin.ppdb.show', $reg) }}" class="btn-outline text-xs py-1.5 px-3">
-                                    <span>Periksa</span>
-                                    <x-icon name="arrow-right" class="size-3.5" />
-                                </a>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </x-data-table>
-        </div>
-    @endif
+    <x-page-header title="Pendaftar PPDB" />
+    @include('admin.content.errors')
+    <form method="GET" action="{{ route('admin.ppdb.index') }}" class="card mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <x-form-field name="search" label="Cari Nama / Nomor Pendaftaran" :value="$filters['search'] ?? ''" maxlength="150" />
+        <x-form-field name="year_id" label="Tahun Ajaran" type="select"><option value="">Semua Tahun Ajaran</option>@foreach($academicYears as $year)<option value="{{ $year->id }}" @selected(($filters['year_id']??null)==$year->id)>{{ $year->name }}</option>@endforeach</x-form-field>
+        <x-form-field name="wave_id" label="Gelombang" type="select"><option value="">Semua Gelombang</option>@foreach($waves as $wave)<option value="{{ $wave->id }}" @selected(($filters['wave_id']??null)==$wave->id)>{{ $wave->name }} · {{ $wave->academicYear->name }}</option>@endforeach</x-form-field>
+        <x-form-field name="track_id" label="Jalur" type="select"><option value="">Semua Jalur</option>@foreach($tracks as $track)<option value="{{ $track->id }}" @selected(($filters['track_id']??null)==$track->id)>{{ $track->name }}</option>@endforeach</x-form-field>
+        <x-form-field name="status" label="Status Pendaftaran" type="select"><option value="">Semua Status</option>@foreach(\App\Enums\PpdbRegistrationStatus::cases() as $status)<option value="{{ $status->value }}" @selected(($filters['status']??null)===$status->value)>{{ $status->label() }}</option>@endforeach</x-form-field>
+        <div class="flex items-end gap-3"><button class="btn-primary">Terapkan Filter</button><a href="{{ route('admin.ppdb.index') }}" class="btn-ghost">Atur Ulang</a></div>
+    </form>
+    <p class="mb-4 text-sm text-muted">Pendaftaran menunggu verifikasi ditampilkan lebih dahulu.</p>
+    <x-data-table :paginator="$registrations" emptyTitle="Belum ada pendaftar" emptyDescription="Pendaftar akan tampil setelah registrasi, atau ubah filter yang dipilih.">
+        <thead><tr><th>Pendaftaran</th><th>Tahun Ajaran / Gelombang</th><th>Jalur</th><th>Status</th><th>Berkas Wajib</th><th>Dikirim</th><th>Aksi</th></tr></thead>
+        <tbody>@foreach($registrations as $registration)
+            @php
+                $requiredTypes=$registration->getRequiredDocumentTypes();
+                $requiredDocuments=$registration->documents->filter(fn($doc)=>in_array($doc->type,$requiredTypes,true));
+                $approved=$requiredDocuments->where('status',\App\Enums\PpdbDocumentStatus::APPROVED)->count();
+            @endphp
+            <tr><td><p class="font-semibold">{{ $registration->full_name }}</p><p class="mt-1 text-xs text-muted">{{ $registration->registration_number }}</p><p class="mt-1 text-xs text-muted">NISN: {{ $registration->nisn }}</p></td><td>{{ $registration->academicYear->name }}<br><span class="text-muted">{{ $registration->wave->name }}</span></td><td>{{ $registration->track->name }}</td><td><x-status-badge :status="$registration->status" /></td><td>{{ $requiredDocuments->count() }} / {{ count($requiredTypes) }} diunggah<br><span class="text-xs text-primary">{{ $approved }} disetujui</span></td><td>{{ $registration->submitted_at?->locale('id')->translatedFormat('j F Y H:i') ?? 'Belum dikirim' }}</td><td><a href="{{ route('admin.ppdb.show',$registration) }}" class="btn-outline">Lihat Detail</a></td></tr>
+        @endforeach</tbody>
+    </x-data-table>
 </x-layouts.dashboard>

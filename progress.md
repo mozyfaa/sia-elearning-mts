@@ -1,15 +1,15 @@
 # Progress Proyek SIA & E-Learning MTs
-
-- Tahap 1–3/18 selesai: skema 16 tabel, model/enum/generator, dan seeder idempoten; keputusan kredensial mengikuti Tahap 3.
+- Tahap 1–3/18 selesai: skema 16 tabel, model/enum/generator dan seeder idempoten; keputusan kredensial mengikuti Tahap 3.
 - Tahap 4–5/18 selesai: autentikasi, role, design system, 13 komponen dan layout utama.
-- Tahap 6–7/18 selesai: portal dinamis, profil singleton, berita/pengumuman dan galeri; validasi/upload aman dan publikasi terjaga.
-- Tahap 8/18 selesai: delapan master (tahun ajaran, kelas, gelombang, jalur, kuota, tarif, akun, guru).
-- File kunci: delapan controller Admin, `app/Http/Requests/MasterData`, `app/Services/MasterDataGuard.php`, view master dan `tests/Feature/MasterDataTest.php`.
-- Mutasi master diserialisasi dalam transaksi melalui baris migrasi yang tetap; dependensi FK diperiksa sebelum hapus, tanpa perubahan skema.
-- Aktivasi tahun konsisten; kuota tidak boleh di bawah accepted; tarif tidak mengubah tagihan historis; kuota kosong dibedakan dari nol.
-- Proteksi akun sendiri/Superadmin terakhir dan perubahan role berelasi; profil guru memakai akun guru yang ada, tanpa penghapusan akun otomatis.
-- Parameter resource gelombang dibuat eksplisit untuk memperbaiki singularisasi bawaan `ppdb_wafe`.
-- Verifikasi: 17 tes/366 asersi lulus pada SQLite in-memory; mencakup master, autentikasi nonaktif, portal, dan regresi konten Tahap 7.
-- Build berhasil; formulir kelas/akun/guru diperiksa pada 360px dan desktop; pengujian konkurensi MySQL langsung belum dilakukan.
-- Git branch master; perubahan terbatas Tahap 8; tanpa commit/push/deployment. Database utama tidak direset atau di-seed.
-- Handover masih tidak tersedia; integrasi berikutnya tetap mencakup perbandingan status/gender berbasis enum pada modul pembayaran/view/ekspor lain.
+- Tahap 6–7/18 selesai: portal dinamis dan manajemen konten publik dengan validasi/upload aman serta aturan publikasi.
+- Tahap 8/18 selesai: delapan master, transaksi integritas, proteksi akun, dependensi FK, dan penjagaan riwayat tagihan.
+- Tahap 9/18 selesai: pendaftaran atomik, auto-login, dashboard pemilik, biodata, upload privat dan submit waiting_verification.
+- Tahap 9: PpdbApplicant, Requests/Ppdb, controller/view pendaftar; transaksi lock tahun/gelombang/registrasi, ganti file setelah commit dan rollback membersihkan file baru.
+- Generator Tahap 2 dipertahankan; NumberSequence memiliki cabang SQLite khusus testing dari Tahap 9, jalur MySQL tidak berubah; baseline Tahap 9 tetap terjaga.
+- Tahap 10a/18 selesai: daftar/filter/paginasi, detail, preview privat, approve/reject individual dan permintaan revisi Admin/Superadmin.
+- File kunci: Admin/PpdbVerificationController, Requests/Ppdb/{AdminPpdb,RegistrationFilter,PreviewDocument,VerifyDocument,RequestRevision}Request, Services/PpdbDocumentReview, views/admin/ppdb dan PpdbDocumentReviewTest.
+- Dokumen tetap di disk local; relasi/path/MIME diperiksa, header no-store/nosniff, nama dan catatan di-escape, tanpa URL publik atau penghapusan saat ditolak.
+- Mutasi lock registrasi lalu dokumen; versi formulir mencegah keputusan usang, hanya pending dapat diperiksa; koreksi keputusan Admin tidak disediakan.
+- Siklus reject→revision→unggah ulang→waiting_verification teruji; approved terjaga; semua approved tidak mengubah keputusan final/decided*/kelas atau membuat students/NIS/tagihan.
+- Verifikasi: 38 tes/792 asersi SQLite in-memory lulus (regresi Tahap 9, master dan konten); build, Pint dan git diff --check lulus; visual Chrome headless 360px/desktop/modal/error/empty diperiksa.
+- Handover belum tersedia; konkurensi MySQL langsung belum diuji tanpa database uji khusus; data utama tidak dimutasi. Tahap 10b belum dikerjakan; PDF menunggu Tahap 14.
