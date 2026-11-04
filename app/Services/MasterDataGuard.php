@@ -72,6 +72,9 @@ class MasterDataGuard
                 if ($model && $method === 'update' && $model instanceof Classroom && $r->input('academic_year_id') != $model->academic_year_id && self::referenced($model)) {
                     self::fail('Tahun ajaran kelas dengan data terkait tidak dapat diubah.');
                 }
+                if ($model instanceof Classroom && $method === 'update' && (int) $r->input('capacity') < $model->students()->lockForUpdate()->get(['id'])->count()) {
+                    self::fail('Kapasitas kelas tidak boleh kurang dari jumlah siswa yang menempati kelas.');
+                }
                 if ($model && $method === 'update' && $model instanceof PpdbWave && $r->input('academic_year_id') != $model->academic_year_id && self::referenced($model)) {
                     self::fail('Tahun ajaran gelombang dengan data terkait tidak dapat diubah.');
                 }

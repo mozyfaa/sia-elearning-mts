@@ -5,15 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PpdbDocumentStatus;
 use App\Enums\PpdbRegistrationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Ppdb\FinalDecisionRequest;
 use App\Http\Requests\Ppdb\PreviewDocumentRequest;
 use App\Http\Requests\Ppdb\RegistrationFilterRequest;
 use App\Http\Requests\Ppdb\RequestRevisionRequest;
 use App\Http\Requests\Ppdb\VerifyDocumentRequest;
 use App\Models\AcademicYear;
+use App\Models\Classroom;
 use App\Models\PpdbDocument;
+use App\Models\PpdbQuota;
 use App\Models\PpdbRegistration;
 use App\Models\PpdbTrack;
 use App\Models\PpdbWave;
+use App\Models\SppTariff;
+use App\Services\ConvertRegistrationToStudent;
 use App\Services\PpdbDocumentReview;
 use Illuminate\Support\Facades\Storage;
 
@@ -38,14 +43,35 @@ class PpdbVerificationController extends Controller
 
     public function show(PpdbRegistration $registration)
     {
-        $registration->load(['academicYear', 'wave', 'track', 'documents', 'user']);
+        $registration->load(['academicYear', 'wave', 'track', 'documents', 'user', 'student.classroom', 'decidedBy']);
         $requiredTypes = $registration->getRequiredDocumentTypes();
         $documents = $registration->documents->keyBy(fn ($d) => $d->type->value);
         $requiredDocuments = collect($requiredTypes)->map(fn ($type) => $documents->get($type->value))->filter();
         $allApproved = $requiredDocuments->count() === count($requiredTypes) && $requiredDocuments->every(fn ($d) => $d->status === PpdbDocumentStatus::APPROVED);
         $hasRejected = $registration->documents->contains(fn ($d) => $d->status === PpdbDocumentStatus::REJECTED);
 
-        return view('admin.ppdb.show', compact('registration', 'requiredTypes', 'documents', 'allApproved', 'hasRejected'));
+        $quota = PpdbQuota::where('ppdb_wave_id', $registration->ppdb_wave_id)->where('ppdb_track_id', $registration->ppdb_track_id)->first();
+        $acceptedCount = PpdbRegistration::where('ppdb_wave_id', $registration->ppdb_wave_id)->where('ppdb_track_id', $registration->ppdb_track_id)->where('status', PpdbRegistrationStatus::ACCEPTED)->count();
+        $remainingQuota = $quota ? max(0, $quota->quota - $acceptedCount) : null;
+        $classrooms = Classroom::where('academic_year_id', $registration->academic_year_id)->whereIn('grade_level', [7, 8, 9])->withCount('students')->orderBy('grade_level')->orderBy('name')->get();
+        $tariff = SppTariff::where('academic_year_id', $registration->academic_year_id)->where('ppdb_wave_id', $registration->ppdb_wave_id)->where('ppdb_track_id', $registration->ppdb_track_id)->first();
+        $decisionVersion = ConvertRegistrationToStudent::version($registration);
+
+        return view('admin.ppdb.show', compact('registration', 'requiredTypes', 'documents', 'allApproved', 'hasRejected', 'quota', 'remainingQuota', 'classrooms', 'tariff', 'decisionVersion'));
+    }
+
+    public function accept(FinalDecisionRequest $request, PpdbRegistration $registration, ConvertRegistrationToStudent $conversion)
+    {
+        $conversion->convert($registration, (int) $request->validated('classroom_id'), $request->user(), $request->validated('version'));
+
+        return to_route('admin.ppdb.show', $registration)->with('success', 'Pendaftar diterima dan menjadi siswa aktif. NIS serta 12 tagihan SPP berhasil dibuat.');
+    }
+
+    public function reject(FinalDecisionRequest $request, PpdbRegistration $registration, ConvertRegistrationToStudent $conversion)
+    {
+        $conversion->reject($registration, $request->user(), $request->validated('version'), $request->validated('admin_note'));
+
+        return to_route('admin.ppdb.show', $registration)->with('success', 'Keputusan Tidak Diterima berhasil disimpan.');
     }
 
     public function preview(PreviewDocumentRequest $request, PpdbRegistration $registration, PpdbDocument $document, PpdbDocumentReview $review)

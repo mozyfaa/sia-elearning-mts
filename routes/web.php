@@ -111,13 +111,15 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::post('students/{student}/transfer', [StudentController::class, 'transferClassroom'])->name('students.transfer-classroom');
     Route::patch('students/{student}/status', [StudentController::class, 'updateStatus'])->name('students.update-status');
 
-    // Panel verifikasi administratif; keputusan akhir disediakan pada Tahap 10b.
+    // Verifikasi administratif dan keputusan akhir PPDB.
     Route::get('ppdb/registrations', [PpdbVerificationController::class, 'index'])->name('ppdb.index');
     Route::get('ppdb/registrations/{registration}', [PpdbVerificationController::class, 'show'])->name('ppdb.show');
     Route::get('ppdb/registrations/{registration}/documents/{document}/preview', [PpdbVerificationController::class, 'preview'])->name('ppdb.preview-document');
     Route::patch('ppdb/registrations/{registration}/documents/{document}/approve', [PpdbVerificationController::class, 'approve'])->name('ppdb.approve-document');
     Route::patch('ppdb/registrations/{registration}/documents/{document}/reject', [PpdbVerificationController::class, 'rejectDocument'])->name('ppdb.reject-document');
     Route::patch('ppdb/registrations/{registration}/request-revision', [PpdbVerificationController::class, 'requestRevision'])->name('ppdb.request-revision');
+    Route::post('ppdb/registrations/{registration}/accept', [PpdbVerificationController::class, 'accept'])->name('ppdb.accept');
+    Route::patch('ppdb/registrations/{registration}/reject', [PpdbVerificationController::class, 'reject'])->name('ppdb.reject');
     Route::get('ppdb', fn () => redirect()->route('admin.ppdb.index', request()->query()));
     Route::get('ppdb/{registration}', fn (\App\Models\PpdbRegistration $registration) => redirect()->route('admin.ppdb.show', $registration))->whereNumber('registration');
     // Modul SPP: Tagihan Bulanan

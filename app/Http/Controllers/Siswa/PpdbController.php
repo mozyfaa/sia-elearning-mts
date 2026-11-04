@@ -20,7 +20,7 @@ class PpdbController extends Controller
 {
     public function index(Request $request, PpdbApplicant $applicant)
     {
-        $registration = $request->user()->ppdbRegistration()->with(['wave', 'track', 'documents', 'academicYear', 'classroom'])->first();
+        $registration = $request->user()->ppdbRegistration()->with(['wave', 'track', 'documents', 'academicYear', 'classroom', 'student.classroom'])->first();
         if (! $registration) {
             return view('siswa.ppdb.no-registration');
         }

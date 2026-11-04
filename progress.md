@@ -1,15 +1,15 @@
 # Progress Proyek SIA & E-Learning MTs
-- Tahap 1–3/18 selesai: skema 16 tabel, model/enum/generator dan seeder idempoten; keputusan kredensial mengikuti Tahap 3.
-- Tahap 4–5/18 selesai: autentikasi, role, design system, 13 komponen dan layout utama.
-- Tahap 6–7/18 selesai: portal dinamis dan manajemen konten publik dengan validasi/upload aman serta aturan publikasi.
-- Tahap 8/18 selesai: delapan master, transaksi integritas, proteksi akun, dependensi FK, dan penjagaan riwayat tagihan.
-- Tahap 9/18 selesai: pendaftaran atomik, auto-login, dashboard pemilik, biodata, upload privat dan submit waiting_verification.
-- Tahap 9: PpdbApplicant, Requests/Ppdb, controller/view pendaftar; transaksi lock tahun/gelombang/registrasi, ganti file setelah commit dan rollback membersihkan file baru.
-- Generator Tahap 2 dipertahankan; NumberSequence memiliki cabang SQLite khusus testing dari Tahap 9, jalur MySQL tidak berubah; baseline Tahap 9 tetap terjaga.
-- Tahap 10a/18 selesai: daftar/filter/paginasi, detail, preview privat, approve/reject individual dan permintaan revisi Admin/Superadmin.
-- File kunci: Admin/PpdbVerificationController, Requests/Ppdb/{AdminPpdb,RegistrationFilter,PreviewDocument,VerifyDocument,RequestRevision}Request, Services/PpdbDocumentReview, views/admin/ppdb dan PpdbDocumentReviewTest.
-- Dokumen tetap di disk local; relasi/path/MIME diperiksa, header no-store/nosniff, nama dan catatan di-escape, tanpa URL publik atau penghapusan saat ditolak.
-- Mutasi lock registrasi lalu dokumen; versi formulir mencegah keputusan usang, hanya pending dapat diperiksa; koreksi keputusan Admin tidak disediakan.
-- Siklus reject→revision→unggah ulang→waiting_verification teruji; approved terjaga; semua approved tidak mengubah keputusan final/decided*/kelas atau membuat students/NIS/tagihan.
-- Verifikasi: 38 tes/792 asersi SQLite in-memory lulus (regresi Tahap 9, master dan konten); build, Pint dan git diff --check lulus; visual Chrome headless 360px/desktop/modal/error/empty diperiksa.
-- Handover belum tersedia; konkurensi MySQL langsung belum diuji tanpa database uji khusus; data utama tidak dimutasi. Tahap 10b belum dikerjakan; PDF menunggu Tahap 14.
+- Tahap 1–3/18 selesai: skema 16 tabel, model/enum/generator dan seeder idempoten; kredensial mengikuti keputusan Tahap 3.
+- Tahap 4–7/18 selesai: autentikasi email/role, design system, 13 komponen/layout, portal dinamis dan manajemen konten dengan validasi/upload aman serta aturan publikasi.
+- Tahap 8/18 selesai: delapan master, transaksi integritas, proteksi akun, dependensi FK dan penjagaan riwayat tagihan.
+- Tahap 9/18 selesai: pendaftaran atomik, auto-login, dashboard pemilik, biodata, upload privat; ganti file setelah commit dan rollback membersihkan file baru.
+- Tahap 10a/18 selesai: daftar/filter/paginasi, detail, preview privat, approve/reject individual dan revisi; siklus unggah ulang teruji, approved dipertahankan.
+- Tahap 10b/18 selesai: keputusan final Admin/Superadmin, konversi siswa aktif dan NIS unik melalui NisGenerator, tepat 12 tagihan awal.
+- File kunci: Admin/PpdbVerificationController, FinalDecisionRequest, ConvertRegistrationToStudent, admin/ppdb/final-decision, Siswa/PpdbController dan view dashboard, PpdbFinalDecisionTest.
+- Finalisasi mengunci anchor migrasi yang sama dengan master/generator, registrasi, dokumen, kuota, kelas dan tarif; retry deadlock 3 kali; versi formulir menolak data usang dan keputusan ulang.
+- Kedua keputusan mensyaratkan waiting_verification dan setiap berkas wajib approved/tersedia/aman termasuk KIP kondisional; penolakan tidak membuat siswa/NIS/tagihan.
+- Kelas VII–IX pada tahun registrasi mengikuti data/PRD tanpa batas VII tambahan; seluruh siswa yang tercatat dihitung penghuni; MasterDataGuard mencegah kapasitas diturunkan di bawah jumlah penghuni.
+- Satu transaksi menyalin biodata, mengisi decided*/kelas, membuat siswa dan 12 tagihan Juli–Juni jatuh tempo tanggal 1; snapshot tarif tetap, kegagalan membatalkan seluruh penerimaan.
+- Dokumen tetap privat dengan pemeriksaan relasi/path/MIME dan no-store/nosniff; generator tidak diubah (cabang SQLite khusus testing tetap dari Tahap 9); dashboard membuka SPP lewat students aktif.
+- Verifikasi: 58 tes/1.450 asersi SQLite in-memory lulus termasuk regresi 9/10a/master/konten/login; build, Pint dan git diff --check lulus; visual Chrome headless 360px/desktop/modal/error/hasil diperiksa.
+- Handover belum tersedia; konkurensi MySQL langsung belum diuji karena database uji khusus tidak tersedia; data utama tidak dimutasi. Tahap 11/pembayaran/PDF belum dikerjakan; PDF menunggu Tahap 14.
