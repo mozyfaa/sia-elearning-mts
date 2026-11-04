@@ -99,6 +99,7 @@
                             </td>
                             <td>
                                 <div class="flex flex-wrap gap-1 max-w-xs">
+                                    @if($payment->isVoided())<span class="text-muted text-xs">Rincian bulan lama tidak tersedia setelah pembatalan.</span>@endif
                                     @foreach($payment->bills as $b)
                                         <span class="inline-block bg-surface px-1.5 py-0.5 rounded text-[10px] font-medium border border-line">
                                             {{ substr($b->month_name, 0, 3) }} '{{ substr($b->year, -2) }}

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SppOperationRequest;
+use App\Http\Requests\Admin\VoidSppPaymentRequest;
 use App\Models\SppBill;
 use App\Models\SppPayment;
 use App\Models\Student;
 use App\Services\RecordSppPayment;
+use App\Services\VoidSppPayment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -85,6 +87,13 @@ class SppPaymentController extends Controller
         $sppPayment->load(['student.classroom', 'student.entryAcademicYear', 'receiver', 'voidedBy', 'bills']);
 
         return view('admin.spp.payments.show', compact('sppPayment'));
+    }
+
+    public function void(VoidSppPaymentRequest $request, SppPayment $sppPayment, VoidSppPayment $service): RedirectResponse
+    {
+        $service->void($sppPayment, $request->user(), $request->validated('void_reason'));
+
+        return to_route('admin.spp-payments.show', $sppPayment)->with('success', 'Pembayaran dibatalkan. Seluruh tagihan terkait kembali belum lunas.');
     }
 
     public function proof(Request $request, SppPayment $sppPayment): StreamedResponse

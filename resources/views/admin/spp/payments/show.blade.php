@@ -1,5 +1,5 @@
 <x-layouts.dashboard title="Detail Kwitansi - {{ $sppPayment->receipt_number }}">
-    <div>
+    <div x-data="{submitting:false}">
         <x-page-header
             title="Detail Kwitansi Pembayaran SPP"
             :breadcrumbs="['Keuangan SPP' => null, 'Pembayaran' => route('admin.spp-payments.index'), $sppPayment->receipt_number => null]"
@@ -9,6 +9,9 @@
                     <x-icon name="arrow-left" class="size-4" />
                     <span>Kembali</span>
                 </a>
+                @if(auth()->user()->role === \App\Enums\UserRole::SUPERADMIN && !$sppPayment->isVoided())
+                    <button type="button" class="btn-danger" :disabled="submitting" @click="$dispatch('open-modal',{name:'void-payment',form:'void-payment-form'})">Batalkan Pembayaran</button>
+                @endif
             </x-slot:actions>
         </x-page-header>
 @include('admin.content.errors')
@@ -23,11 +26,11 @@
                         <p class="mt-1">
                             Dibatalkan oleh: <strong>{{ $sppPayment->voidedBy->name ?? 'Superadmin' }}</strong> pada {{ $sppPayment->voided_at ? $sppPayment->voided_at->translatedFormat('d F Y H:i') : '-' }} WIB.
                         </p>
-                        <p class="mt-1 font-semibold">
+                        <p class="mt-1 font-semibold break-words">
                             Alasan Pembatalan: "{{ $sppPayment->void_reason }}"
                         </p>
                         <p class="mt-1 text-[11px] text-muted">
-                            Catatan: Seluruh bulan tagihan terkait telah dikembalikan secara otomatis ke status Belum Lunas. Kwitansi ini tidak dapat dicetak kembali.
+                            Tagihan yang terkait saat pembatalan dikembalikan menjadi belum lunas. Tagihan dapat dilunasi kembali melalui pembayaran baru.
                         </p>
                     </div>
                 </div>
@@ -55,6 +58,9 @@
                         </div>
                     </div>
 
+                    @if($sppPayment->isVoided())
+                        <p class="rounded-xl bg-surface p-4 text-sm text-muted">Rincian bulan pembayaran lama tidak tersedia setelah pembatalan karena hubungan tagihan ke pembayaran telah dilepas. Nomor kwitansi, total, tanggal, petugas, dan bukti pembayaran historis tetap tercatat.</p><p class="mt-4 font-semibold">Total pembayaran historis: Rp {{ number_format($sppPayment->total_amount,0,',','.') }}</p>
+                    @else
                     <div class="overflow-x-auto">
                         <table class="w-full text-xs text-left">
                             <thead class="bg-surface-alt text-muted uppercase border-b border-line">
@@ -97,6 +103,7 @@
 
 
 
+                    @endif
                     @if($sppPayment->note)
                         <div class="mt-4 p-3 rounded-lg bg-surface-alt text-xs">
                             <strong class="text-ink block mb-0.5">Catatan Kasir:</strong>
@@ -176,4 +183,13 @@
         </div>
 
     </div>
+    @if(auth()->user()->role === \App\Enums\UserRole::SUPERADMIN && !$sppPayment->isVoided())
+        <x-confirm-modal name="void-payment" title="Batalkan Pembayaran?" confirmText="Ya, Batalkan Pembayaran">
+            <p class="mb-4">Pembayaran {{ $sppPayment->receipt_number }} senilai Rp {{ number_format($sppPayment->total_amount,0,',','.') }} akan dibatalkan. Seluruh tagihan terkait kembali belum lunas.</p>
+            <form id="void-payment-form" method="POST" action="{{ route('admin.spp-payments.void',$sppPayment) }}" @submit="if(submitting){$event.preventDefault()}else{submitting=true}">
+                @csrf @method('PATCH')
+                <x-form-field name="void_reason" label="Alasan Pembatalan" type="textarea" maxlength="500" rows="4" aria-required="true" help="Wajib diisi, maksimal 500 karakter. Alasan tersimpan dalam riwayat transaksi." />
+            </form>
+        </x-confirm-modal>
+    @endif
 </x-layouts.dashboard>

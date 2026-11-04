@@ -10,5 +10,6 @@
 - Tahap 12: GenerateSppBills, RecordSppPayment, SppOperationRequest dan view SPP. Generate atomik per siswa, tarif tepat tahun/gelombang/jalur, snapshot dan jatuh tempo 1 Juli–Juni; 73 tes/1.660 asersi.
 - K12: tarif lintas tahun harus tersedia, nominal manual dapat disesuaikan saat dibuat, massal hanya siswa aktif; tunggakan inactive boleh dilunasi; kwitansi mengikuti tanggal bayar.
 - Pembayaran mengunci anchor/siswa/tagihan. Bukti local privat disimpan sekali, MIME aktual diperiksa, kegagalan transaksi membersihkan file baru.
-- Verifikasi Tahap 12: 7 tes SPP/72 asersi, gabungan 73 tes/1.660 asersi SQLite in-memory lulus; build/Pint/diff check lulus. MySQL uji khusus belum tersedia untuk konkurensi langsung.
-- Persiapan commit Tahap 12: snapshot Git index terisolasi lulus 73 tes/1.660 asersi; controller memakai RecordSppPayment, tanpa dependensi Tahap 13.
+- Tahap 13 selesai: VoidSppPayment, VoidSppPaymentRequest, SppPaymentController, route PATCH khusus Superadmin dan view daftar/detail; alasan wajib <=500 karakter, lock anchor/payment/bills berurutan, validasi pemilik/status/total, rollback dan anti-void ulang.
+- Void mempertahankan metadata/bukti historis dan memulihkan unpaid/paid_at null/FK null. Rincian bulan historis hilang setelah FK dilepas sesuai DDL, UI menjelaskan batas ini; pembayaran ulang memakai kwitansi baru.
+- Verifikasi: 8 tes void/143 asersi; gabungan 81 tes/1.803 asersi SQLite in-memory lulus, Pint/build/diff check dan Chrome headless 360px/desktop/modal/validasi/empty lulus. MySQL uji khusus belum tersedia untuk konkurensi langsung. Persiapan commit 12: snapshot index terisolasi lulus 73 tes/1.660 asersi, perubahan Tahap 13 tetap di working tree.

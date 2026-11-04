@@ -132,6 +132,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::get('spp/payments/create', [SppPaymentController::class, 'create'])->name('spp-payments.create');
     Route::post('spp/payments', [SppPaymentController::class, 'store'])->name('spp-payments.store');
     Route::get('spp/payments/{sppPayment}', [SppPaymentController::class, 'show'])->name('spp-payments.show');
+    Route::patch('spp/payments/{sppPayment}/void', [SppPaymentController::class, 'void'])->middleware('role:superadmin')->name('spp-payments.void');
     Route::get('spp/payments/{sppPayment}/proof', [SppPaymentController::class, 'proof'])->name('spp-payments.proof');
 
     // Laporan & Export Excel
