@@ -39,8 +39,8 @@ Route::get('/berita/{slug}', [PublicPortalController::class, 'newsDetail'])->nam
 Route::get('/ppdb', [PublicPortalController::class, 'ppdbInfo'])->name('ppdb.info');
 
 // Pendaftaran PPDB Publik (Formulir pendaftaran daring)
-Route::get('/ppdb/daftar', [PpdbRegistrationController::class, 'showRegistrationForm'])->name('ppdb.register');
-Route::post('/ppdb/daftar', [PpdbRegistrationController::class, 'register'])->name('ppdb.register.store');
+Route::get('/ppdb/daftar', [PpdbRegistrationController::class, 'showRegistrationForm'])->middleware('guest')->name('ppdb.register');
+Route::post('/ppdb/daftar', [PpdbRegistrationController::class, 'register'])->middleware(['guest','throttle:10,1'])->name('ppdb.register.store');
 
 /*
 |--------------------------------------------------------------------------
