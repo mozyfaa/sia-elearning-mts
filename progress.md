@@ -5,11 +5,10 @@
 - Tahap 9/18 selesai: pendaftaran atomik, auto-login, dashboard pemilik, biodata, upload privat; ganti file setelah commit dan rollback membersihkan file baru.
 - Tahap 10a/18 selesai: daftar/filter/paginasi, detail, preview privat, approve/reject individual dan revisi; siklus unggah ulang teruji, approved dipertahankan.
 - Tahap 10b/18 selesai: keputusan final Admin/Superadmin, konversi siswa aktif dan NIS unik melalui NisGenerator, tepat 12 tagihan awal.
-- File kunci: Admin/PpdbVerificationController, FinalDecisionRequest, ConvertRegistrationToStudent, admin/ppdb/final-decision, Siswa/PpdbController dan view dashboard, PpdbFinalDecisionTest.
-- Finalisasi mengunci anchor migrasi yang sama dengan master/generator, registrasi, dokumen, kuota, kelas dan tarif; retry deadlock 3 kali; versi formulir menolak data usang dan keputusan ulang.
-- Kedua keputusan mensyaratkan waiting_verification dan setiap berkas wajib approved/tersedia/aman termasuk KIP kondisional; penolakan tidak membuat siswa/NIS/tagihan.
-- Kelas VII–IX pada tahun registrasi mengikuti data/PRD tanpa batas VII tambahan; seluruh siswa yang tercatat dihitung penghuni; MasterDataGuard mencegah kapasitas diturunkan di bawah jumlah penghuni.
-- Satu transaksi menyalin biodata, mengisi decided*/kelas, membuat siswa dan 12 tagihan Juli–Juni jatuh tempo tanggal 1; snapshot tarif tetap, kegagalan membatalkan seluruh penerimaan.
-- Dokumen tetap privat dengan pemeriksaan relasi/path/MIME dan no-store/nosniff; generator tidak diubah (cabang SQLite khusus testing tetap dari Tahap 9); dashboard membuka SPP lewat students aktif.
-- Verifikasi: 58 tes/1.450 asersi SQLite in-memory lulus termasuk regresi 9/10a/master/konten/login; build, Pint dan git diff --check lulus; visual Chrome headless 360px/desktop/modal/error/hasil diperiksa.
-- Handover belum tersedia; konkurensi MySQL langsung belum diuji karena database uji khusus tidak tersedia; data utama tidak dimutasi. Tahap 11/pembayaran/PDF belum dikerjakan; PDF menunggu Tahap 14.
+- Tahap 11 selesai: status/transfer akademik, pemantauan wali kelas dan periode SPP; 66 tes/1.588 asersi. Akun terpisah dari status siswa, penghuni inactive dihitung kapasitas, histori PPDB/SPP terlindungi.
+- Tahap 12 selesai: daftar tagihan, generate massal/manual idempoten, pembayaran manual multi-bulan, kwitansi dan bukti privat.
+- Tahap 12: GenerateSppBills, RecordSppPayment, SppOperationRequest dan view SPP. Generate atomik per siswa, tarif tepat tahun/gelombang/jalur, snapshot dan jatuh tempo 1 Juli–Juni; 73 tes/1.660 asersi.
+- K12: tarif lintas tahun harus tersedia, nominal manual dapat disesuaikan saat dibuat, massal hanya siswa aktif; tunggakan inactive boleh dilunasi; kwitansi mengikuti tanggal bayar.
+- Pembayaran mengunci anchor/siswa/tagihan. Bukti local privat disimpan sekali, MIME aktual diperiksa, kegagalan transaksi membersihkan file baru.
+- Verifikasi Tahap 12: 7 tes SPP/72 asersi, gabungan 73 tes/1.660 asersi SQLite in-memory lulus; build/Pint/diff check lulus. MySQL uji khusus belum tersedia untuk konkurensi langsung.
+- Persiapan commit Tahap 12: snapshot Git index terisolasi lulus 73 tes/1.660 asersi; controller memakai RecordSppPayment, tanpa dependensi Tahap 13.

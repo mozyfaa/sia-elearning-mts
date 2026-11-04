@@ -10,18 +10,19 @@
             </a>
         </x-slot:actions>
     </x-page-header>
+@include('admin.content.errors')
 
     <!-- Filter Bar -->
     <div class="card mb-6">
         <form method="GET" action="{{ route('admin.spp-payments.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
-                <label class="form-label text-xs">Cari No. Kwitansi / Santri</label>
-                <input type="text" name="search" value="{{ $search }}" placeholder="No. Kwitansi / Nama..." class="form-input text-xs">
+                <label class="label text-xs">Cari No. Kwitansi / Santri</label>
+                <input type="text" name="search" value="{{ $search }}" placeholder="No. Kwitansi / Nama..." class="input text-xs">
             </div>
 
             <div>
-                <label class="form-label text-xs">Metode Pembayaran</label>
-                <select name="method" class="form-input text-xs" onchange="this.form.submit()">
+                <label class="label text-xs">Metode Pembayaran</label>
+                <select name="method" class="input text-xs" onchange="this.form.submit()">
                     <option value="">Semua Metode</option>
                     <option value="cash" {{ $method === 'cash' ? 'selected' : '' }}>Tunai</option>
                     <option value="transfer" {{ $method === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
@@ -30,8 +31,8 @@
             </div>
 
             <div>
-                <label class="form-label text-xs">Status Transaksi</label>
-                <select name="status" class="form-input text-xs" onchange="this.form.submit()">
+                <label class="label text-xs">Status Transaksi</label>
+                <select name="status" class="input text-xs" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
                     <option value="valid" {{ $status === 'valid' ? 'selected' : '' }}>Sah / Berhasil</option>
                     <option value="void" {{ $status === 'void' ? 'selected' : '' }}>Dibatalkan (Void)</option>
@@ -39,14 +40,14 @@
             </div>
 
             <div>
-                <label class="form-label text-xs">Tanggal Mulai</label>
-                <input type="date" name="start_date" value="{{ $startDate }}" class="form-input text-xs" onchange="this.form.submit()">
+                <label class="label text-xs">Tanggal Mulai</label>
+                <input type="date" name="start_date" value="{{ $startDate }}" class="input text-xs" onchange="this.form.submit()">
             </div>
 
             <div>
-                <label class="form-label text-xs">Tanggal Akhir</label>
+                <label class="label text-xs">Tanggal Akhir</label>
                 <div class="flex gap-2">
-                    <input type="date" name="end_date" value="{{ $endDate }}" class="form-input text-xs" onchange="this.form.submit()">
+                    <input type="date" name="end_date" value="{{ $endDate }}" class="input text-xs" onchange="this.form.submit()">
                     @if($search || $method || $status || $startDate || $endDate)
                         <a href="{{ route('admin.spp-payments.index') }}" class="btn-ghost text-xs px-2.5" title="Reset filter">
                             <x-icon name="refresh" class="size-4" />
@@ -129,9 +130,7 @@
                                         <x-icon name="eye" class="size-4" />
                                     </a>
                                     @if($payment->canBePrinted())
-                                        <a href="{{ route('admin.spp-payments.receipt', $payment) }}" target="_blank" class="btn-ghost p-1.5 text-primary hover:bg-primary-soft" title="Cetak Kwitansi">
-                                            <x-icon name="printer" class="size-4" />
-                                        </a>
+
                                     @endif
                                 </div>
                             </td>

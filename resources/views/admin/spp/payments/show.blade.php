@@ -1,28 +1,17 @@
 <x-layouts.dashboard title="Detail Kwitansi - {{ $sppPayment->receipt_number }}">
-    <div x-data="{ voidModalOpen: false }">
+    <div>
         <x-page-header
             title="Detail Kwitansi Pembayaran SPP"
             :breadcrumbs="['Keuangan SPP' => null, 'Pembayaran' => route('admin.spp-payments.index'), $sppPayment->receipt_number => null]"
         >
             <x-slot:actions>
-                <a href="{{ route('admin.spp-payments.index') }}" class="btn-secondary">
+                <a href="{{ route('admin.spp-payments.index') }}" class="btn-outline">
                     <x-icon name="arrow-left" class="size-4" />
                     <span>Kembali</span>
                 </a>
-                @if($sppPayment->canBePrinted())
-                    <a href="{{ route('admin.spp-payments.receipt', $sppPayment) }}" target="_blank" class="btn-primary">
-                        <x-icon name="printer" class="size-4" />
-                        <span>Cetak Kwitansi PDF</span>
-                    </a>
-                @endif
-                @if(auth()->user()->isSuperAdmin() && !$sppPayment->isVoided())
-                    <button type="button" @click="voidModalOpen = true" class="btn-ghost text-danger hover:bg-danger-soft">
-                        <x-icon name="x-circle" class="size-4" />
-                        <span>Batalkan Pembayaran (Void)</span>
-                    </button>
-                @endif
             </x-slot:actions>
         </x-page-header>
+@include('admin.content.errors')
 
         <!-- BANNER VOID JIKA TRANSAKSI DIBATALKAN -->
         @if($sppPayment->isVoided())
@@ -47,7 +36,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- KOLOM KIRI (2/3): RINCIAN TRANSAKSI & BULAN DIBAYAR -->
-            <div class="lg:col-span-2 space-y-6">
+            <div class="lg:col-span-2 min-w-0 space-y-6">
                 <!-- Data Kwitansi & Rincian Bulan -->
                 <div class="card">
                     <div class="flex items-center justify-between pb-3 border-b border-line mb-4">
@@ -106,9 +95,7 @@
                         </table>
                     </div>
 
-                    <div class="mt-4 p-3 rounded-lg bg-surface border border-line text-xs italic text-primary">
-                        <strong>Terbilang:</strong> {{ \App\Services\Terbilang::make($sppPayment->total_amount) }}
-                    </div>
+
 
                     @if($sppPayment->note)
                         <div class="mt-4 p-3 rounded-lg bg-surface-alt text-xs">
@@ -140,7 +127,7 @@
                             <span class="font-mono text-ink">{{ $sppPayment->student->nis }} / {{ $sppPayment->student->nisn ?? '-' }}</span>
                         </div>
                         <div>
-                            <span class="text-muted block">Kelas:</span>
+                            <span class="text-muted block">Kelas Saat Ini:</span>
                             <span class="font-bold text-primary">Kelas {{ $sppPayment->student->classroom->name ?? '-' }}</span>
                         </div>
                         <div>
@@ -178,7 +165,7 @@
 
                     @if($sppPayment->proof_path)
                         <div class="mt-4 pt-3 border-t border-line">
-                            <a href="{{ route('admin.spp-payments.proof', $sppPayment) }}" target="_blank" class="btn-secondary w-full text-xs justify-center">
+                            <a href="{{ route('admin.spp-payments.proof', $sppPayment) }}" target="_blank" class="btn-outline w-full text-xs justify-center">
                                 <x-icon name="download" class="size-3.5" />
                                 <span>Unduh Bukti Transaksi</span>
                             </a>
@@ -188,39 +175,5 @@
             </div>
         </div>
 
-        <!-- MODAL VOID / PEMBATALAN PEMBAYARAN -->
-        @if(auth()->user()->isSuperAdmin() && !$sppPayment->isVoided())
-            <div
-                x-show="voidModalOpen"
-                x-cloak
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50"
-                @keydown.escape.window="voidModalOpen = false"
-            >
-                <div class="card max-w-md w-full bg-white p-6 shadow-xl" @click.outside="voidModalOpen = false">
-                    <h3 class="text-base font-bold text-danger mb-2 flex items-center gap-2">
-                        <x-icon name="alert-triangle" class="size-5 text-danger" />
-                        <span>Konfirmasi Pembatalan (Void) Pembayaran</span>
-                    </h3>
-                    <p class="text-xs text-muted mb-4 leading-relaxed">
-                        Tindakan ini akan membatalkan kwitansi <strong>{{ $sppPayment->receipt_number }}</strong> dan mengembalikan semua bulan tagihan terkait ke status <strong>Belum Lunas</strong>.
-                    </p>
-
-                    <form method="POST" action="{{ route('admin.spp-payments.void', $sppPayment) }}" class="space-y-4">
-                        @csrf
-                        <div>
-                            <label class="form-label text-xs">Alasan Pembatalan <span class="text-danger">*</span></label>
-                            <textarea name="void_reason" rows="3" class="form-input text-xs" placeholder="Contoh: Kesalahan input nominal atau salah memilih nama santri..." required></textarea>
-                        </div>
-
-                        <div class="pt-3 border-t border-line flex items-center justify-end gap-2">
-                            <button type="button" @click="voidModalOpen = false" class="btn-ghost text-xs">Tutup</button>
-                            <button type="submit" class="btn-danger text-xs">
-                                <span>Ya, Batalkan Pembayaran</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        @endif
     </div>
 </x-layouts.dashboard>

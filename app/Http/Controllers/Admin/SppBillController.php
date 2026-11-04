@@ -2,22 +2,26 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\StudentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SppOperationRequest;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\SppBill;
 use App\Models\SppTariff;
 use App\Models\Student;
+use App\Services\GenerateSppBills;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class SppBillController extends Controller
 {
     public function index(Request $request): View
     {
+        $request->validate(['search' => 'nullable|string|max:150', 'academic_year_id' => 'nullable|integer|exists:academic_years,id', 'classroom_id' => 'nullable|integer|exists:classrooms,id', 'month' => 'nullable|integer|between:1,12', 'status' => 'nullable|in:paid,unpaid,overdue']);
         $search = $request->get('search');
         $academicYearId = $request->get('academic_year_id');
         $classroomId = $request->get('classroom_id');
@@ -31,11 +35,11 @@ class SppBillController extends Controller
         $selectedYearId = $academicYearId ?: ($activeYear ? $activeYear->id : optional($academicYears->first())->id);
 
         $query = SppBill::with(['student.classroom', 'academicYear', 'payment'])
-            ->when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))
+            ->when($selectedYearId, fn ($q) => $q->where('academic_year_id', $selectedYearId))
             ->when($classroomId, function ($q) use ($classroomId) {
-                $q->whereHas('student', fn($sq) => $sq->where('classroom_id', $classroomId));
+                $q->whereHas('student', fn ($sq) => $sq->where('classroom_id', $classroomId));
             })
-            ->when($month, fn($q) => $q->where('month', $month))
+            ->when($month, fn ($q) => $q->where('month', $month))
             ->when($search, function ($q) use ($search) {
                 $q->whereHas('student', function ($sq) use ($search) {
                     $sq->where('full_name', 'like', "%{$search}%")
@@ -54,16 +58,22 @@ class SppBillController extends Controller
         $bills = (clone $query)->orderByDesc('year')->orderByDesc('month')->paginate(20)->withQueryString();
 
         // Calculate summary statistics
-        $statsBase = SppBill::when($selectedYearId, fn($q) => $q->where('academic_year_id', $selectedYearId))
+        $statsBase = SppBill::when($selectedYearId, fn ($q) => $q->where('academic_year_id', $selectedYearId))
             ->when($classroomId, function ($q) use ($classroomId) {
-                $q->whereHas('student', fn($sq) => $sq->where('classroom_id', $classroomId));
+                $q->whereHas('student', fn ($sq) => $sq->where('classroom_id', $classroomId));
             });
 
         $totalBills = (clone $statsBase)->sum('amount');
         $totalPaid = (clone $statsBase)->where('status', 'paid')->sum('amount');
         $totalOverdue = (clone $statsBase)->where('status', 'unpaid')->where('due_date', '<', Carbon::today())->sum('amount');
 
+        $manualStudents = Student::with(['classroom', 'wave', 'track'])->when($search, fn ($q) => $q->where('full_name', 'like', '%'.$search.'%')->orWhere('nis', 'like', '%'.$search.'%'))->limit(50)->get();
+
+        $manualTariffs = SppTariff::all();
+
         return view('admin.spp.bills.index', compact(
+            'manualTariffs',
+            'manualStudents',
             'bills',
             'academicYears',
             'classrooms',
@@ -78,138 +88,34 @@ class SppBillController extends Controller
         ));
     }
 
-    public function generateMass(Request $request): RedirectResponse
+    public function generateMass(SppOperationRequest $request, GenerateSppBills $service): RedirectResponse
     {
-        $validated = $request->validate([
-            'academic_year_id' => 'required|exists:academic_years,id',
-            'classroom_id' => 'nullable|exists:classrooms,id',
-        ], [
-            'academic_year_id.required' => 'Pilih tahun ajaran untuk pembuatan tagihan SPP massal.',
-        ]);
-
-        $academicYear = AcademicYear::findOrFail($validated['academic_year_id']);
-
-        $studentsQuery = Student::where('status', 'active')
-            ->with(['registration', 'classroom']);
-
-        if (!empty($validated['classroom_id'])) {
-            $studentsQuery->where('classroom_id', $validated['classroom_id']);
-        }
-
-        $students = $studentsQuery->get();
-
-        if ($students->isEmpty()) {
-            return back()->with('error', 'Tidak ditemukan santri aktif untuk dilakukan generate tagihan.');
-        }
-
-        $startYear = $academicYear->start_date->year;
-        $endYear = $academicYear->end_date->year;
-
-        // 12 months sequence: July - Dec (startYear), Jan - June (endYear)
-        $monthConfigs = [
-            ['month' => 7,  'year' => $startYear],
-            ['month' => 8,  'year' => $startYear],
-            ['month' => 9,  'year' => $startYear],
-            ['month' => 10, 'year' => $startYear],
-            ['month' => 11, 'year' => $startYear],
-            ['month' => 12, 'year' => $startYear],
-            ['month' => 1,  'year' => $endYear],
-            ['month' => 2,  'year' => $endYear],
-            ['month' => 3,  'year' => $endYear],
-            ['month' => 4,  'year' => $endYear],
-            ['month' => 5,  'year' => $endYear],
-            ['month' => 6,  'year' => $endYear],
-        ];
-
-        $generatedCount = 0;
-        $skippedCount = 0;
-
-        DB::transaction(function () use ($students, $academicYear, $monthConfigs, &$generatedCount, &$skippedCount) {
+        $service->period(AcademicYear::findOrFail($request->integer('academic_year_id')));
+        $summary = ['processed' => 0, 'new' => 0, 'skipped' => 0, 'failed' => 0];
+        $errors = [];
+        Student::where('status', StudentStatus::ACTIVE)->when($request->filled('classroom_id'), fn ($q) => $q->where('classroom_id', $request->integer('classroom_id')))->orderBy('id')->chunkById(100, function ($students) use ($request, $service, &$summary, &$errors) {
             foreach ($students as $student) {
-                // Find SPP tariff for student
-                $tariff = null;
-                if ($student->registration) {
-                    $tariff = SppTariff::where('academic_year_id', $academicYear->id)
-                        ->where('ppdb_wave_id', $student->registration->ppdb_wave_id)
-                        ->where('ppdb_track_id', $student->registration->ppdb_track_id)
-                        ->first();
-                }
-
-                if (!$tariff) {
-                    // Fallback to first available tariff in that academic year
-                    $tariff = SppTariff::where('academic_year_id', $academicYear->id)->first();
-                }
-
-                $amount = $tariff ? $tariff->amount_per_month : 150000;
-
-                foreach ($monthConfigs as $config) {
-                    $m = $config['month'];
-                    $y = $config['year'];
-                    $dueDate = Carbon::create($y, $m, 10);
-
-                    // Idempotent: check if already exists
-                    $exists = SppBill::where('student_id', $student->id)
-                        ->where('month', $m)
-                        ->where('year', $y)
-                        ->exists();
-
-                    if (!$exists) {
-                        SppBill::create([
-                            'student_id' => $student->id,
-                            'academic_year_id' => $academicYear->id,
-                            'month' => $m,
-                            'year' => $y,
-                            'amount' => $amount,
-                            'due_date' => $dueDate,
-                            'status' => 'unpaid',
-                        ]);
-                        $generatedCount++;
-                    } else {
-                        $skippedCount++;
+                $summary['processed']++;
+                try {
+                    $result = $service->generate($student->id, $request->integer('academic_year_id'));
+                    $summary['new'] += $result['new'];
+                    $summary['skipped'] += $result['skipped'];
+                } catch (\Throwable $e) {
+                    $summary['failed']++;
+                    if (count($errors) < 20) {
+                        $errors[] = $student->nis.': '.($e instanceof ValidationException ? $e->validator->errors()->first() : 'Gagal diproses. Silakan coba lagi.');
                     }
                 }
             }
         });
 
-        return redirect()->route('admin.spp-bills.index', ['academic_year_id' => $academicYear->id])
-            ->with('success', "Proses generate selesai: {$generatedCount} tagihan baru berhasil dibuat, {$skippedCount} tagihan sudah ada sebelumnya (idempoten).");
+        return back()->with($summary['failed'] ? 'warning' : 'success', "Diproses {$summary['processed']} siswa, {$summary['new']} tagihan baru, {$summary['skipped']} dilewati, {$summary['failed']} siswa gagal.")->with('generation_errors', $errors);
     }
 
-    public function storeManual(Request $request): RedirectResponse
+    public function storeManual(SppOperationRequest $request, GenerateSppBills $service): RedirectResponse
     {
-        $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'academic_year_id' => 'required|exists:academic_years,id',
-            'month' => 'required|integer|between:1,12',
-            'year' => 'required|integer|min:2020|max:2040',
-            'amount' => 'required|integer|min:0',
-            'due_date' => 'required|date',
-        ], [
-            'student_id.required' => 'Pilih santri untuk tagihan manual.',
-            'month.between' => 'Bulan harus di antara 1 dan 12.',
-            'amount.min' => 'Nominal tagihan tidak boleh bernilai negatif.',
-        ]);
+        $result = $service->generate($request->integer('student_id'), $request->integer('academic_year_id'), $request->integer('month'), $request->integer('year'), $request->filled('amount') ? $request->integer('amount') : null);
 
-        $exists = SppBill::where('student_id', $validated['student_id'])
-            ->where('month', $validated['month'])
-            ->where('year', $validated['year'])
-            ->exists();
-
-        if ($exists) {
-            return back()->with('error', "Tagihan untuk santri pada bulan {$validated['month']} tahun {$validated['year']} sudah ada.");
-        }
-
-        SppBill::create([
-            'student_id' => $validated['student_id'],
-            'academic_year_id' => $validated['academic_year_id'],
-            'month' => $validated['month'],
-            'year' => $validated['year'],
-            'amount' => $validated['amount'],
-            'due_date' => $validated['due_date'],
-            'status' => 'unpaid',
-        ]);
-
-        return redirect()->route('admin.spp-bills.index', ['academic_year_id' => $validated['academic_year_id']])
-            ->with('success', 'Tagihan SPP manual berhasil ditambahkan.');
+        return back()->with('success', $result['new'] ? 'Tagihan manual berhasil dibuat.' : 'Tagihan periode tersebut sudah tersedia.');
     }
 }

@@ -5,7 +5,7 @@
             :breadcrumbs="['Keuangan SPP' => null, 'Tagihan' => null]"
         >
             <x-slot:actions>
-                <button type="button" @click="massModalOpen = true" class="btn-secondary">
+                <button type="button" @click="massModalOpen = true" class="btn-outline">
                     <x-icon name="sparkles" class="size-4" />
                     <span>Generate Tagihan Massal</span>
                 </button>
@@ -15,6 +15,7 @@
                 </a>
             </x-slot:actions>
         </x-page-header>
+@include('admin.content.errors')
 
         <!-- Ringkasan Statistik SPP -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -42,13 +43,13 @@
         <div class="card mb-6">
             <form method="GET" action="{{ route('admin.spp-bills.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
-                    <label class="form-label text-xs">Cari Santri / NIS</label>
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Nama / NIS..." class="form-input text-xs">
+                    <label class="label text-xs">Cari Santri / NIS</label>
+                    <input type="text" name="search" value="{{ $search }}" placeholder="Nama / NIS..." class="input text-xs">
                 </div>
 
                 <div>
-                    <label class="form-label text-xs">Tahun Ajaran</label>
-                    <select name="academic_year_id" class="form-input text-xs" onchange="this.form.submit()">
+                    <label class="label text-xs">Tahun Ajaran</label>
+                    <select name="academic_year_id" class="input text-xs" onchange="this.form.submit()">
                         @foreach($academicYears as $year)
                             <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
                                 {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}
@@ -58,8 +59,8 @@
                 </div>
 
                 <div>
-                    <label class="form-label text-xs">Kelas</label>
-                    <select name="classroom_id" class="form-input text-xs" onchange="this.form.submit()">
+                    <label class="label text-xs">Kelas</label>
+                    <select name="classroom_id" class="input text-xs" onchange="this.form.submit()">
                         <option value="">Semua Kelas</option>
                         @foreach($classrooms as $cls)
                             <option value="{{ $cls->id }}" {{ $classroomId == $cls->id ? 'selected' : '' }}>
@@ -70,8 +71,8 @@
                 </div>
 
                 <div>
-                    <label class="form-label text-xs">Bulan</label>
-                    <select name="month" class="form-input text-xs" onchange="this.form.submit()">
+                    <label class="label text-xs">Bulan</label>
+                    <select name="month" class="input text-xs" onchange="this.form.submit()">
                         <option value="">Semua Bulan</option>
                         @for($m = 1; $m <= 12; $m++)
                             @php
@@ -83,9 +84,9 @@
                 </div>
 
                 <div>
-                    <label class="form-label text-xs">Status Tagihan</label>
+                    <label class="label text-xs">Status Tagihan</label>
                     <div class="flex gap-2">
-                        <select name="status" class="form-input text-xs" onchange="this.form.submit()">
+                        <select name="status" class="input text-xs" onchange="this.form.submit()">
                             <option value="">Semua Status</option>
                             <option value="paid" {{ $status === 'paid' ? 'selected' : '' }}>Lunas</option>
                             <option value="unpaid" {{ $status === 'unpaid' ? 'selected' : '' }}>Belum Lunas</option>
@@ -149,7 +150,7 @@
                                     <x-status-badge :status="$bill->computed_status" type="spp" />
                                 </td>
                                 <td class="text-right">
-                                    @if($bill->status === 'paid' && $bill->payment)
+                                    @if($bill->status === \App\Enums\SppBillStatus::PAID && $bill->payment)
                                         <a href="{{ route('admin.spp-payments.show', $bill->payment) }}" class="btn-ghost text-primary text-xs py-1 px-2 font-medium" title="Lihat Pembayaran">
                                             <span>Kwitansi</span>
                                             <x-icon name="chevron-right" class="size-3.5" />
@@ -167,6 +168,15 @@
             </div>
         @endif
 
+        @foreach(session('generation_errors',[]) as $error)<p class="error-text">{{ $error }}</p>@endforeach
+        <section class="card mt-6"><h2 class="text-lg font-semibold">Tagihan Manual</h2><p class="help">Cari nama/NIS melalui pencarian di atas. Kosongkan nominal untuk memakai tarif yang sesuai.</p>
+        <form x-data="{student:'',year:@js((string)$selectedYearId),tariffs:@js($manualTariffs),pupils:@js($manualStudents->map->only(['id','ppdb_wave_id','ppdb_track_id'])), get rate(){let s=this.pupils.find(s=>s.id==this.student);return this.tariffs.find(t=>t.academic_year_id==this.year &amp;&amp; t.ppdb_wave_id==s?.ppdb_wave_id &amp;&amp; t.ppdb_track_id==s?.ppdb_track_id)?.amount_per_month ?? null}}" method="POST" action="{{ route('admin.spp-bills.store-manual') }}" class="mt-4 grid gap-4 sm:grid-cols-2">@csrf
+        <x-form-field name="student_id" x-model="student" type="select" label="Siswa" required><option value="">Pilih siswa</option>@foreach($manualStudents as $student)<option value="{{ $student->id }}">{{ $student->nis }} · {{ $student->full_name }}</option>@endforeach</x-form-field>
+        <x-form-field name="academic_year_id" x-model="year" type="select" label="Tahun Ajaran" required>@foreach($academicYears as $year)<option value="{{ $year->id }}">{{ $year->name }}</option>@endforeach</x-form-field>
+        <x-form-field name="month" type="number" label="Bulan (1–12)" required min="1" max="12" />
+        <x-form-field name="year" type="number" label="Tahun Kalender" required min="1000" max="9999" />
+        <x-form-field name="amount" x-bind:value="rate" type="number" label="Nominal Rupiah (opsional)" min="0" max="4294967295" />
+        <button class="btn-primary">Buat Tagihan Manual</button></form></section>
         <!-- MODAL GENERATE MASSAL -->
         <div
             x-show="massModalOpen"
@@ -186,8 +196,8 @@
                 <form method="POST" action="{{ route('admin.spp-bills.generate-mass') }}" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="form-label text-xs">Tahun Ajaran Target <span class="text-danger">*</span></label>
-                        <select name="academic_year_id" class="form-input text-xs" required>
+                        <label class="label text-xs">Tahun Ajaran Target <span class="text-danger">*</span></label>
+                        <select name="academic_year_id" class="input text-xs" required>
                             @foreach($academicYears as $year)
                                 <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
                                     {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}
@@ -197,8 +207,8 @@
                     </div>
 
                     <div>
-                        <label class="form-label text-xs">Target Kelas (Opsional)</label>
-                        <select name="classroom_id" class="form-input text-xs">
+                        <label class="label text-xs">Target Kelas (Opsional)</label>
+                        <select name="classroom_id" class="input text-xs">
                             <option value="">Semua Kelas Aktif</option>
                             @foreach($classrooms as $cls)
                                 <option value="{{ $cls->id }}">Kelas {{ $cls->name }} (Tingkat {{ $cls->grade_level }})</option>

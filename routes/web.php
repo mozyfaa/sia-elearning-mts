@@ -132,7 +132,6 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::get('spp/payments/create', [SppPaymentController::class, 'create'])->name('spp-payments.create');
     Route::post('spp/payments', [SppPaymentController::class, 'store'])->name('spp-payments.store');
     Route::get('spp/payments/{sppPayment}', [SppPaymentController::class, 'show'])->name('spp-payments.show');
-    Route::get('spp/payments/{sppPayment}/receipt', [SppPaymentController::class, 'receipt'])->name('spp-payments.receipt');
     Route::get('spp/payments/{sppPayment}/proof', [SppPaymentController::class, 'proof'])->name('spp-payments.proof');
 
     // Laporan & Export Excel
@@ -143,7 +142,6 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     // Khusus Superadmin: Tarif SPP, Void Pembayaran, Pengguna Sistem, Profil Sekolah & Galeri
     Route::middleware('role:superadmin')->group(function () {
         Route::resource('spp-tariffs', SppTariffController::class)->except(['index', 'show']);
-        Route::post('spp/payments/{sppPayment}/void', [SppPaymentController::class, 'void'])->name('spp-payments.void');
 
         Route::resource('users', UserController::class)->except(['show']);
         Route::get('/school-profile', [SchoolProfileController::class, 'edit'])->name('school-profile.edit');

@@ -4,19 +4,20 @@
         :breadcrumbs="['Keuangan SPP' => null, 'Pembayaran' => route('admin.spp-payments.index'), 'Input Baru' => null]"
     >
         <x-slot:actions>
-            <a href="{{ route('admin.spp-payments.index') }}" class="btn-secondary">
+            <a href="{{ route('admin.spp-payments.index') }}" class="btn-outline">
                 <x-icon name="arrow-left" class="size-4" />
                 <span>Kembali</span>
             </a>
         </x-slot:actions>
     </x-page-header>
+@include('admin.content.errors')
 
     <!-- LANGKAH 1: PILIH SANTRI -->
     <div class="card mb-6">
         <form method="GET" action="{{ route('admin.spp-payments.create') }}" class="flex flex-col sm:flex-row items-end gap-3">
             <div class="flex-1 w-full">
-                <label class="form-label text-xs font-bold text-ink">Langkah 1: Cari & Pilih Santri</label>
-                <select name="student_id" class="form-input text-xs" onchange="this.form.submit()">
+                <label class="label text-xs font-bold text-ink">Langkah 1: Cari & Pilih Santri</label>
+                <input class="input mb-2" name="search" placeholder="Cari nama atau NIS" value="{{ request('search') }}"><button class="btn-outline mb-2">Cari Siswa</button><select name="student_id" class="input text-xs" onchange="this.form.submit()">
                     <option value="">-- Pilih Santri --</option>
                     @foreach($students as $st)
                         <option value="{{ $st->id }}" {{ $studentId == $st->id ? 'selected' : '' }}>
@@ -57,13 +58,13 @@
                 }
             }"
         >
-            <form method="POST" action="{{ route('admin.spp-payments.store') }}" enctype="multipart/form-data">
+            <form id="record-payment" method="POST" action="{{ route('admin.spp-payments.store') }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="student_id" value="{{ $selectedStudent->id }}">
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- KOLOM KIRI (2/3): DAFTAR TAGIHAN BELUM LUNAS -->
-                    <div class="lg:col-span-2 space-y-6">
+                    <div class="lg:col-span-2 min-w-0 space-y-6">
                         <!-- Profil Singkat Santri -->
                         <div class="card bg-surface p-4 border border-line">
                             <div class="flex items-center gap-3">
@@ -166,7 +167,7 @@
                             <div class="space-y-4 text-xs">
                                 <!-- Metode Bayar Radio Cards -->
                                 <div>
-                                    <label class="form-label font-bold text-ink">Metode Pembayaran <span class="text-danger">*</span></label>
+                                    <label class="label font-bold text-ink">Metode Pembayaran <span class="text-danger">*</span></label>
                                     <div class="grid grid-cols-3 gap-2 mt-1">
                                         <label class="border border-line rounded-lg p-2.5 text-center cursor-pointer hover:border-primary transition-colors flex flex-col items-center">
                                             <input type="radio" name="method" value="cash" checked class="text-primary focus:ring-primary size-3 mb-1">
@@ -186,29 +187,30 @@
 
                                 <!-- Tanggal Bayar -->
                                 <div>
-                                    <label class="form-label font-bold text-ink">Tanggal Pembayaran <span class="text-danger">*</span></label>
-                                    <input type="date" name="paid_at" value="{{ old('paid_at', date('Y-m-d')) }}" class="form-input text-xs" required>
+                                    <label class="label font-bold text-ink">Tanggal Pembayaran <span class="text-danger">*</span></label>
+                                    <input type="date" name="paid_at" value="{{ old('paid_at', date('Y-m-d')) }}" class="input text-xs" required>
                                     @error('paid_at') <p class="error-text text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
 
                                 <!-- Bukti Pembayaran Opsional -->
                                 <div>
-                                    <label class="form-label font-bold text-ink">Bukti Transaksi (Opsional)</label>
-                                    <input type="file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf" class="form-input text-xs">
+                                    <label class="label font-bold text-ink">Bukti Transaksi (Opsional)</label>
+                                    <input type="file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf" class="input text-xs">
                                     <p class="text-[10px] text-muted mt-0.5">JPG, PNG, atau PDF. Maksimal 2 MB.</p>
                                     @error('proof_file') <p class="error-text text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
 
                                 <!-- Catatan Opsional -->
                                 <div>
-                                    <label class="form-label font-bold text-ink">Catatan Kasir (Opsional)</label>
-                                    <textarea name="note" rows="2" class="form-input text-xs" placeholder="Keterangan tambahan...">{{ old('note') }}</textarea>
+                                    <label class="label font-bold text-ink">Catatan Kasir (Opsional)</label>
+                                    <textarea name="note" rows="2" class="input text-xs" placeholder="Keterangan tambahan...">{{ old('note') }}</textarea>
                                 </div>
                             </div>
 
                             <div class="mt-6 pt-4 border-t border-line">
                                 <button
-                                    type="submit"
+                                    type="button"
+                                    @click="$dispatch('open-modal',{name:'record-payment',form:'record-payment'})"
                                     :disabled="selected.length === 0"
                                     class="btn-primary w-full justify-center py-2.5 text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
@@ -222,4 +224,4 @@
             </form>
         </div>
     @endif
-</x-layouts.dashboard>
+<x-confirm-modal name="record-payment" title="Simpan pembayaran?" message="Seluruh bulan yang dipilih akan dilunasi sesuai total tagihan." variant="primary" confirmText="Ya, Simpan Pembayaran" /></x-layouts.dashboard>
