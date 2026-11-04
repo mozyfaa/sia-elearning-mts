@@ -3,9 +3,11 @@
     'title',
     'subtitle' => null,
     'height' => 'h-72',
+    'hasData' => true,
+    'emptyMessage' => 'Belum ada data untuk periode ini',
 ])
 
-<div class="card flex flex-col justify-between">
+<div class="card min-w-0 flex flex-col">
     <div class="mb-4 flex items-center justify-between">
         <div>
             <h3 class="text-base font-semibold text-ink md:text-lg">
@@ -20,7 +22,13 @@
         @endif
     </div>
 
-    <div class="relative w-full {{ $height }}">
-        <canvas id="{{ $id }}" role="img" aria-label="{{ $title }}">{{ $subtitle ?? $title }}</canvas>
+    @if($hasData)
+    <div class="relative min-w-0 w-full {{ $height }}">
+        <canvas id="{{ $id }}" role="img" aria-label="{{ $title }}" aria-describedby="{{ $id }}-notice">{{ $subtitle ?? $title }}</canvas>
     </div>
+    <p id="{{ $id }}-notice" class="help mt-2">Angka lengkap tersedia pada tabel di bawah grafik.</p>
+    @else
+        <x-empty-state :title="$emptyMessage" />
+    @endif
+    {{ $slot }}
 </div>

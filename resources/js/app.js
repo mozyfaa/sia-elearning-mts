@@ -1,3 +1,4 @@
+import './dashboard-charts';
 import Alpine from 'alpinejs';
 
 Alpine.data('confirmDialog', (name) => ({

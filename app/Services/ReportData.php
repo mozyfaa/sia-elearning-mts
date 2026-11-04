@@ -13,6 +13,8 @@ use App\Models\PpdbWave;
 use App\Models\SppBill;
 use App\Models\SppPayment;
 use App\Models\Student;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
@@ -88,6 +90,41 @@ class ReportData
             ->selectRaw('classrooms.id as classroom_id, classrooms.name as classroom_name, academic_years.id as academic_year_id, academic_years.name as academic_name, spp_bills.year, spp_bills.month, COUNT(DISTINCT spp_bills.student_id) as student_count, COUNT(*) as bill_count, SUM(spp_bills.amount) as amount')
             ->groupBy('classrooms.id', 'classrooms.name', 'academic_years.id', 'academic_years.name', 'spp_bills.year', 'spp_bills.month')
             ->orderBy('academic_years.id')->orderBy('spp_bills.year')->orderBy('spp_bills.month')->orderBy('classrooms.id');
+    }
+
+    public function overdueBills(array $filters = []): Builder
+    {
+        return $this->query('bills', $filters)->withoutEagerLoads()->reorder()
+            ->where('spp_bills.status', SppBillStatus::UNPAID)
+            ->where('spp_bills.due_date', '<', $filters['as_of'] ?? today()->toDateString());
+    }
+
+    public function monthlyIncomeChart(int $year): array
+    {
+        $query = $this->query('payments', ['start_date' => "$year-01-01", 'end_date' => "$year-12-31"])
+            ->withoutEagerLoads()->reorder();
+        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        foreach ($months as $i => $label) {
+            $start = Carbon::create($year, $i + 1, 1)->startOfDay();
+            $query->selectRaw('COALESCE(SUM(CASE WHEN paid_at >= ? AND paid_at < ? THEN total_amount ELSE 0 END), 0) as month_'.($i + 1), [$start->toDateString(), $start->copy()->addMonth()->toDateString()]);
+        }
+        $totals = $query->first();
+
+        return ['labels' => $months, 'datasets' => [['label' => 'Pemasukan Sah (Rp)', 'data' => array_map(fn ($m) => (int) $totals->{'month_'.$m}, range(1, 12))]]];
+    }
+
+    public function ppdbChart(?int $academicYearId): array
+    {
+        $waves = PpdbWave::where('academic_year_id', $academicYearId)->orderBy('id')->get(['id', 'name']);
+        $tracks = PpdbTrack::orderBy('id')->get(['id', 'name']);
+        $counts = $this->query('ppdb', [])->where('academic_year_id', $academicYearId)->withoutEagerLoads()->reorder()
+            ->selectRaw('ppdb_wave_id, ppdb_track_id, COUNT(*) as total')->groupBy('ppdb_wave_id', 'ppdb_track_id')->get()
+            ->keyBy(fn ($row) => $row->ppdb_wave_id.':'.$row->ppdb_track_id);
+
+        return ['labels' => $waves->pluck('name')->all(), 'datasets' => $tracks->map(fn ($track) => [
+            'label' => $track->name,
+            'data' => $waves->map(fn ($wave) => (int) ($counts->get($wave->id.':'.$track->id)?->total ?? 0))->all(),
+        ])->all()];
     }
 
     public function headings(string $type): array

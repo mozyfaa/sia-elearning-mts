@@ -1,78 +1,30 @@
-<x-layouts.dashboard title="Dashboard Guru">
-    <x-page-header
-        title="Dashboard Pendidik"
-        :breadcrumbs="['Dashboard' => null]"
-    />
-
-    <!-- Welcome banner -->
-    <div class="card-highlight p-6 mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-            <span class="badge badge-success mb-2">Portal Guru & Wali Kelas</span>
-            <h2 class="text-xl md:text-2xl font-bold text-ink">
-                Assalamu'alaikum, {{ auth()->user()->name }}
-            </h2>
-            <p class="text-xs sm:text-sm text-muted mt-1">
-                Selamat datang di portal akademik guru. Pantau absensi, data santri, dan status kewajiban SPP kelas yang Anda ampu.
-            </p>
+<x-layouts.dashboard title="Dasbor Guru">
+    <x-page-header title="Dasbor Guru & Wali Kelas" />
+    <p class="mb-6 text-sm text-muted">Assalamu'alaikum, {{ auth()->user()->name }}. Pantau kelas ampuan Anda pada seluruh tahun ajaran.</p>
+    <div class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <x-stat-card label="Kelas Ampuan" :value="$classrooms->count()" description="Termasuk penugasan tahun sebelumnya" />
+        <x-stat-card label="Seluruh Penghuni" :value="$totalStudents" description="Siswa aktif dan tidak aktif" />
+        <x-stat-card label="Siswa Aktif" :value="$activeStudents" description="Status akademik aktif" />
+        <x-stat-card label="Tunggakan Kelas" :value="'Rp '.number_format($totalArrears,0,',','.')" description="Termasuk kewajiban siswa tidak aktif" />
+    </div>
+    <section>
+        <h2 class="mb-4 text-lg font-bold">Kelas Binaan Anda</h2>
+        <div class="grid gap-5 lg:grid-cols-2">
+        @forelse($classrooms as $classroom)
+            @php($debt=$arrears->get($classroom->id))
+            <article class="card min-w-0">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><h3 class="text-xl font-bold text-primary">{{ $classroom->name }}</h3><span class="badge-info">{{ $classroom->academicYear->name }}{{ $classroom->academicYear->is_active?' · Aktif':' · Historis' }}</span></div>
+                <dl class="grid grid-cols-2 gap-4 text-sm">
+                    <div><dt class="text-muted">Penghuni / kapasitas</dt><dd class="mt-1 font-bold">{{ $classroom->students_count }} / {{ $classroom->capacity }}</dd></div>
+                    <div><dt class="text-muted">Siswa aktif</dt><dd class="mt-1 font-bold">{{ $classroom->active_count }}</dd></div>
+                    <div><dt class="text-muted">Siswa menunggak</dt><dd class="mt-1 font-bold">{{ $debt?->student_count ?? 0 }}</dd></div>
+                    <div><dt class="text-muted">Tagihan menunggak</dt><dd class="mt-1 font-bold">{{ $debt?->bill_count ?? 0 }}</dd></div>
+                </dl>
+                <p class="my-4 font-bold text-primary">Rp {{ number_format($debt?->amount ?? 0,0,',','.') }}</p>
+                <p class="help mb-4">Kelas memakai penempatan siswa saat ini. Tunggakan hanya tagihan yang telah lewat jatuh tempo.</p>
+                <a href="{{ route('guru.classes.show',$classroom) }}" class="btn-outline">Lihat Siswa Aktif & SPP</a>
+            </article>
+        @empty <x-empty-state title="Belum ada kelas ampuan" description="Penugasan wali kelas Anda akan tampil di sini." /> @endforelse
         </div>
-        <div>
-            <a href="{{ route('guru.classes.index') }}" class="btn-primary">
-                <x-icon name="building-library" class="size-4" />
-                <span>Buka Kelas Saya</span>
-            </a>
-        </div>
-    </div>
-
-    <!-- Stat cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-        <x-stat-card
-            title="Kelas Yang Diampu"
-            :value="$classrooms->count() . ' Rombel'"
-            icon="building-library"
-            description="Sebagai wali kelas"
-            highlight="true"
-        />
-        <x-stat-card
-            title="Total Santri di Kelas"
-            :value="$totalStudents . ' Siswa'"
-            icon="users"
-            description="Santri terdaftar aktif"
-        />
-        <x-stat-card
-            title="Tunggakan SPP Kelas"
-            :value="'Rp ' . number_format($totalArrears, 0, ',', '.')"
-            icon="banknote"
-            description="Total kewajiban menunggak"
-        />
-    </div>
-
-    <!-- Classrooms list -->
-    <div class="card p-6">
-        <h3 class="font-bold text-base text-ink mb-4">Daftar Kelas Binaan Anda</h3>
-        @if($classrooms->isEmpty())
-            <x-empty-state
-                icon="building-library"
-                title="Belum Menjadi Wali Kelas"
-                description="Anda saat ini belum ditugaskan sebagai wali kelas untuk rombongan belajar aktif."
-            />
-        @else
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                @foreach($classrooms as $cls)
-                    <div class="card bg-surface p-4 flex items-center justify-between border border-line">
-                        <div>
-                            <span class="text-xs text-muted block">Tingkat {{ $cls->grade_level }}</span>
-                            <h4 class="font-bold text-lg text-ink">Kelas {{ $cls->name }}</h4>
-                            <span class="text-xs text-primary font-medium mt-1 block">
-                                {{ $cls->students->count() }} dari {{ $cls->capacity }} Santri
-                            </span>
-                        </div>
-                        <a href="{{ route('guru.classes.show', $cls) }}" class="btn-primary text-xs py-2 px-3">
-                            <span>Buka Rekap Siswa</span>
-                            <x-icon name="arrow-right" class="size-3.5" />
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-        @endif
-    </div>
+    </section>
 </x-layouts.dashboard>

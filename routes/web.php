@@ -81,7 +81,7 @@ Route::middleware(['auth', \App\Http\Middleware\IndonesianAuthMessages::class])-
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'dashboard-placeholder', ['title' => 'Dasbor Admin'])->name('dashboard');
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Berita & Pengumuman
     Route::resource('announcements', AnnouncementController::class)->except(['show']);
@@ -165,7 +165,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
-    Route::view('/', 'dashboard-placeholder', ['title' => 'Dasbor Guru'])->name('dashboard');
+    Route::get('/', [GuruDashboardController::class, 'index'])->name('dashboard');
 
     // Rombongan Belajar / Kelas Binaan Guru
     Route::get('classes', [GuruClassroomController::class, 'index'])->name('classes.index');
@@ -179,7 +179,7 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->group(function () {
-    Route::view('/', 'dashboard-placeholder', ['title' => 'Dasbor Siswa'])->name('dashboard');
+    Route::get('/', [SiswaDashboardController::class, 'index'])->name('dashboard');
 
     // Portal Calon Siswa / Pendaftar PPDB
     Route::prefix('ppdb')->name('ppdb.')->group(function () {

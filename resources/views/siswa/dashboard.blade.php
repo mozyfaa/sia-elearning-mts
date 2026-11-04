@@ -1,116 +1,64 @@
-<x-layouts.dashboard title="Dashboard Siswa">
-    <x-page-header
-        title="Dashboard Santri"
-        :breadcrumbs="['Dashboard' => null]"
-    />
-
-    <!-- Sapaan Islami -->
-    <div class="card-highlight p-6 mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-            <span class="badge badge-success mb-2">Portal Siswa & Santri</span>
-            <h2 class="text-xl md:text-2xl font-bold text-ink">
-                Assalamu'alaikum, {{ $user->name }}
-            </h2>
-            <p class="text-xs sm:text-sm text-muted mt-1">
-                @if($isActiveStudent)
-                    NIS: <strong class="text-ink">{{ $student->nis }}</strong> &bull; Kelas: <strong class="text-ink">{{ $student->classroom->name }}</strong>
-                @elseif($registration)
-                    No. Pendaftaran: <strong class="text-ink">{{ $registration->registration_number }}</strong> &bull; Jalur: <strong class="text-ink">{{ $registration->track->name }}</strong>
-                @else
-                    Selamat datang di portal akademik MTs SA Raudhotut Tholibin Kembaran.
-                @endif
-            </p>
-        </div>
-        <div>
-            @if($isActiveStudent)
-                <a href="{{ route('siswa.spp.index') }}" class="btn-primary">
-                    <x-icon name="banknote" class="size-4" />
-                    <span>Lihat Tagihan SPP</span>
-                </a>
-            @else
-                <a href="{{ route('siswa.ppdb.index') }}" class="btn-accent">
-                    <x-icon name="document-text" class="size-4" />
-                    <span>Status PPDB & Berkas</span>
-                </a>
-            @endif
-        </div>
-    </div>
-
+<x-layouts.dashboard title="Dasbor Siswa">
+    <x-page-header title="{{ $isActiveStudent?'Dasbor Siswa':'Dasbor Pendaftar' }}" />
+    <p class="mb-6 text-sm text-muted">Assalamu'alaikum, {{ $user->name }}.</p>
     @if($isActiveStudent)
-        <!-- STATS UNTUK SISWA AKTIF -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-            <!-- Tagihan Bulan Ini -->
-            <div class="card p-6">
-                <span class="text-xs font-medium text-muted block mb-1">Tagihan Bulan Ini ({{ now()->isoFormat('MMMM Y') }})</span>
+        <section class="card-highlight mb-6">
+            <h2 class="text-xl font-bold">{{ $student->full_name }}</h2>
+            <p class="mt-2 break-words text-sm">NIS {{ $student->nis }} · {{ $student->classroom->name }} · {{ $student->classroom->academicYear->name }}</p>
+            <p class="help mt-2">Tahun masuk {{ $student->entryAcademicYear->name }} · status akademik {{ $student->status->label() }}</p>
+        </section>
+        <div class="grid gap-5 lg:grid-cols-3">
+            <section class="card min-w-0">
+                <h2 class="text-lg font-bold">SPP {{ today()->locale('id')->translatedFormat('F Y') }}</h2>
                 @if($billThisMonth)
-                    <h3 class="text-2xl font-extrabold text-ink tabular-nums mt-1">
-                        Rp {{ number_format($billThisMonth->amount, 0, ',', '.') }}
-                    </h3>
-                    <div class="mt-3">
-                        <x-status-badge :status="$billThisMonth->computed_status" type="spp" />
-                    </div>
-                @else
-                    <h3 class="text-xl font-bold text-muted mt-1">Belum Terbit</h3>
-                    <p class="text-xs text-muted mt-2">Tagihan bulan ini belum dibuat.</p>
-                @endif
-            </div>
-
-            <!-- Total Tunggakan -->
-            <div class="card p-6 {{ $totalArrears > 0 ? 'bg-danger-soft/40 border-danger/30' : '' }}">
-                <span class="text-xs font-medium text-muted block mb-1">Total Tunggakan SPP</span>
-                <h3 class="text-2xl font-extrabold {{ $totalArrears > 0 ? 'text-danger' : 'text-primary' }} tabular-nums mt-1">
-                    Rp {{ number_format($totalArrears, 0, ',', '.') }}
-                </h3>
-                <p class="text-xs text-muted mt-2">
-                    {{ $totalArrears > 0 ? 'Kewajiban melewati jatuh tempo' : 'Alhamdulillah tidak ada tunggakan' }}
-                </p>
-            </div>
-
-            <!-- Pembayaran Terakhir -->
-            <div class="card p-6">
-                <span class="text-xs font-medium text-muted block mb-1">Pembayaran Terakhir</span>
+                    <p class="my-4 text-2xl font-bold text-primary">Rp {{ number_format($billThisMonth->amount,0,',','.') }}</p>
+                    <x-status-badge :status="$billThisMonth->computed_status" type="spp" />
+                    <p class="help mt-3">Jatuh tempo {{ $billThisMonth->due_date->format('d/m/Y') }}</p>
+                @else <p class="my-4 text-sm text-muted">Tagihan belum tersedia</p> @endif
+                <a class="btn-outline mt-5" href="{{ route('siswa.spp.index') }}">Lihat Tagihan</a>
+            </section>
+            <x-stat-card label="Total Tunggakan" :value="'Rp '.number_format($totalArrears,0,',','.')" description="Seluruh tagihan Anda yang telah lewat jatuh tempo" />
+            <section class="card min-w-0">
+                <h2 class="text-lg font-bold">Pembayaran Terakhir Sah</h2>
                 @if($lastPayment)
-                    <h3 class="text-2xl font-extrabold text-primary tabular-nums mt-1">
-                        Rp {{ number_format($lastPayment->total_amount, 0, ',', '.') }}
-                    </h3>
-                    <p class="text-xs text-muted mt-2">
-                        {{ $lastPayment->paid_at->format('d M Y') }} &bull; {{ $lastPayment->method->label() }}
-                    </p>
-                @else
-                    <h3 class="text-xl font-bold text-muted mt-1">-</h3>
-                    <p class="text-xs text-muted mt-2">Belum ada catatan pembayaran</p>
-                @endif
-            </div>
+                    <p class="my-4 text-2xl font-bold text-primary">Rp {{ number_format($lastPayment->total_amount,0,',','.') }}</p>
+                    <p class="break-words text-sm">{{ $lastPayment->receipt_number }}</p>
+                    <p class="help mt-2">{{ $lastPayment->paid_at->format('d/m/Y') }} · {{ $lastPayment->method->label() }}</p>
+                @else <p class="my-4 text-sm text-muted">Belum ada riwayat pembayaran.</p> @endif
+                <a class="btn-outline mt-5" href="{{ route('siswa.spp.history') }}">Riwayat Pembayaran</a>
+            </section>
         </div>
     @elseif($registration)
-        <!-- STATUS PENDAFTARAN UNTUK CALON SISWA -->
-        <div class="card p-6 border-primary/20">
-            <div class="flex items-start justify-between gap-4 mb-4">
-                <div>
-                    <span class="text-xs text-muted block mb-1">Status Seleksi PPDB</span>
-                    <div class="flex items-center gap-3">
-                        <x-status-badge :status="$registration->status" type="ppdb" class="text-sm px-3 py-1" />
-                        <span class="text-xs text-muted">No: <strong>{{ $registration->registration_number }}</strong></span>
-                    </div>
-                </div>
-                <a href="{{ route('siswa.ppdb.index') }}" class="btn-primary text-xs py-2 px-3">
-                    Buka Rincian Berkas
-                </a>
-            </div>
-
-            <p class="text-sm text-ink leading-relaxed mt-2">
-                @if($registration->status === \App\Enums\PpdbRegistrationStatus::PENDING_DOCUMENTS)
-                    Silakan lengkapi berkas persyaratan wajib (Akta Kelahiran, KK, Ijazah/SKL, Foto, dan Rapor) untuk melanjutkan ke tahap verifikasi panitia.
-                @elseif($registration->status === \App\Enums\PpdbRegistrationStatus::WAITING_VERIFICATION)
-                    Berkas pendaftaran Anda telah berhasil dikirimkan. Tim panitia PPDB madrasah sedang memeriksa keabsahan dokumen berkas Anda.
-                @elseif($registration->status === \App\Enums\PpdbRegistrationStatus::REVISION)
-                    Terdapat berkas yang memerlukan perbaikan. Silakan periksa catatan panitia dan unggah ulang berkas yang diminta.
-                @elseif($registration->status === \App\Enums\PpdbRegistrationStatus::ACCEPTED)
-                    Selamat! Anda telah resmi diterima sebagai santri baru MTs SA Raudhotut Tholibin Kembaran.
-                @elseif($registration->status === \App\Enums\PpdbRegistrationStatus::REJECTED)
-                    Mohon maaf, pendaftaran Anda belum memenuhi kriteria penerimaan tahun ajaran ini.
-                @endif
-            </p>
-        </div>
+        <section class="card-highlight mb-6">
+            <h2 class="text-xl font-bold">{{ $registration->registration_number }}</h2>
+            <p class="my-3 text-sm">{{ $registration->wave->name }} · {{ $registration->track->name }} · {{ $registration->academicYear->name }}</p>
+            <x-status-badge :status="$registration->status" />
+            <p class="mt-4 text-sm">{{ match($registration->status){
+                \App\Enums\PpdbRegistrationStatus::PENDING_DOCUMENTS=>'Lengkapi biodata dan berkas wajib, lalu kirim untuk verifikasi.',
+                \App\Enums\PpdbRegistrationStatus::WAITING_VERIFICATION=>'Berkas sedang diperiksa panitia. Pantau hasilnya di halaman status PPDB.',
+                \App\Enums\PpdbRegistrationStatus::REVISION=>'Perbaiki berkas sesuai catatan panitia, lalu ajukan kembali.',
+                \App\Enums\PpdbRegistrationStatus::ACCEPTED=>'Selamat, pendaftaran Anda diterima. Informasi status akademik tersedia melalui madrasah.',
+                \App\Enums\PpdbRegistrationStatus::REJECTED=>'Pendaftaran Anda belum diterima. Silakan baca catatan panitia pada halaman PPDB.'
+            } }}</p>
+            @if(in_array($registration->status,[\App\Enums\PpdbRegistrationStatus::REVISION,\App\Enums\PpdbRegistrationStatus::REJECTED],true) && $registration->admin_note)
+                <p class="mt-4 whitespace-pre-line break-words text-sm">Catatan Panitia: {{ $registration->admin_note }}</p>
+            @endif
+            <a class="btn-primary mt-5" href="{{ route('siswa.ppdb.index') }}">Buka Status & Berkas PPDB</a>
+        </section>
+        <section class="card">
+            <h2 class="text-lg font-bold">Kelengkapan & Verifikasi Berkas</h2>
+            <p class="my-3 text-sm text-muted">{{ $documentProgress->where('ready',true)->count() }} dari {{ $documentProgress->count() }} berkas wajib siap diajukan · {{ $documentProgress->where('approved',true)->count() }} disetujui.</p>
+            <ul class="divide-y divide-line">
+                @foreach($documentProgress as $item)
+                    <li class="py-4"><div class="flex flex-wrap items-center justify-between gap-3"><span class="font-medium">{{ $item['type']->label() }}</span>
+                    @if($item['document'])<x-status-badge :status="$item['document']->status" type="document" />@else<span class="badge-warning">Belum diunggah</span>@endif</div>
+                    @if($registration->status===\App\Enums\PpdbRegistrationStatus::REVISION && $item['document']?->status===\App\Enums\PpdbDocumentStatus::REJECTED && $item['document']->note)
+                        <p class="mt-3 whitespace-pre-line break-words text-sm text-danger">{{ $item['document']->note }}</p>
+                    @endif</li>
+                @endforeach
+            </ul>
+        </section>
+    @else
+        <x-empty-state title="Belum ada pendaftaran PPDB" description="Akun ini belum memiliki data pendaftaran. Hubungi panitia madrasah untuk bantuan." />
     @endif
 </x-layouts.dashboard>

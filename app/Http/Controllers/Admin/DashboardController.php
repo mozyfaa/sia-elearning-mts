@@ -2,118 +2,52 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PpdbRegistrationStatus;
+use App\Enums\StudentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
-use App\Models\PpdbRegistration;
-use App\Models\PpdbTrack;
-use App\Models\PpdbWave;
-use App\Models\SppBill;
-use App\Models\SppPayment;
 use App\Models\Student;
 use App\Models\Teacher;
-use Carbon\Carbon;
+use App\Services\ReportData;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request, ReportData $reports): View
     {
-        $today = Carbon::today();
-        $currentMonth = $today->month;
-        $currentYear = $today->year;
-
-        $activeYear = AcademicYear::where('is_active', true)->first();
-        $academicYearId = $activeYear ? $activeYear->id : null;
-
-        $activeStudentsCount = Student::where('status', 'active')->count();
+        $validator = Validator::make($request->query(), [
+            'academic_year_id' => ['nullable', 'integer', 'exists:academic_years,id'],
+            'calendar_year' => ['nullable', 'integer', 'between:1900,2100'],
+        ], [
+            'integer' => ':attribute harus berupa bilangan bulat.',
+            'exists' => 'Tahun ajaran tidak ditemukan.',
+            'between' => 'Tahun kalender harus antara 1900 dan 2100.',
+        ], ['academic_year_id' => 'tahun ajaran', 'calendar_year' => 'tahun kalender']);
+        if ($validator->fails()) {
+            throw (new ValidationException($validator))->redirectTo(route('admin.dashboard'));
+        }
+        $filters = $validator->validated();
+        $years = AcademicYear::orderByDesc('start_date')->orderByDesc('id')->get();
+        $selectedYear = isset($filters['academic_year_id'])
+            ? $years->firstWhere('id', (int) $filters['academic_year_id'])
+            : $years->firstWhere('is_active', true);
+        $calendarYear = (int) ($filters['calendar_year'] ?? today()->year);
+        $activeStudentsCount = Student::where('status', StudentStatus::ACTIVE)->count();
         $teachersCount = Teacher::count();
-        $classroomsCount = Classroom::count();
+        $classroomsCount = Classroom::where('academic_year_id', $selectedYear?->id)->count();
+        $ppdbApplicantsCount = $reports->query('ppdb', [])->where('academic_year_id', $selectedYear?->id)->count();
+        $monthlyIncome = $reports->summary('payments', ['start_date' => today()->startOfMonth()->toDateString(), 'end_date' => today()->endOfMonth()->toDateString()])['Pemasukan Sah (Rp)'];
+        $totalArrears = $reports->summary('arrears', [])['Total Tunggakan (Rp)'];
+        $ppdbChart = $reports->ppdbChart($selectedYear?->id);
+        $revenueChart = $reports->monthlyIncomeChart($calendarYear);
+        $pendingRegistrations = $reports->query('ppdb', ['status' => PpdbRegistrationStatus::WAITING_VERIFICATION->value])
+            ->where('academic_year_id', $selectedYear?->id)->reorder()->orderByDesc('submitted_at')->orderByDesc('id')->limit(5)->get();
+        $recentPayments = $reports->query('payments', [])->reorder()->orderByDesc('paid_at')->orderByDesc('id')->limit(5)->get();
 
-        $ppdbApplicantsCount = $academicYearId
-            ? PpdbRegistration::where('academic_year_id', $academicYearId)->count()
-            : PpdbRegistration::count();
-
-        // Income this month
-        $monthlyIncome = SppPayment::whereNull('voided_at')
-            ->whereMonth('paid_at', $currentMonth)
-            ->whereYear('paid_at', $currentYear)
-            ->sum('total_amount');
-
-        // Arrears
-        $totalArrears = SppBill::where('status', 'unpaid')
-            ->where('due_date', '<', $today)
-            ->sum('amount');
-
-        // Chart 1: PPDB Registrations per Wave & Track
-        $waves = PpdbWave::when($academicYearId, fn($q) => $q->where('academic_year_id', $academicYearId))->get();
-        $waveLabels = $waves->pluck('name')->toArray();
-        $waveCounts = [];
-
-        foreach ($waves as $w) {
-            $waveCounts[] = PpdbRegistration::where('ppdb_wave_id', $w->id)->count();
-        }
-
-        // Chart 2: Monthly SPP Revenue for Academic Year (July - June)
-        $startYear = $activeYear ? $activeYear->start_date->year : $currentYear;
-        $endYear = $activeYear ? $activeYear->end_date->year : $currentYear + 1;
-
-        $monthsMeta = [
-            ['month' => 7,  'year' => $startYear, 'label' => 'Jul'],
-            ['month' => 8,  'year' => $startYear, 'label' => 'Agu'],
-            ['month' => 9,  'year' => $startYear, 'label' => 'Sep'],
-            ['month' => 10, 'year' => $startYear, 'label' => 'Okt'],
-            ['month' => 11, 'year' => $startYear, 'label' => 'Nov'],
-            ['month' => 12, 'year' => $startYear, 'label' => 'Des'],
-            ['month' => 1,  'year' => $endYear,   'label' => 'Jan'],
-            ['month' => 2,  'year' => $endYear,   'label' => 'Feb'],
-            ['month' => 3,  'year' => $endYear,   'label' => 'Mar'],
-            ['month' => 4,  'year' => $endYear,   'label' => 'Apr'],
-            ['month' => 5,  'year' => $endYear,   'label' => 'Mei'],
-            ['month' => 6,  'year' => $endYear,   'label' => 'Jun'],
-        ];
-
-        $revenueLabels = [];
-        $revenueData = [];
-
-        foreach ($monthsMeta as $meta) {
-            $revenueLabels[] = $meta['label'] . ' ' . substr($meta['year'], -2);
-
-            $sum = SppPayment::whereNull('voided_at')
-                ->whereMonth('paid_at', $meta['month'])
-                ->whereYear('paid_at', $meta['year'])
-                ->sum('total_amount');
-
-            $revenueData[] = (int) $sum;
-        }
-
-        // Recent registrations pending verification
-        $pendingRegistrations = PpdbRegistration::with(['track', 'wave'])
-            ->where('status', 'waiting_verification')
-            ->latest('submitted_at')
-            ->take(5)
-            ->get();
-
-        // Recent payments
-        $recentPayments = SppPayment::with(['student.classroom', 'receiver'])
-            ->whereNull('voided_at')
-            ->latest('paid_at')
-            ->take(5)
-            ->get();
-
-        return view('admin.dashboard', compact(
-            'activeStudentsCount',
-            'teachersCount',
-            'classroomsCount',
-            'ppdbApplicantsCount',
-            'monthlyIncome',
-            'totalArrears',
-            'pendingRegistrations',
-            'recentPayments',
-            'waveLabels',
-            'waveCounts',
-            'revenueLabels',
-            'revenueData'
-        ));
+        return view('admin.dashboard', compact('years', 'selectedYear', 'calendarYear', 'activeStudentsCount', 'teachersCount', 'classroomsCount', 'ppdbApplicantsCount', 'monthlyIncome', 'totalArrears', 'ppdbChart', 'revenueChart', 'pendingRegistrations', 'recentPayments'));
     }
 }
