@@ -4,7 +4,7 @@
         :breadcrumbs="['Kesiswaan' => null, 'Data Santri' => null]"
     >
         <x-slot:actions>
-            <a href="{{ route('admin.ppdb.index') }}" class="btn-secondary">
+            <a href="{{ route('admin.ppdb.index') }}" class="btn-outline">
                 <x-icon name="user-plus" class="size-4" />
                 <span>Penerimaan PPDB</span>
             </a>
@@ -15,18 +15,18 @@
     <div class="card mb-6">
         <form method="GET" action="{{ route('admin.students.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-                <label class="form-label text-xs">Pencarian Nama / NIS / NISN</label>
+                <label class="label text-xs">Pencarian Nama / NIS / NISN</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted">
                         <x-icon name="search" class="size-4" />
                     </span>
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari santri..." class="form-input pl-9 text-xs">
+                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari santri..." class="input pl-9 text-xs">
                 </div>
             </div>
 
             <div>
-                <label class="form-label text-xs">Filter Kelas</label>
-                <select name="classroom_id" class="form-input text-xs" onchange="this.form.submit()">
+                <label class="label text-xs">Filter Kelas</label>
+                <select name="classroom_id" class="input text-xs" onchange="this.form.submit()">
                     <option value="">Semua Kelas</option>
                     @foreach($classrooms as $cls)
                         <option value="{{ $cls->id }}" {{ $classroomId == $cls->id ? 'selected' : '' }}>
@@ -37,8 +37,8 @@
             </div>
 
             <div>
-                <label class="form-label text-xs">Tahun Masuk</label>
-                <select name="academic_year_id" class="form-input text-xs" onchange="this.form.submit()">
+                <label class="label text-xs">Tahun Masuk</label>
+                <select name="academic_year_id" class="input text-xs" onchange="this.form.submit()">
                     <option value="">Semua Tahun Masuk</option>
                     @foreach($academicYears as $ay)
                         <option value="{{ $ay->id }}" {{ $academicYearId == $ay->id ? 'selected' : '' }}>
@@ -49,12 +49,12 @@
             </div>
 
             <div>
-                <label class="form-label text-xs">Status Keaktifan</label>
+                <label class="label text-xs">Status Keaktifan</label>
                 <div class="flex gap-2">
-                    <select name="status" class="form-input text-xs" onchange="this.form.submit()">
+                    <select name="status" class="input text-xs" onchange="this.form.submit()">
                         <option value="">Semua Status</option>
                         <option value="active" {{ $status === 'active' ? 'selected' : '' }}>Aktif</option>
-                        <option value="inactive" {{ $status === 'inactive' ? 'selected' : '' }}>Non-Aktif / Lulus</option>
+                        <option value="inactive" {{ $status === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
                     </select>
                     @if($search || $classroomId || $academicYearId || $status !== 'active')
                         <a href="{{ route('admin.students.index') }}" class="btn-ghost text-xs px-2.5" title="Reset filter">
@@ -107,7 +107,7 @@
                             <td>
                                 <div class="font-bold text-ink text-sm">{{ $student->full_name }}</div>
                                 <div class="text-xs text-muted">
-                                    {{ $student->gender === 'L' ? 'Laki-laki' : 'Perempuan' }} &bull;
+                                    {{ $student->gender->label() }} &bull;
                                     {{ $student->birth_place }}, {{ $student->birth_date ? $student->birth_date->format('d/m/Y') : '-' }}
                                 </div>
                             </td>
@@ -120,14 +120,14 @@
                                 {{ $student->entryAcademicYear->name ?? '-' }}
                             </td>
                             <td>
-                                @if($student->status === 'active')
+                                @if($student->isActive())
                                     <span class="badge badge-success">Aktif</span>
                                 @else
-                                    <span class="badge badge-neutral">Non-Aktif</span>
+                                    <span class="badge badge-info">Tidak Aktif</span>
                                 @endif
                             </td>
                             <td class="text-right">
-                                <a href="{{ route('admin.students.show', $student) }}" class="btn-secondary py-1 px-3 text-xs">
+                                <a href="{{ route('admin.students.show', $student) }}" class="btn-outline py-1 px-3 text-xs">
                                     <span>Detail</span>
                                     <x-icon name="chevron-right" class="size-3.5" />
                                 </a>

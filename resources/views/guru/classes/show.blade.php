@@ -4,7 +4,7 @@
         :breadcrumbs="['Wali Kelas' => route('guru.classes.index'), 'Kelas ' . $classroom->name => null]"
     >
         <x-slot:actions>
-            <a href="{{ route('guru.classes.index') }}" class="btn-secondary">
+            <a href="{{ route('guru.classes.index') }}" class="btn-outline">
                 <x-icon name="arrow-left" class="size-4" />
                 <span>Kembali ke Kelas</span>
             </a>
@@ -17,7 +17,7 @@
 
         $currentMonthPaidCount = $students->filter(function($st) use ($currentMonth, $currentYear) {
             $bill = $st->sppBills->first(fn($b) => $b->month == $currentMonth && $b->year == $currentYear);
-            return $bill && $bill->status === 'paid';
+            return $bill && $bill->status === \App\Enums\SppBillStatus::PAID;
         })->count();
 
         $studentsWithOverdue = $students->filter(function($st) {
@@ -29,7 +29,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <x-stat-card
             icon="users"
-            label="Total Santri di Kelas"
+            label="Siswa Aktif"
             :value="$totalStudents . ' Santri'"
             color="info"
         />
@@ -52,9 +52,9 @@
         <div class="p-4 border-b border-line bg-surface-alt flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
             <div>
                 <span class="font-bold text-ink">Pemantauan SPP Bulanan Santri</span>
-                <p class="text-muted text-[11px] mt-0.5">Wali kelas memantau status SPP secara read-only tanpa akses kasir.</p>
+                <p class="text-muted text-[11px] mt-0.5">Status bulan berjalan dan riwayat tagihan per siswa.</p>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-emerald-500"></span> Lunas</span>
                 <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-amber-500"></span> Belum Lunas</span>
                 <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-rose-500"></span> Menunggak</span>
@@ -73,7 +73,7 @@
                             <th class="py-3 px-4">Santri</th>
                             <th class="py-3 px-4 text-center">Bulan Ini</th>
                             <th class="py-3 px-4 text-center">Menunggak</th>
-                            <th class="py-3 px-4">Status 12 Bulan (Jul - Jun)</th>
+                            <th class="py-3 px-4">Riwayat SPP per Tahun Ajaran</th>
                             <th class="py-3 px-4 text-right w-24">Aksi</th>
                         </tr>
                     </thead>
@@ -92,7 +92,7 @@
                                     @if($curBill)
                                         <x-status-badge :status="$curBill->computed_status" type="spp" />
                                     @else
-                                        <span class="text-muted text-[11px]">-</span>
+                                        <span class="text-muted text-[11px]">Belum tersedia</span>
                                     @endif
                                 </td>
                                 <td class="py-3 px-4 text-center">
@@ -117,13 +117,13 @@
                                                 class="inline-block px-1.5 py-0.5 rounded text-[10px] border {{ $chipColor }}"
                                                 title="Bulan {{ $b->month_name }} {{ $b->year }}: {{ $b->status_label }}"
                                             >
-                                                {{ substr($b->month_name, 0, 3) }}
+                                                {{ substr($b->month_name, 0, 3) }} {{ $b->year }} · {{ $b->academicYear->name }}
                                             </span>
                                         @endforeach
                                     </div>
                                 </td>
                                 <td class="py-3 px-4 text-right">
-                                    <a href="{{ route('guru.classes.student-detail', [$classroom, $st]) }}" class="btn-secondary py-1 px-2.5 text-xs">
+                                    <a href="{{ route('guru.classes.student-detail', [$classroom, $st]) }}" class="btn-outline py-1 px-2.5 text-xs">
                                         <span>Rincian</span>
                                         <x-icon name="chevron-right" class="size-3" />
                                     </a>

@@ -4,7 +4,7 @@
         :breadcrumbs="['Wali Kelas' => route('guru.classes.index'), 'Kelas ' . $classroom->name => route('guru.classes.show', $classroom), $student->full_name => null]"
     >
         <x-slot:actions>
-            <a href="{{ route('guru.classes.show', $classroom) }}" class="btn-secondary">
+            <a href="{{ route('guru.classes.show', $classroom) }}" class="btn-outline">
                 <x-icon name="arrow-left" class="size-4" />
                 <span>Kembali ke Kelas</span>
             </a>
@@ -22,7 +22,7 @@
                 <p class="text-xs text-muted">
                     NIS: <span class="font-mono font-bold text-ink">{{ $student->nis }}</span> &bull;
                     Kelas: <span class="font-bold text-primary">{{ $classroom->name }}</span> &bull;
-                    Orang Tua/Wali: {{ $student->parent_name ?? '-' }} ({{ $student->parent_phone ?? '-' }})
+                    Ayah: {{ $student->father_name }} · Ibu: {{ $student->mother_name }} · Wali: {{ $student->guardian_name ?? '-' }} ({{ $student->guardian_phone ?? '-' }})
                 </p>
             </div>
         </div>
@@ -31,27 +31,29 @@
     <!-- Grid 12 Bulan -->
     <div class="card mb-6">
         <h4 class="font-bold text-sm text-ink mb-4 pb-2 border-b border-line flex items-center justify-between">
-            <span>Status SPP 12 Bulan (Tahun Ajaran {{ $student->entryAcademicYear->name ?? '-' }})</span>
-            <span class="text-xs text-muted font-normal">Tampilan Khusus Wali Kelas (Read-Only)</span>
+            <span>Riwayat Tagihan SPP (Seluruh Tahun Ajaran)</span>
+            <span class="text-xs text-muted font-normal">Pemantauan wali kelas</span>
         </h4>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-            @foreach($student->sppBills as $bill)
-                <div class="p-3 rounded-xl border text-xs {{ $bill->status === 'paid' ? 'bg-emerald-50/50 border-emerald-200' : ($bill->computed_status === 'overdue' ? 'bg-danger-soft border-danger/30' : 'bg-surface border-line') }}">
-                    <div class="flex items-center justify-between mb-1">
+            @forelse($student->sppBills as $bill)
+                <div class="p-3 rounded-xl border text-xs {{ $bill->status === \App\Enums\SppBillStatus::PAID ? 'bg-emerald-50/50 border-emerald-200' : ($bill->computed_status === 'overdue' ? 'bg-danger-soft border-danger/30' : 'bg-surface border-line') }}">
+                    <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                         <strong class="text-ink">{{ $bill->month_name }}</strong>
                         <x-status-badge :status="$bill->computed_status" type="spp" />
                     </div>
-                    <div class="text-[11px] text-muted">{{ $bill->year }}</div>
+                    <div class="text-[11px] text-muted">{{ $bill->year }} · {{ $bill->academicYear->name }}</div>
                     <div class="mt-2 font-mono font-bold text-ink text-xs">
                         Rp {{ number_format($bill->amount, 0, ',', '.') }}
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <p>Belum ada tagihan SPP.</p>
+            @endforelse
         </div>
     </div>
 
-    <!-- Riwayat Transaksi -->
+    <p class="mt-4 text-sm text-muted">Riwayat berikut hanya menampilkan pembayaran yang tidak dibatalkan.</p>
     @if($student->payments->isNotEmpty())
         <div class="card">
             <h4 class="font-bold text-sm text-ink mb-4 pb-2 border-b border-line">
@@ -90,5 +92,7 @@
                 </table>
             </div>
         </div>
+    @else
+        <p class="card">Belum ada pembayaran yang berlaku.</p>
     @endif
 </x-layouts.dashboard>

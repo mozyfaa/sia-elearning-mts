@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\TransferStudentClassroomRequest;
+use App\Http\Requests\Admin\UpdateStudentStatusRequest;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\Student;
+use App\Services\TransferStudentClassroom;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class StudentController extends Controller
@@ -30,9 +34,9 @@ class StudentController extends Controller
                         ->orWhere('nisn', 'like', "%{$search}%");
                 });
             })
-            ->when($classroomId, fn($q) => $q->where('classroom_id', $classroomId))
-            ->when($academicYearId, fn($q) => $q->where('entry_academic_year_id', $academicYearId))
-            ->when($status, fn($q) => $q->where('status', $status))
+            ->when($classroomId, fn ($q) => $q->where('classroom_id', $classroomId))
+            ->when($academicYearId, fn ($q) => $q->where('entry_academic_year_id', $academicYearId))
+            ->when($status, fn ($q) => $q->where('status', $status))
             ->orderBy('full_name')
             ->paginate(15)
             ->withQueryString();
@@ -47,7 +51,8 @@ class StudentController extends Controller
             'entryAcademicYear',
             'registration.track',
             'registration.wave',
-            'sppBills' => fn($q) => $q->orderBy('year')->orderBy('month'),
+            'sppBills' => fn ($q) => $q->orderBy('year')->orderBy('month'),
+            'sppBills.academicYear',
             'payments.receiver',
         ]);
 
@@ -60,35 +65,20 @@ class StudentController extends Controller
         return view('admin.students.show', compact('student', 'availableClassrooms'));
     }
 
-    public function transferClassroom(Request $request, Student $student): RedirectResponse
+    public function transferClassroom(TransferStudentClassroomRequest $request, Student $student, TransferStudentClassroom $service): RedirectResponse
     {
-        $validated = $request->validate([
-            'classroom_id' => 'required|exists:classrooms,id',
-        ], [
-            'classroom_id.required' => 'Pilih kelas tujuan pemindahan.',
-        ]);
+        $moved = $service->transfer($student, $request->integer('original_classroom_id'), $request->integer('classroom_id'));
 
-        $newClassroom = Classroom::withCount('students')->findOrFail($validated['classroom_id']);
-
-        if ($newClassroom->students_count >= $newClassroom->capacity && $newClassroom->id !== $student->classroom_id) {
-            return back()->with('error', "Kelas {$newClassroom->name} sudah mencapai kapasitas maksimum ({$newClassroom->capacity} santri).");
-        }
-
-        $student->update(['classroom_id' => $validated['classroom_id']]);
-
-        return redirect()->route('admin.students.show', $student)
-            ->with('success', "Santri berhasil dipindahkan ke Kelas {$newClassroom->name}.");
+        return to_route('admin.students.show', $student)->with('success', $moved ? 'Kelas siswa berhasil diperbarui.' : 'Siswa sudah berada di kelas tujuan.');
     }
 
-    public function updateStatus(Request $request, Student $student): RedirectResponse
+    public function updateStatus(UpdateStudentStatusRequest $request, Student $student): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => 'required|in:active,inactive',
-        ]);
+        $changed = Student::whereKey($student->id)->where('status', $request->validated('original_status'))->update(['status' => $request->validated('status')]);
+        if (! $changed && $student->fresh()->status->value !== $request->validated('status')) {
+            throw ValidationException::withMessages(['status' => 'Status siswa telah berubah. Muat ulang halaman.']);
+        }
 
-        $student->update(['status' => $validated['status']]);
-
-        return redirect()->route('admin.students.show', $student)
-            ->with('success', 'Status keaktifan santri berhasil diperbarui.');
+        return to_route('admin.students.show', $student)->with('success', 'Status keaktifan siswa telah disimpan.');
     }
 }

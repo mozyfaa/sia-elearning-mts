@@ -4,13 +4,14 @@
         :breadcrumbs="['Kesiswaan' => null, 'Data Santri' => route('admin.students.index'), $student->full_name => null]"
     >
         <x-slot:actions>
-            <a href="{{ route('admin.students.index') }}" class="btn-secondary">
+            <a href="{{ route('admin.students.index') }}" class="btn-outline">
                 <x-icon name="arrow-left" class="size-4" />
                 <span>Kembali</span>
             </a>
         </x-slot:actions>
     </x-page-header>
 
+    @include('admin.content.errors')
     <!-- Header Profil Santri -->
     <div class="card mb-6">
         <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -25,10 +26,10 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-xl font-bold text-ink">{{ $student->full_name }}</h2>
-                        @if($student->status === 'active')
+                        @if($student->isActive())
                             <span class="badge badge-success">Aktif</span>
                         @else
-                            <span class="badge badge-neutral">Non-Aktif</span>
+                            <span class="badge badge-info">Tidak Aktif</span>
                         @endif
                     </div>
                     <p class="text-xs text-muted mt-1">
@@ -36,7 +37,7 @@
                         NISN: <span class="font-mono">{{ $student->nisn ?? '-' }}</span> &bull;
                         Kelas: <span class="font-bold text-primary">{{ $student->classroom->name ?? '-' }}</span>
                         @if($student->classroom && $student->classroom->homeroomTeacher)
-                            (Wali: {{ $student->classroom->homeroomTeacher->user->name }})
+                            (Wali: {{ $student->classroom->homeroomTeacher->name }})
                         @endif
                     </p>
                 </div>
@@ -44,18 +45,19 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <!-- Toggle Status Modal/Form -->
-                <form method="POST" action="{{ route('admin.students.update-status', $student) }}" onsubmit="return confirm('Apakah Anda yakin ingin mengubah status keaktifan santri ini?')">
+                <form method="POST" action="{{ route('admin.students.update-status', $student) }}" id="student-status">
                     @csrf
                     @method('PATCH')
-                    @if($student->status === 'active')
+                    <input type="hidden" name="original_status" value="{{ $student->status->value }}">
+                    @if($student->isActive())
                         <input type="hidden" name="status" value="inactive">
-                        <button type="submit" class="btn-ghost text-xs text-danger hover:bg-danger-soft">
+                        <button type="button" @click="$dispatch('open-modal',{name:'change-status',form:'student-status'})" class="btn-ghost text-xs text-danger hover:bg-danger-soft">
                             <x-icon name="user-x" class="size-4" />
                             <span>Nonaktifkan Santri</span>
                         </button>
                     @else
                         <input type="hidden" name="status" value="active">
-                        <button type="submit" class="btn-secondary text-xs text-primary">
+                        <button type="button" @click="$dispatch('open-modal',{name:'change-status',form:'student-status'})" class="btn-outline text-xs text-primary">
                             <x-icon name="check-circle" class="size-4" />
                             <span>Aktifkan Santri</span>
                         </button>
@@ -67,7 +69,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Kolom Kiri: Biodata Lengkap (2 cols) -->
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-2 min-w-0 space-y-6">
             <!-- Biodata Pribadi -->
             <div class="card">
                 <h3 class="text-base font-bold text-ink mb-4 pb-2 border-b border-line flex items-center gap-2">
@@ -81,7 +83,7 @@
                     </div>
                     <div>
                         <dt class="text-muted">Jenis Kelamin</dt>
-                        <dd class="font-semibold text-ink mt-0.5">{{ $student->gender === 'L' ? 'Laki-laki (Ikhwan)' : 'Perempuan (Akhwat)' }}</dd>
+                        <dd class="font-semibold text-ink mt-0.5">{{ $student->gender->label() }}</dd>
                     </div>
                     <div>
                         <dt class="text-muted">Tempat, Tanggal Lahir</dt>
@@ -108,15 +110,17 @@
                 </h3>
                 <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3 text-xs">
                     <div>
-                        <dt class="text-muted">Nama Orang Tua / Wali</dt>
-                        <dd class="font-semibold text-ink mt-0.5">{{ $student->parent_name ?? '-' }}</dd>
+                        <dt class="text-muted">Nama Ayah</dt><dd>{{ $student->father_name }}</dd>
+                        <dt class="text-muted">Nama Ibu</dt><dd>{{ $student->mother_name }}</dd>
+                        <dt class="text-muted">Nama Wali</dt>
+                        <dd class="font-semibold text-ink mt-0.5">{{ $student->guardian_name ?? '-' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-muted">Nomor WhatsApp / HP Orang Tua</dt>
+                        <dt class="text-muted">Telepon Wali</dt>
                         <dd class="font-semibold text-ink mt-0.5 font-mono">
-                            @if($student->parent_phone)
-                                <a href="https://wa.me/{{ preg_replace('/^0/', '62', preg_replace('/[^\d]/', '', $student->parent_phone)) }}" target="_blank" class="text-primary hover:underline">
-                                    {{ $student->parent_phone }}
+                            @if($student->guardian_phone)
+                                <a href="https://wa.me/{{ preg_replace('/^0/', '62', preg_replace('/[^\d]/', '', $student->guardian_phone)) }}" target="_blank" class="text-primary hover:underline">
+                                    {{ $student->guardian_phone }}
                                 </a>
                             @else
                                 -
@@ -134,7 +138,7 @@
                         <span>Status Tagihan SPP Bulanan</span>
                     </span>
                     <span class="text-xs font-normal text-muted">
-                        Tahun Ajaran {{ $student->entryAcademicYear->name ?? '-' }}
+                        Seluruh tahun ajaran
                     </span>
                 </h3>
 
@@ -143,15 +147,11 @@
                 @else
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                         @foreach($student->sppBills as $bill)
-                            <div class="border rounded-lg p-3 text-xs transition-all {{ $bill->status === 'paid' ? 'bg-emerald-50/50 border-emerald-200' : 'bg-surface border-line' }}">
-                                <div class="font-bold text-ink">{{ $bill->month_name }} {{ $bill->year }}</div>
+                            <div class="border rounded-lg p-3 text-xs transition-all {{ $bill->status === \App\Enums\SppBillStatus::PAID ? 'bg-emerald-50/50 border-emerald-200' : 'bg-surface border-line' }}">
+                                <div class="font-bold text-ink">{{ $bill->month_name }} {{ $bill->year }} · {{ $bill->academicYear->name }}</div>
                                 <div class="text-[11px] text-muted mt-0.5">Rp {{ number_format($bill->amount, 0, ',', '.') }}</div>
                                 <div class="mt-2">
-                                    @if($bill->status === 'paid')
-                                        <span class="badge badge-success text-[10px]">Lunas</span>
-                                    @else
-                                        <span class="badge badge-danger text-[10px]">Belum Lunas</span>
-                                    @endif
+                                    <span class="{{ $bill->status_badge }}">{{ $bill->status_label }}</span>
                                 </div>
                             </div>
                         @endforeach
@@ -180,10 +180,10 @@
                             <tbody class="divide-y divide-line">
                                 @foreach($student->payments as $payment)
                                     <tr>
-                                        <td class="py-2 px-3 font-mono font-bold text-primary">{{ $payment->receipt_number }}</td>
-                                        <td class="py-2 px-3">{{ $payment->payment_date ? $payment->payment_date->format('d/m/Y') : '-' }}</td>
-                                        <td class="py-2 px-3 font-semibold text-ink">Rp {{ number_format($payment->amount_paid, 0, ',', '.') }}</td>
-                                        <td class="py-2 px-3 uppercase text-[10px] font-bold">{{ $payment->payment_method }}</td>
+                                        <td class="py-2 px-3 font-mono font-bold text-primary">{{ $payment->receipt_number }} @if($payment->isVoided())<span class="badge-danger">Dibatalkan</span>@endif</td>
+                                        <td class="py-2 px-3">{{ $payment->paid_at ? $payment->paid_at->format('d/m/Y') : '-' }}</td>
+                                        <td class="py-2 px-3 font-semibold text-ink">Rp {{ number_format($payment->total_amount, 0, ',', '.') }}</td>
+                                        <td class="py-2 px-3 uppercase text-[10px] font-bold">{{ $payment->method->label() }}</td>
                                         <td class="py-2 px-3 text-muted">{{ $payment->receiver->name ?? '-' }}</td>
                                     </tr>
                                 @endforeach
@@ -191,6 +191,8 @@
                         </table>
                     </div>
                 </div>
+            @else
+                <p class="card text-sm text-muted">Belum ada riwayat pembayaran.</p>
             @endif
         </div>
 
@@ -203,21 +205,23 @@
                     <span>Pindahkan Rombel / Kelas</span>
                 </h3>
                 <p class="text-xs text-muted mb-4">
-                    Pindahkan santri ke rombongan belajar lain pada tingkat yang sesuai. Kapasitas kelas akan diperiksa secara otomatis.
+                    Pindahkan santri ke rombongan belajar lain pada tahun ajaran yang sama. Kapasitas kelas akan diperiksa secara otomatis.
                 </p>
 
                 <form method="POST" action="{{ route('admin.students.transfer-classroom', $student) }}" class="space-y-4">
                     @csrf
+                    <input type="hidden" name="original_classroom_id" value="{{ $student->classroom_id }}">
                     <div>
-                        <label class="form-label text-xs">Pilih Kelas Baru</label>
-                        <select name="classroom_id" class="form-input text-xs" required>
+                        <label for="classroom_id" class="label text-xs">Pilih Kelas Baru</label>
+                        <select id="classroom_id" name="classroom_id" class="input text-xs" required>
                             @foreach($availableClassrooms as $cls)
-                                <option value="{{ $cls->id }}" {{ $student->classroom_id == $cls->id ? 'selected' : '' }}>
+                                <option value="{{ $cls->id }}" {{ old('classroom_id', $student->classroom_id) == $cls->id ? 'selected' : '' }}>
                                     Kelas {{ $cls->name }} ({{ $cls->students_count }}/{{ $cls->capacity }} Santri)
                                     @if($cls->id == $student->classroom_id) - Kelas Saat Ini @endif
                                 </option>
                             @endforeach
                         </select>
+                        @error('classroom_id')<p class="error-text">{{ $message }}</p>@enderror
                     </div>
 
                     <button type="submit" class="btn-primary w-full text-xs justify-center">
@@ -252,7 +256,7 @@
                         </div>
                     </dl>
                     <div class="mt-4 pt-3 border-t border-line">
-                        <a href="{{ route('admin.ppdb.show', $student->registration) }}" class="btn-secondary w-full text-xs justify-center">
+                        <a href="{{ route('admin.ppdb.show', $student->registration) }}" class="btn-outline w-full text-xs justify-center">
                             <x-icon name="eye" class="size-3.5" />
                             <span>Lihat Berkas PPDB</span>
                         </a>
@@ -261,4 +265,5 @@
             @endif
         </div>
     </div>
+    <x-confirm-modal name="change-status" title="Ubah status siswa?" message="Perubahan berlaku pada status akademik siswa dan akses menu SPP." confirmText="Ya, Ubah Status" />
 </x-layouts.dashboard>
