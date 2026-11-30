@@ -1,6 +1,6 @@
 <x-layouts.dashboard title="Pendaftaran PPDB">
 <x-page-header title="Dashboard Pendaftar PPDB" />
-@if($registration->submitted_at && $registration->status !== \App\Enums\PpdbRegistrationStatus::PENDING_DOCUMENTS)<a class="btn-outline mb-5" href="{{ route('siswa.ppdb.proof') }}">Unduh Bukti Pendaftaran</a>@endif
+@if($registration->submitted_at && $registration->status !== \App\Enums\PpdbRegistrationStatus::PENDING_DOCUMENTS)<a data-no-page-loader class="btn-outline mb-5" href="{{ route('siswa.ppdb.proof') }}">Unduh Bukti Pendaftaran</a>@endif
 @include('admin.content.errors')
 @php
     $editable=in_array($registration->status,[\App\Enums\PpdbRegistrationStatus::PENDING_DOCUMENTS,\App\Enums\PpdbRegistrationStatus::REVISION],true);
@@ -23,7 +23,7 @@
         $canUpload=$editable && ($registration->status===\App\Enums\PpdbRegistrationStatus::PENDING_DOCUMENTS || !$document || $document->status===\App\Enums\PpdbDocumentStatus::REJECTED);
     @endphp
     <article class="card min-w-0"><div class="mb-3 flex flex-wrap items-center gap-2"><h3 class="font-semibold">{{ $type->label() }}</h3><span class="badge-info">{{ $required?'Wajib':'Opsional' }}</span></div>
-    @if($document)<x-status-badge :status="$document->status" type="document" /><p class="mt-3 break-all text-sm text-muted">{{ $document->original_name }}</p>@if($document->note)<p class="mt-3 whitespace-pre-line text-sm text-danger">{{ $document->note }}</p>@endif<a href="{{ route('siswa.ppdb.view-document',$document) }}" class="btn-ghost mt-3">Unduh Berkas Tersimpan</a>@else<p class="text-sm text-muted">Belum ada berkas.</p>@endif
+    @if($document)<x-status-badge :status="$document->status" type="document" /><p class="mt-3 break-all text-sm text-muted">{{ $document->original_name }}</p>@if($document->note)<p class="mt-3 whitespace-pre-line text-sm text-danger">{{ $document->note }}</p>@endif<a data-no-page-loader href="{{ route('siswa.ppdb.view-document',$document) }}" class="btn-ghost mt-3">Unduh Berkas Tersimpan</a>@else<p class="text-sm text-muted">Belum ada berkas.</p>@endif
     @if($canUpload)<form method="POST" action="{{ route('siswa.ppdb.upload-document') }}" enctype="multipart/form-data" class="mt-4 space-y-3" x-data="{submitting:false}" @submit="submitting=true">@csrf<input type="hidden" name="type" value="{{ $type->value }}"><x-file-upload name="file" :id="'file-'.$type->value" :label="'Unggah '.$type->label()" :accept="$type===\App\Enums\PpdbDocumentType::PHOTO?'image/jpeg,image/png':'image/jpeg,image/png,application/pdf'" :formats="$type===\App\Enums\PpdbDocumentType::PHOTO?'JPG, PNG':'JPG, PNG, PDF'" required /><x-primary-button x-bind:disabled="submitting">{{ $document?'Ganti Berkas':'Unggah Berkas' }}</x-primary-button></form>@endif
     </article>
 @endforeach

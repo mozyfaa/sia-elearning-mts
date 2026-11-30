@@ -1,3 +1,4 @@
+import './page-loader';
 import './dashboard-charts';
 import Alpine from 'alpinejs';
 

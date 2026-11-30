@@ -2,7 +2,7 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form x-data="{ submitting: false }" @submit="submitting = true" method="POST" action="{{ route('login') }}">
+    <form x-data="{ submitting: false }" @submit="submitting = true" data-page-loader-submit method="POST" action="{{ route('login') }}">
         @csrf
 
         <!-- Email Address -->

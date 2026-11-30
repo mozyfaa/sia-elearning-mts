@@ -1,7 +1,7 @@
 <x-layouts.dashboard title="Laporan Administrasi">
 <x-page-header title="{{ match($type){'payments'=>'Rekap Pembayaran SPP','arrears'=>'Tunggakan SPP','ppdb'=>'Rekap Pendaftar PPDB',default=>'Laporan Per Siswa'} }}">
 <x-slot:actions><a class="btn-outline" href="{{ route('admin.reports.index') }}">Semua Laporan</a>
-@if($type!=='students')<a class="btn-primary" href="{{ route('admin.reports.'.$type.'.export',$filters) }}">Export Excel</a>@endif</x-slot:actions>
+@if($type!=='students')<a data-no-page-loader class="btn-primary" href="{{ route('admin.reports.'.$type.'.export',$filters) }}">Export Excel</a>@endif</x-slot:actions>
 </x-page-header>
 @include('admin.content.errors')
 <p class="card-highlight mb-5 text-sm leading-relaxed">{{ $definition }} Kelas menggunakan penempatan siswa saat ini.</p>

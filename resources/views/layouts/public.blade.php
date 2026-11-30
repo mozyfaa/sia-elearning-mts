@@ -28,7 +28,9 @@
     @stack('styles')
     @if($school->logo)<meta property="og:image" content="{{ asset('storage/'.$school->logo) }}">@endif
 </head>
-<body class="bg-surface text-ink font-sans antialiased flex flex-col min-h-screen">
+<body class="public-portal bg-surface text-ink font-sans antialiased flex flex-col min-h-screen">
+    <x-page-loader />
+    <a href="#konten-publik" class="skip-link">Lewati ke konten</a>
     <x-toast />
 
     <!-- Top Thin Strip: Tanggal Masehi & Hijriah (Desktop) -->
@@ -52,11 +54,11 @@
     </div>
 
     <!-- Sticky Navbar -->
-    <header class="sticky top-0 z-40 bg-primary text-white shadow-md" x-data="{ mobileMenu: false }">
+    <header class="public-nav sticky top-0 z-40 bg-primary text-white shadow-md" x-data="{ mobileMenu: false }" @keydown.escape.window="mobileMenu = false">
         <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div class="flex h-16 items-center justify-between">
                 <!-- Brand Logo & Name -->
-                <a href="{{ route('home') }}" class="flex items-center gap-3 min-w-0">
+                <a href="{{ route('home') }}" class="flex items-center gap-3 min-w-0 lg:max-w-xs xl:max-w-sm">
                     <x-school-logo class="size-10 bg-white/10 p-1" :school="$school" />
                     <div class="truncate">
                         <span class="block text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">
@@ -106,7 +108,7 @@
                     <button
                         type="button"
                         @click="mobileMenu = !mobileMenu"
-                        class="p-2 text-white hover:bg-primary-dark rounded-lg focus:outline-none"
+                        class="min-h-11 min-w-11 p-2 text-white hover:bg-primary-dark rounded-lg"
                         :aria-expanded="mobileMenu" aria-controls="menu-publik" aria-label="Buka menu navigasi"
                     >
                         <x-icon x-show="!mobileMenu" name="bars-3" class="size-6" />
@@ -158,12 +160,12 @@
     </header>
 
     <!-- Main Content -->
-    <main class="min-w-0 flex-1">
+    <main id="konten-publik" class="min-w-0 flex-1">
         {{ $slot }}
     </main>
 
     <!-- Footer -->
-    <footer class="bg-primary text-white border-t border-primary-dark">
+    <footer class="public-footer bg-primary-dark text-white border-t border-primary-dark">
         <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <!-- Col 1: Identitas -->

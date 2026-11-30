@@ -12,7 +12,7 @@
                 @if(auth()->user()->role === \App\Enums\UserRole::SUPERADMIN && !$sppPayment->isVoided())
                     <button type="button" class="btn-danger" :disabled="submitting" @click="$dispatch('open-modal',{name:'void-payment',form:'void-payment-form'})">Batalkan Pembayaran</button>
                 @endif
-                @if($sppPayment->canBePrinted())<a class="btn-primary" href="{{ route('admin.spp-payments.receipt',$sppPayment) }}">Unduh Kwitansi PDF</a>@endif
+                @if($sppPayment->canBePrinted())<a data-no-page-loader class="btn-primary" href="{{ route('admin.spp-payments.receipt',$sppPayment) }}">Unduh Kwitansi PDF</a>@endif
             </x-slot:actions>
         </x-page-header>
 @include('admin.content.errors')
@@ -30,7 +30,7 @@
                         <p class="mt-1 font-semibold break-words">
                             Alasan Pembatalan: "{{ $sppPayment->void_reason }}"
                         </p>
-                        <p class="mt-1 text-[11px] text-muted">
+                        <p class="mt-1 text-sm text-muted">
                             Tagihan yang terkait saat pembatalan dikembalikan menjadi belum lunas. Tagihan dapat dilunasi kembali melalui pembayaran baru.
                         </p>
                     </div>
@@ -63,8 +63,8 @@
                         <p class="rounded-xl bg-surface p-4 text-sm text-muted">Rincian bulan pembayaran lama tidak tersedia setelah pembatalan karena hubungan tagihan ke pembayaran telah dilepas. Nomor kwitansi, total, tanggal, petugas, dan bukti pembayaran historis tetap tercatat.</p><p class="mt-4 font-semibold">Total pembayaran historis: Rp {{ number_format($sppPayment->total_amount,0,',','.') }}</p>
                     @else
                     <div class="overflow-x-auto">
-                        <table class="w-full text-xs text-left">
-                            <thead class="bg-surface-alt text-muted uppercase border-b border-line">
+                        <table class="table">
+                            <thead class="bg-surface text-muted uppercase border-b border-line">
                                 <tr>
                                     <th class="py-2.5 px-3">No</th>
                                     <th class="py-2.5 px-3">Bulan Tagihan</th>
@@ -106,7 +106,7 @@
 
                     @endif
                     @if($sppPayment->note)
-                        <div class="mt-4 p-3 rounded-lg bg-surface-alt text-xs">
+                        <div class="mt-4 p-3 rounded-lg bg-surface text-xs">
                             <strong class="text-ink block mb-0.5">Catatan Kasir:</strong>
                             <p class="text-muted">{{ $sppPayment->note }}</p>
                         </div>
@@ -159,7 +159,7 @@
                         </div>
                         <div class="flex justify-between py-1 border-b border-line">
                             <span class="text-muted">Metode:</span>
-                            <span class="badge badge-info text-[10px] uppercase font-bold">{{ $sppPayment->method->label() }}</span>
+                            <span class="badge badge-info text-xs uppercase font-bold">{{ $sppPayment->method->label() }}</span>
                         </div>
                         <div class="flex justify-between py-1 border-b border-line">
                             <span class="text-muted">Petugas Kasir:</span>
@@ -167,7 +167,7 @@
                         </div>
                         <div class="flex justify-between py-1">
                             <span class="text-muted">Waktu Catat:</span>
-                            <span class="text-muted text-[11px]">{{ $sppPayment->created_at->format('d/m/Y H:i') }}</span>
+                            <span class="text-muted text-sm">{{ $sppPayment->created_at->format('d/m/Y H:i') }}</span>
                         </div>
                     </div>
 

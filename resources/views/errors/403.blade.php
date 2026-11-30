@@ -10,6 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-surface font-sans text-ink min-h-screen flex items-center justify-center p-4">
+    <x-page-loader />
     <div class="max-w-md w-full text-center card p-8 shadow-lg border border-line">
         <div class="size-20 rounded-full bg-danger-soft text-danger flex items-center justify-center mx-auto mb-6">
             <x-icon name="shield-exclamation" class="size-10" />

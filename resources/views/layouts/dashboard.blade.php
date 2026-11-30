@@ -36,12 +36,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body x-data="{ sidebar: false, desktop: window.innerWidth >= 1024 }" @resize.window="desktop = window.innerWidth >= 1024" @keydown.escape.window="sidebar = false">
+<body class="dashboard-shell" x-data="{ sidebar: false, desktop: window.innerWidth >= 1024 }" @resize.window="desktop = window.innerWidth >= 1024" @keydown.escape.window="sidebar = false">
+    <x-page-loader />
     <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-4">Lewati ke konten</a>
     <x-toast />
     {{ $toast ?? '' }}
     <button x-cloak x-show="sidebar" @click="sidebar = false" class="fixed inset-0 z-40 bg-ink/50 lg:hidden" aria-label="Tutup menu"></button>
-    <aside id="sidebar" :class="sidebar ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-primary text-white transition-transform" :inert="!sidebar && !desktop">
+    <aside id="sidebar" :class="sidebar ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="dashboard-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-primary-dark text-white transition-transform" :inert="!sidebar && !desktop">
         <div class="flex h-16 shrink-0 items-center gap-3 border-b border-white/20 px-4">
             <x-school-logo :school="$school" class="size-10" />
             <a href="{{ route($dashboard) }}" class="min-w-0 flex-1 truncate text-sm font-bold">{{ $schoolName }}</a>
@@ -61,24 +62,24 @@
         <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-3 border-t border-white/20 p-4 text-sm text-white/80 hover:bg-primary-dark"><x-icon name="arrow-right" />Portal Publik</a>
     </aside>
     <div class="min-w-0 lg:pl-64">
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 md:px-6">
+        <header class="dashboard-topbar sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 md:px-6">
             <div class="flex min-w-0 items-center gap-2"><button @click="sidebar = !sidebar" :aria-expanded="sidebar" aria-controls="sidebar" class="btn-ghost lg:hidden" aria-label="Buka menu"><x-icon name="bars-3" /></button><span class="truncate text-sm font-semibold">{{ $title ?? 'Dasbor' }}</span></div>
             <div class="flex shrink-0 items-center gap-4">
                 <x-hijri-date class="hidden max-w-sm text-xs text-muted md:block" />
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
                     <button @click="open = !open" :aria-expanded="open" aria-controls="profil-menu" class="flex min-h-11 items-center gap-2 rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-primary" aria-label="Menu profil">
                         <span class="flex size-9 items-center justify-center rounded-full bg-secondary text-sm font-bold text-primary">{{ mb_strtoupper(mb_substr($user->name, 0, 2)) }}</span>
-                        <span class="hidden max-w-40 truncate text-sm md:block">{{ $user->name }}</span>
+                        <span class="hidden max-w-40 text-left md:block"><span class="block truncate text-sm font-semibold">{{ $user->name }}</span><span class="block text-xs text-muted">{{ $user->role->label() }}</span></span>
                     </button>
                     <div id="profil-menu" x-cloak x-show="open" x-transition class="absolute right-0 mt-2 w-60 rounded-xl border border-line bg-white p-3 shadow-card">
                         <p class="truncate text-sm font-semibold">{{ $user->name }}</p><span class="badge-info my-2">{{ $user->role->label() }}</span>
                         <a href="{{ route('profile.edit') }}" class="btn-ghost w-full justify-start">Profil Akun</a>
-                        <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-ghost w-full justify-start text-danger"><x-icon name="arrow-left-on-rectangle" />Keluar</button></form>
+                        <form data-page-loader-submit method="POST" action="{{ route('logout') }}">@csrf<button class="btn-ghost w-full justify-start text-danger"><x-icon name="arrow-left-on-rectangle" />Keluar</button></form>
                     </div>
                 </div>
             </div>
         </header>
-        <main id="konten-utama" class="mx-auto w-full min-w-0 max-w-7xl p-4 md:p-6">{{ $slot }}</main>
+        <main id="konten-utama" class="dashboard-content mx-auto w-full min-w-0 max-w-7xl p-4 md:p-6">{{ $slot }}</main>
     </div>
     @stack('scripts')
 </body>

@@ -20,7 +20,7 @@
             </div>
         </form>
 
-        <form x-data="{ submitting: false }" @submit="submitting = true" method="POST" action="{{ route('logout') }}">
+        <form x-data="{ submitting: false }" @submit="submitting = true" data-page-loader-submit method="POST" action="{{ route('logout') }}">
             @csrf
 
             <button type="submit" class="underline text-sm text-muted hover:text-ink rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
