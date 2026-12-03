@@ -17,7 +17,7 @@
         <form method="GET" action="{{ route('admin.spp-payments.create') }}" class="flex flex-col sm:flex-row items-end gap-3">
             <div class="flex-1 w-full">
                 <label class="label text-xs font-bold text-ink">Langkah 1: Cari & Pilih Santri</label>
-                <input class="input mb-2" name="search" placeholder="Cari nama atau NIS" value="{{ request('search') }}"><button class="btn-outline mb-2">Cari Siswa</button><select name="student_id" class="input text-xs" onchange="this.form.submit()">
+                <input class="input mb-2" name="search" placeholder="Cari nama atau NIS" value="{{ request('search') }}"><button class="btn-outline mb-2">Cari Siswa</button><select name="student_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">-- Pilih Santri --</option>
                     @foreach($students as $st)
                         <option value="{{ $st->id }}" {{ $studentId == $st->id ? 'selected' : '' }}>

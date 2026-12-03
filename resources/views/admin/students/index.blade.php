@@ -26,7 +26,7 @@
 
             <div>
                 <label class="label text-xs">Filter Kelas</label>
-                <select name="classroom_id" class="input text-xs" onchange="this.form.submit()">
+                <select name="classroom_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">Semua Kelas</option>
                     @foreach($classrooms as $cls)
                         <option value="{{ $cls->id }}" {{ $classroomId == $cls->id ? 'selected' : '' }}>
@@ -38,7 +38,7 @@
 
             <div>
                 <label class="label text-xs">Tahun Masuk</label>
-                <select name="academic_year_id" class="input text-xs" onchange="this.form.submit()">
+                <select name="academic_year_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">Semua Tahun Masuk</option>
                     @foreach($academicYears as $ay)
                         <option value="{{ $ay->id }}" {{ $academicYearId == $ay->id ? 'selected' : '' }}>
@@ -51,7 +51,7 @@
             <div>
                 <label class="label text-xs">Status Keaktifan</label>
                 <div class="flex gap-2">
-                    <select name="status" class="input text-xs" onchange="this.form.submit()">
+                    <select name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                         <option value="">Semua Status</option>
                         <option value="active" {{ $status === 'active' ? 'selected' : '' }}>Aktif</option>
                         <option value="inactive" {{ $status === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>

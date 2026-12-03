@@ -22,7 +22,7 @@
 
             <div>
                 <label class="label text-xs">Metode Pembayaran</label>
-                <select name="method" class="input text-xs" onchange="this.form.submit()">
+                <select name="method" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">Semua Metode</option>
                     <option value="cash" {{ $method === 'cash' ? 'selected' : '' }}>Tunai</option>
                     <option value="transfer" {{ $method === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
@@ -32,7 +32,7 @@
 
             <div>
                 <label class="label text-xs">Status Transaksi</label>
-                <select name="status" class="input text-xs" onchange="this.form.submit()">
+                <select name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">Semua Status</option>
                     <option value="valid" {{ $status === 'valid' ? 'selected' : '' }}>Sah / Berhasil</option>
                     <option value="void" {{ $status === 'void' ? 'selected' : '' }}>Dibatalkan (Void)</option>
@@ -41,13 +41,13 @@
 
             <div>
                 <label class="label text-xs">Tanggal Mulai</label>
-                <input type="date" name="start_date" value="{{ $startDate }}" class="input text-xs" onchange="this.form.submit()">
+                <input type="date" name="start_date" value="{{ $startDate }}" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
             </div>
 
             <div>
                 <label class="label text-xs">Tanggal Akhir</label>
                 <div class="flex gap-2">
-                    <input type="date" name="end_date" value="{{ $endDate }}" class="input text-xs" onchange="this.form.submit()">
+                    <input type="date" name="end_date" value="{{ $endDate }}" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     @if($search || $method || $status || $startDate || $endDate)
                         <a href="{{ route('admin.spp-payments.index') }}" class="btn-ghost text-xs px-2.5" title="Reset filter">
                             <x-icon name="refresh" class="size-4" />

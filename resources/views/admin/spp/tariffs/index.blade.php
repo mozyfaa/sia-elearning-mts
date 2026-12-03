@@ -17,7 +17,7 @@
         <form method="GET" action="{{ route('admin.spp-tariffs.index') }}" class="flex flex-wrap items-center gap-4">
             <div class="w-full sm:w-72">
                 <label class="form-label text-xs">Pilih Tahun Ajaran</label>
-                <select name="academic_year_id" class="form-input text-xs" onchange="this.form.elements.wave_id.value = ''; this.form.submit()">
+                <select name="academic_year_id" class="form-input text-xs" onchange="this.form.elements.wave_id.value = ''; this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     @forelse($academicYears as $year)
                         <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
                             {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}

@@ -49,7 +49,7 @@
 
                 <div>
                     <label class="label text-xs">Tahun Ajaran</label>
-                    <select name="academic_year_id" class="input text-xs" onchange="this.form.submit()">
+                    <select name="academic_year_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                         @foreach($academicYears as $year)
                             <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
                                 {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}
@@ -60,7 +60,7 @@
 
                 <div>
                     <label class="label text-xs">Kelas</label>
-                    <select name="classroom_id" class="input text-xs" onchange="this.form.submit()">
+                    <select name="classroom_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                         <option value="">Semua Kelas</option>
                         @foreach($classrooms as $cls)
                             <option value="{{ $cls->id }}" {{ $classroomId == $cls->id ? 'selected' : '' }}>
@@ -72,7 +72,7 @@
 
                 <div>
                     <label class="label text-xs">Bulan</label>
-                    <select name="month" class="input text-xs" onchange="this.form.submit()">
+                    <select name="month" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                         <option value="">Semua Bulan</option>
                         @for($m = 1; $m <= 12; $m++)
                             @php
@@ -86,7 +86,7 @@
                 <div>
                     <label class="label text-xs">Status Tagihan</label>
                     <div class="flex gap-2">
-                        <select name="status" class="input text-xs" onchange="this.form.submit()">
+                        <select name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                             <option value="">Semua Status</option>
                             <option value="paid" {{ $status === 'paid' ? 'selected' : '' }}>Lunas</option>
                             <option value="unpaid" {{ $status === 'unpaid' ? 'selected' : '' }}>Belum Lunas</option>
