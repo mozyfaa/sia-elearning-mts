@@ -15,8 +15,8 @@
     <!-- Filter Tahun Ajaran -->
     <div class="card p-4 mb-6">
         <form method="GET" action="{{ route('admin.classrooms.index') }}" class="flex items-center gap-4">
-            <label class="text-xs font-semibold text-ink whitespace-nowrap">Tahun Ajaran:</label>
-            <select name="academic_year_id" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()" class="input text-xs py-1.5 max-w-xs">
+            <label for="ui-academic_year_id" class="text-xs font-semibold text-ink whitespace-nowrap">Tahun Ajaran:</label>
+            <select id="ui-academic_year_id" aria-label="Tahun Ajaran" name="academic_year_id" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()" class="input text-xs py-1.5 max-w-xs">
                 @foreach($academicYears as $ay)
                     <option value="{{ $ay->id }}" {{ $selectedYearId == $ay->id ? 'selected' : '' }}>
                         {{ $ay->name }} {{ $ay->is_active ? '(Aktif)' : '' }}

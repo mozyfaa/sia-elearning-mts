@@ -15,18 +15,18 @@
     <div class="card mb-6">
         <form method="GET" action="{{ route('admin.students.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-                <label class="label text-xs">Pencarian Nama / NIS / NISN</label>
+                <label for="ui-search" class="label text-xs">Pencarian Nama / NIS / NISN</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted">
                         <x-icon name="search" class="size-4" />
                     </span>
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari santri..." class="input pl-9 text-xs">
+                    <input id="ui-search" aria-label="Pencarian Nama / NIS / NISN" type="text" name="search" value="{{ $search }}" placeholder="Cari santri..." class="input pl-9 text-xs">
                 </div>
             </div>
 
             <div>
-                <label class="label text-xs">Filter Kelas</label>
-                <select name="classroom_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                <label for="ui-classroom_id" class="label text-xs">Filter Kelas</label>
+                <select id="ui-classroom_id" aria-label="Filter Kelas" name="classroom_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">Semua Kelas</option>
                     @foreach($classrooms as $cls)
                         <option value="{{ $cls->id }}" {{ $classroomId == $cls->id ? 'selected' : '' }}>
@@ -37,8 +37,8 @@
             </div>
 
             <div>
-                <label class="label text-xs">Tahun Masuk</label>
-                <select name="academic_year_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                <label for="ui-academic_year_id" class="label text-xs">Tahun Masuk</label>
+                <select id="ui-academic_year_id" aria-label="Tahun Masuk" name="academic_year_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">Semua Tahun Masuk</option>
                     @foreach($academicYears as $ay)
                         <option value="{{ $ay->id }}" {{ $academicYearId == $ay->id ? 'selected' : '' }}>
@@ -49,9 +49,9 @@
             </div>
 
             <div>
-                <label class="label text-xs">Status Keaktifan</label>
+                <label for="ui-status" class="label text-xs">Status Keaktifan</label>
                 <div class="flex gap-2">
-                    <select name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                    <select id="ui-status" aria-label="Status" name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                         <option value="">Semua Status</option>
                         <option value="active" {{ $status === 'active' ? 'selected' : '' }}>Aktif</option>
                         <option value="inactive" {{ $status === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>

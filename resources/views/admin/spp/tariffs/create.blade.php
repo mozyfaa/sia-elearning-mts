@@ -17,8 +17,8 @@
             @csrf
 
             <div>
-                <label class="form-label text-xs">Tahun Ajaran <span class="text-danger">*</span></label>
-                <select name="academic_year_id" class="form-input text-xs" required>
+                <label for="ui-academic_year_id" class="label text-xs">Tahun Ajaran <span class="text-danger">*</span></label>
+                <select id="ui-academic_year_id" aria-label="Tahun Ajaran" name="academic_year_id" class="input text-xs" required>
                     @foreach($academicYears as $year)
                         <option value="{{ $year->id }}" {{ old('academic_year_id', $selectedYearId) == $year->id ? 'selected' : '' }}>
                             {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}
@@ -29,8 +29,8 @@
             </div>
 
             <div>
-                <label class="form-label text-xs">Gelombang PPDB <span class="text-danger">*</span></label>
-                <select name="ppdb_wave_id" class="form-input text-xs" required>
+                <label for="ui-ppdb_wave_id" class="label text-xs">Gelombang PPDB <span class="text-danger">*</span></label>
+                <select id="ui-ppdb_wave_id" aria-label="Gelombang PPDB" name="ppdb_wave_id" class="input text-xs" required>
                     <option value="">-- Pilih Gelombang --</option>
                     @foreach($waves as $wave)
                         <option value="{{ $wave->id }}" {{ old('ppdb_wave_id') == $wave->id ? 'selected' : '' }}>
@@ -42,8 +42,8 @@
             </div>
 
             <div>
-                <label class="form-label text-xs">Jalur Pendaftaran <span class="text-danger">*</span></label>
-                <select name="ppdb_track_id" class="form-input text-xs" required>
+                <label for="ui-ppdb_track_id" class="label text-xs">Jalur Pendaftaran <span class="text-danger">*</span></label>
+                <select id="ui-ppdb_track_id" aria-label="Jalur Pendaftaran" name="ppdb_track_id" class="input text-xs" required>
                     <option value="">-- Pilih Jalur --</option>
                     @foreach($tracks as $track)
                         <option value="{{ $track->id }}" {{ old('ppdb_track_id') == $track->id ? 'selected' : '' }}>
@@ -55,8 +55,8 @@
             </div>
 
             <div>
-                <label class="form-label text-xs">Nominal SPP per Bulan (Rp) <span class="text-danger">*</span></label>
-                <input type="number" name="amount_per_month" value="{{ old('amount_per_month', 150000) }}" min="0" step="5000" class="form-input text-xs" placeholder="Contoh: 150000" required>
+                <label class="label text-xs">Nominal SPP per Bulan (Rp) <span class="text-danger">*</span></label>
+                <input id="ui-amount_per_month" aria-label="Nominal per Bulan (Rp)" type="number" name="amount_per_month" value="{{ old('amount_per_month', 150000) }}" min="0" step="5000" class="input text-xs" placeholder="Contoh: 150000" required>
                 <p class="text-[11px] text-muted mt-1">Masukkan angka tanpa titik atau koma.</p>
                 @error('amount_per_month') <p class="error-text text-xs mt-1">{{ $message }}</p> @enderror
             </div>

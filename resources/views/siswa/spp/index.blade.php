@@ -75,14 +75,14 @@
                         <div class="flex items-start justify-between gap-2 mb-2">
                             <div>
                                 <h4 class="font-bold text-ink text-sm">{{ $bill->month_name }}</h4>
-                                <span class="text-[11px] text-muted">{{ $bill->year }}</span>
+                                <span class="text-sm text-muted">{{ $bill->year }}</span>
                             </div>
                             <x-status-badge :status="$bill->computed_status" type="spp" />
                         </div>
 
                         <div class="mt-3 pt-3 border-t border-line/60 flex items-end justify-between">
                             <div>
-                                <span class="text-[10px] text-muted block">Besaran SPP:</span>
+                                <span class="text-xs text-muted block">Besaran SPP:</span>
                                 <span class="font-mono font-bold text-ink text-sm">
                                     Rp {{ number_format($bill->amount, 0, ',', '.') }}
                                 </span>
@@ -94,7 +94,7 @@
                                     <span>Kwitansi</span>
                                 </a>
                             @else
-                                <span class="text-[10px] text-muted">
+                                <span class="text-xs text-muted">
                                     Jatuh tempo: {{ $bill->due_date ? $bill->due_date->format('d/m') : '-' }}
                                 </span>
                             @endif
@@ -121,8 +121,8 @@
             <p class="text-xs text-muted text-center py-4">Belum ada transaksi pembayaran yang tercatat.</p>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
-                    <thead class="bg-surface-alt text-muted uppercase border-b border-line">
+                <table class="table">
+                    <thead class="bg-surface text-muted uppercase border-b border-line">
                         <tr>
                             <th class="py-2.5 px-3">No. Kwitansi</th>
                             <th class="py-2.5 px-3">Tanggal Bayar</th>
@@ -140,7 +140,7 @@
                                 <td class="py-2.5 px-3">
                                     <div class="flex flex-wrap gap-1">
                                         @foreach($payment->bills as $b)
-                                            <span class="inline-block bg-surface px-1.5 py-0.5 rounded text-[10px] font-medium border border-line">
+                                            <span class="inline-block bg-surface px-1.5 py-0.5 rounded text-xs font-medium border border-line">
                                                 {{ $b->month_name }}
                                             </span>
                                         @endforeach
@@ -149,7 +149,7 @@
                                 <td class="py-2.5 px-3 font-mono font-bold text-ink">
                                     Rp {{ number_format($payment->total_amount, 0, ',', '.') }}
                                 </td>
-                                <td class="py-2.5 px-3 uppercase text-[10px] font-bold">
+                                <td class="py-2.5 px-3 uppercase text-xs font-bold">
                                     {{ $payment->method->label() }}
                                 </td>
                                 <td class="py-2.5 px-3 text-right">

@@ -6,7 +6,7 @@
     'actionUrl' => null,
 ])
 
-<div class="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-line bg-surface">
+<div class="empty-state flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-line bg-surface">
     <div class="flex size-14 items-center justify-center rounded-2xl bg-secondary text-primary-dark mb-4">
         <x-icon :name="$icon" class="size-7" />
     </div>

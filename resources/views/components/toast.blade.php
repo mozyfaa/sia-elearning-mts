@@ -19,7 +19,7 @@
         x-data="{ show: true }"
         x-show="show"
         x-init="setTimeout(() => show = false, 4000)"
-        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="opacity-0 translate-y-2 sm:translate-y-0 sm:translate-x-2"
         x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
         x-transition:leave="transition ease-in duration-200"
@@ -50,7 +50,7 @@
             <button
                 type="button"
                 @click="show = false"
-                class="shrink-0 text-slate-400 hover:text-ink transition p-1"
+                class="shrink-0 min-h-11 min-w-11 flex items-center justify-center text-muted hover:text-ink transition rounded-lg"
                 aria-label="Tutup notifikasi"
             >
                 <x-icon name="x-mark" class="size-4" />

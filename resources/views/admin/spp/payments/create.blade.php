@@ -16,8 +16,8 @@
     <div class="card mb-6">
         <form method="GET" action="{{ route('admin.spp-payments.create') }}" class="flex flex-col sm:flex-row items-end gap-3">
             <div class="flex-1 w-full">
-                <label class="label text-xs font-bold text-ink">Langkah 1: Cari & Pilih Santri</label>
-                <input class="input mb-2" name="search" placeholder="Cari nama atau NIS" value="{{ request('search') }}"><button class="btn-outline mb-2">Cari Siswa</button><select name="student_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                <label for="ui-search" class="label text-xs font-bold text-ink">Langkah 1: Cari & Pilih Santri</label>
+                <input id="ui-search" aria-label="Langkah 1: Cari & Pilih Santri" class="input mb-2" name="search" placeholder="Cari nama atau NIS" value="{{ request('search') }}"><button class="btn-outline mb-2">Cari Siswa</button><select id="ui-student_id" aria-label="Siswa untuk pembayaran" name="student_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">-- Pilih Santri --</option>
                     @foreach($students as $st)
                         <option value="{{ $st->id }}" {{ $studentId == $st->id ? 'selected' : '' }}>
@@ -90,7 +90,7 @@
                                         <x-icon name="check-square" class="size-4 text-primary" />
                                         <span>Langkah 2: Pilih Bulan Tagihan yang Dibayar</span>
                                     </h3>
-                                    <p class="text-[11px] text-muted mt-0.5">Centang satu atau beberapa bulan sekaligus untuk dibayar dalam 1 kwitansi.</p>
+                                    <p class="text-sm text-muted mt-0.5">Centang satu atau beberapa bulan sekaligus untuk dibayar dalam 1 kwitansi.</p>
                                 </div>
 
                                 @if($unpaidBills->isNotEmpty())
@@ -110,7 +110,7 @@
                             @else
                                 <div class="space-y-2.5">
                                     @foreach($unpaidBills as $bill)
-                                        <label class="flex items-center justify-between p-3.5 rounded-xl border border-line bg-surface hover:bg-surface-alt transition-colors cursor-pointer">
+                                        <label class="payment-choice flex items-center justify-between p-3.5 rounded-xl border border-line bg-surface hover:bg-secondary transition-colors cursor-pointer">
                                             <div class="flex items-center gap-3">
                                                 <input
                                                     type="checkbox"
@@ -124,7 +124,7 @@
                                                     <div class="font-bold text-ink text-xs">
                                                         SPP Bulan {{ $bill->month_name }} {{ $bill->year }}
                                                     </div>
-                                                    <div class="text-[11px] text-muted">
+                                                    <div class="text-sm text-muted">
                                                         Jatuh tempo: {{ $bill->due_date ? $bill->due_date->format('d/m/Y') : '-' }}
                                                     </div>
                                                 </div>
@@ -132,7 +132,7 @@
 
                                             <div class="flex items-center gap-3">
                                                 @if($bill->computed_status === 'overdue')
-                                                    <span class="badge badge-danger text-[10px]">Menunggak</span>
+                                                    <span class="badge badge-danger text-xs">Menunggak</span>
                                                 @endif
                                                 <span class="font-mono font-bold text-ink text-sm">
                                                     Rp {{ number_format($bill->amount, 0, ',', '.') }}
@@ -151,7 +151,7 @@
 
                     <!-- KOLOM KANAN (1/3): PANEL PEMBAYARAN STICKY -->
                     <div class="space-y-6">
-                        <div class="card sticky top-20 shadow-md">
+                        <div class="payment-summary card sticky top-20 shadow-md">
                             <h3 class="font-bold text-sm text-ink pb-3 border-b border-line mb-4 flex items-center gap-2">
                                 <x-icon name="wallet" class="size-4 text-primary" />
                                 <span>Langkah 3: Rincian Pembayaran</span>
@@ -171,15 +171,15 @@
                                     <div class="grid grid-cols-3 gap-2 mt-1">
                                         <label class="border border-line rounded-lg p-2.5 text-center cursor-pointer hover:border-primary transition-colors flex flex-col items-center">
                                             <input type="radio" name="method" value="cash" checked class="text-primary focus:ring-primary size-3 mb-1">
-                                            <span class="font-bold text-[11px] text-ink">Tunai</span>
+                                            <span class="font-bold text-sm text-ink">Tunai</span>
                                         </label>
                                         <label class="border border-line rounded-lg p-2.5 text-center cursor-pointer hover:border-primary transition-colors flex flex-col items-center">
                                             <input type="radio" name="method" value="transfer" class="text-primary focus:ring-primary size-3 mb-1">
-                                            <span class="font-bold text-[11px] text-ink">Transfer</span>
+                                            <span class="font-bold text-sm text-ink">Transfer</span>
                                         </label>
                                         <label class="border border-line rounded-lg p-2.5 text-center cursor-pointer hover:border-primary transition-colors flex flex-col items-center">
                                             <input type="radio" name="method" value="qris" class="text-primary focus:ring-primary size-3 mb-1">
-                                            <span class="font-bold text-[11px] text-ink">QRIS</span>
+                                            <span class="font-bold text-sm text-ink">QRIS</span>
                                         </label>
                                     </div>
                                     @error('method') <p class="error-text text-xs mt-1">{{ $message }}</p> @enderror
@@ -187,23 +187,23 @@
 
                                 <!-- Tanggal Bayar -->
                                 <div>
-                                    <label class="label font-bold text-ink">Tanggal Pembayaran <span class="text-danger">*</span></label>
-                                    <input type="date" name="paid_at" value="{{ old('paid_at', date('Y-m-d')) }}" class="input text-xs" required>
+                                    <label for="ui-paid_at" class="label font-bold text-ink">Tanggal Pembayaran <span class="text-danger">*</span></label>
+                                    <input id="ui-paid_at" aria-label="Tanggal Pembayaran" type="date" name="paid_at" value="{{ old('paid_at', date('Y-m-d')) }}" class="input text-xs" required>
                                     @error('paid_at') <p class="error-text text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
 
                                 <!-- Bukti Pembayaran Opsional -->
                                 <div>
-                                    <label class="label font-bold text-ink">Bukti Transaksi (Opsional)</label>
-                                    <input type="file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf" class="input text-xs">
-                                    <p class="text-[10px] text-muted mt-0.5">JPG, PNG, atau PDF. Maksimal 2 MB.</p>
+                                    <label for="ui-proof_file" class="label font-bold text-ink">Bukti Transaksi (Opsional)</label>
+                                    <input id="ui-proof_file" aria-label="Bukti Transaksi (Opsional)" type="file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf" class="input text-xs">
+                                    <p class="text-xs text-muted mt-0.5">JPG, PNG, atau PDF. Maksimal 2 MB.</p>
                                     @error('proof_file') <p class="error-text text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
 
                                 <!-- Catatan Opsional -->
                                 <div>
-                                    <label class="label font-bold text-ink">Catatan Kasir (Opsional)</label>
-                                    <textarea name="note" rows="2" class="input text-xs" placeholder="Keterangan tambahan...">{{ old('note') }}</textarea>
+                                    <label for="ui-note" class="label font-bold text-ink">Catatan Kasir (Opsional)</label>
+                                    <textarea id="ui-note" aria-label="Catatan Kasir (Opsional)" name="note" rows="2" class="input text-xs" placeholder="Keterangan tambahan...">{{ old('note') }}</textarea>
                                 </div>
                             </div>
 

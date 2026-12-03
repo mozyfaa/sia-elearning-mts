@@ -149,7 +149,7 @@
                         @foreach($student->sppBills as $bill)
                             <div class="border rounded-lg p-3 text-xs transition-all {{ $bill->status === \App\Enums\SppBillStatus::PAID ? 'bg-emerald-50/50 border-emerald-200' : 'bg-surface border-line' }}">
                                 <div class="font-bold text-ink">{{ $bill->month_name }} {{ $bill->year }} · {{ $bill->academicYear->name }}</div>
-                                <div class="text-[11px] text-muted mt-0.5">Rp {{ number_format($bill->amount, 0, ',', '.') }}</div>
+                                <div class="text-sm text-muted mt-0.5">Rp {{ number_format($bill->amount, 0, ',', '.') }}</div>
                                 <div class="mt-2">
                                     <span class="{{ $bill->status_badge }}">{{ $bill->status_label }}</span>
                                 </div>
@@ -167,8 +167,8 @@
                         <span>Riwayat Pembayaran & Kwitansi</span>
                     </h3>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-xs text-left">
-                            <thead class="bg-surface-alt text-muted uppercase border-b border-line">
+                        <table class="table">
+                            <thead class="bg-surface text-muted uppercase border-b border-line">
                                 <tr>
                                     <th class="py-2 px-3">No. Kwitansi</th>
                                     <th class="py-2 px-3">Tanggal</th>
@@ -183,7 +183,7 @@
                                         <td class="py-2 px-3 font-mono font-bold text-primary">{{ $payment->receipt_number }} @if($payment->isVoided())<span class="badge-danger">Dibatalkan</span>@endif</td>
                                         <td class="py-2 px-3">{{ $payment->paid_at ? $payment->paid_at->format('d/m/Y') : '-' }}</td>
                                         <td class="py-2 px-3 font-semibold text-ink">Rp {{ number_format($payment->total_amount, 0, ',', '.') }}</td>
-                                        <td class="py-2 px-3 uppercase text-[10px] font-bold">{{ $payment->method->label() }}</td>
+                                        <td class="py-2 px-3 uppercase text-xs font-bold">{{ $payment->method->label() }}</td>
                                         <td class="py-2 px-3 text-muted">{{ $payment->receiver->name ?? '-' }}</td>
                                     </tr>
                                 @endforeach

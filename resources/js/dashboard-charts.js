@@ -1,6 +1,6 @@
 const colors = ['#047857', '#d97706', '#10b981', '#0369a1', '#7c3aed', '#be123c'];
 const number = new Intl.NumberFormat('id-ID');
-const font = { family: 'Plus Jakarta Sans', size: 11 };
+const font = { family: 'Plus Jakarta Sans', size: 12 };
 function renderDashboardCharts() {
     document.querySelectorAll('[data-dashboard-chart]').forEach((node) => {
         const revenue = node.dataset.dashboardChart === 'revenue';
@@ -19,7 +19,7 @@ function renderDashboardCharts() {
                 ...dataset,
                 backgroundColor: revenue ? '#04785718' : colors[i % colors.length],
                 borderColor: colors[i % colors.length],
-                borderWidth: 2, borderRadius: 4, tension: 0.25, fill: revenue,
+                borderWidth: 2, borderRadius: 6, tension: 0.25, fill: revenue,
                 pointRadius: 3, pointStyle: ['circle', 'triangle', 'rect'][i % 3],
             }));
             if (window.Chart.getChart(canvas)) return;
@@ -29,8 +29,8 @@ function renderDashboardCharts() {
                     responsive: true, maintainAspectRatio: false,
                     animation: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
                     plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 12, font } },
-                        tooltip: { titleFont: font, bodyFont: font, callbacks: { label: context => context.dataset.label + ': ' + (revenue ? 'Rp ' : '') + number.format(context.parsed.y) + (revenue ? '' : ' pendaftar') } },
+                        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 20, usePointStyle: true, font } },
+                        tooltip: { backgroundColor: '#065f46', padding: 12, cornerRadius: 8, titleFont: font, bodyFont: font, callbacks: { label: context => context.dataset.label + ': ' + (revenue ? 'Rp ' : '') + number.format(context.parsed.y) + (revenue ? '' : ' pendaftar') } },
                     },
                     scales: {
                         y: { beginAtZero: true, ticks: revenue ? { font, callback: value => 'Rp ' + number.format(value) } : { font, precision: 0 } },

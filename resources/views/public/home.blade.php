@@ -1,7 +1,8 @@
 <x-layouts.public :title="$pageTitle" :metaDescription="$metaDescription">
-    <section class="relative overflow-hidden bg-primary py-12 text-white md:py-20">
-        <div class="pointer-events-none absolute inset-0 opacity-10" aria-hidden="true"><svg class="h-full w-full"><defs><pattern id="madrasah-pattern" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 0 48 24 24 48 0 24Z" fill="none" stroke="currentColor" /></pattern></defs><rect width="100%" height="100%" fill="url(#madrasah-pattern)" /></svg></div>
-        <div class="relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section class="public-hero relative overflow-hidden bg-primary-dark py-12 text-white md:py-20">
+        <div class="pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden="true"><svg class="h-full w-full"><defs><pattern id="madrasah-pattern" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 0 48 24 24 48 0 24Z" fill="none" stroke="currentColor" /></pattern></defs><rect width="100%" height="100%" fill="url(#madrasah-pattern)" /></svg></div>
+        <div class="hero-content relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div class="hero-copy">
             @if($activeWave)<span class="badge-gold mb-6">Pendaftaran {{ $activeWave->name }} Dibuka</span>@endif
             <p class="mb-3 text-sm font-semibold text-white/80">{{ $academicYear ? 'Tahun Ajaran '.$academicYear->name : 'Portal Informasi Madrasah' }}</p>
             <h1 class="max-w-3xl text-3xl font-extrabold leading-tight md:text-5xl">{{ $school->official_name ?: $school->name }}</h1>
@@ -10,6 +11,8 @@
                 @if($activeWave)<a href="{{ route('ppdb.register') }}" class="btn-accent btn-lg">Daftar PPDB <x-icon name="arrow-right" /></a>@endif
                 <a href="{{ route('ppdb.info') }}" class="btn-outline border-white text-white hover:bg-primary-dark">Info PPDB</a>
             </div>
+            </div>
+            <div class="hero-identity hidden sm:block" aria-hidden="true"><x-school-logo :school="$school" class="mx-auto size-28 bg-primary p-4" /><p class="mt-6 text-sm font-semibold uppercase tracking-widest text-white/80">Madrasah Tsanawiyah</p><p class="mt-3 text-xl font-bold">{{ $school->name }}</p>@if($school->accreditation)<p class="mt-5 text-sm text-white/80">Akreditasi {{ $school->accreditation }}</p>@endif</div>
         </div>
     </section>
     <section class="bg-secondary py-12 md:py-20" aria-labelledby="statistik-title">

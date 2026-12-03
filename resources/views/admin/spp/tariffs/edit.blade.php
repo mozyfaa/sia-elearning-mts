@@ -33,8 +33,8 @@
             </div>
 
             <div>
-                <label class="form-label text-xs">Nominal SPP per Bulan (Rp) <span class="text-danger">*</span></label>
-                <input type="number" name="amount_per_month" value="{{ old('amount_per_month', $sppTariff->amount_per_month) }}" min="0" step="5000" class="form-input text-xs" required>
+                <label class="label text-xs">Nominal SPP per Bulan (Rp) <span class="text-danger">*</span></label>
+                <input id="ui-amount_per_month" aria-label="Nominal per Bulan (Rp)" type="number" name="amount_per_month" value="{{ old('amount_per_month', $sppTariff->amount_per_month) }}" min="0" step="5000" class="input text-xs" required>
                 @error('amount_per_month') <p class="error-text text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 

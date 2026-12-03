@@ -7,9 +7,9 @@
 
     <!-- Filter Gelombang -->
     <div class="card p-4 mb-6">
-        <form method="GET" action="{{ route('admin.ppdb-quotas.index') }}" class="flex items-center gap-4">
-            <label class="text-xs font-semibold text-ink whitespace-nowrap">Pilih Gelombang:</label>
-            <select name="wave_id" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()" class="input text-xs py-1.5 max-w-sm">
+        <form method="GET" action="{{ route('admin.ppdb-quotas.index') }}" class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <label for="ui-wave_id" class="text-xs font-semibold text-ink whitespace-nowrap">Pilih Gelombang:</label>
+            <select id="ui-wave_id" aria-label="Pilih Gelombang" name="wave_id" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()" class="input text-xs py-1.5 max-w-sm">
                 @foreach($waves as $w)
                     <option value="{{ $w->id }}" {{ $selectedWave?->id == $w->id ? 'selected' : '' }}>
                         {{ $w->name }} ({{ $w->academicYear->name }}) {{ $w->is_active ? '- Aktif' : '' }}
@@ -42,7 +42,7 @@
 
                 <div class="space-y-4">
                     @foreach($tracks as $track)
-                        <div class="flex items-center justify-between gap-4 p-4 rounded-xl border border-line bg-surface">
+                        <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-line bg-surface">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-sm text-ink">{{ $track->name }}</span>
@@ -54,10 +54,10 @@
                             </div>
 
                             <div class="w-32">
-                                <label class="label text-xs">Kuota (Kursi)</label><p class="help">Diterima: {{ $acceptedCounts[$track->id] ?? 0 }} · Sisa: {{ isset($quotas[$track->id]) ? max(0,$quotas[$track->id]-($acceptedCounts[$track->id] ?? 0)) : 'Belum diatur' }}</p>
+                                <label for="quota-{{ $track->id }}" class="label text-xs">Kuota (Kursi)</label><p class="help">Diterima: {{ $acceptedCounts[$track->id] ?? 0 }} · Sisa: {{ isset($quotas[$track->id]) ? max(0,$quotas[$track->id]-($acceptedCounts[$track->id] ?? 0)) : 'Belum diatur' }}</p>
                                 <input
                                     type="number"
-                                    name="quotas[{{ $track->id }}]"
+                                    id="quota-{{ $track->id }}" name="quotas[{{ $track->id }}]"
                                     value="{{ old('quotas.' . $track->id, $quotas[$track->id] ?? '') }}"
                                     min="0"
                                     max="65535" placeholder="Belum diatur"

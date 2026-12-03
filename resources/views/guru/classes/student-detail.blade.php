@@ -42,7 +42,7 @@
                         <strong class="text-ink">{{ $bill->month_name }}</strong>
                         <x-status-badge :status="$bill->computed_status" type="spp" />
                     </div>
-                    <div class="text-[11px] text-muted">{{ $bill->year }} · {{ $bill->academicYear->name }}</div>
+                    <div class="text-sm text-muted">{{ $bill->year }} · {{ $bill->academicYear->name }}</div>
                     <div class="mt-2 font-mono font-bold text-ink text-xs">
                         Rp {{ number_format($bill->amount, 0, ',', '.') }}
                     </div>
@@ -60,8 +60,8 @@
                 Catatan Transaksi Pembayaran
             </h4>
             <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
-                    <thead class="bg-surface-alt text-muted uppercase border-b border-line">
+                <table class="table">
+                    <thead class="bg-surface text-muted uppercase border-b border-line">
                         <tr>
                             <th class="py-2.5 px-3">No. Kwitansi</th>
                             <th class="py-2.5 px-3">Tanggal Bayar</th>
@@ -78,14 +78,14 @@
                                 <td class="py-2 px-3">
                                     <div class="flex flex-wrap gap-1">
                                         @foreach($p->bills as $b)
-                                            <span class="inline-block bg-surface px-1.5 py-0.5 rounded text-[10px] border border-line">
+                                            <span class="inline-block bg-surface px-1.5 py-0.5 rounded text-xs border border-line">
                                                 {{ $b->month_name }}
                                             </span>
                                         @endforeach
                                     </div>
                                 </td>
                                 <td class="py-2 px-3 font-mono font-bold text-ink">Rp {{ number_format($p->total_amount, 0, ',', '.') }}</td>
-                                <td class="py-2 px-3 uppercase text-[10px] font-bold">{{ $p->method->label() }}</td>
+                                <td class="py-2 px-3 uppercase text-xs font-bold">{{ $p->method->label() }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -1,9 +1,9 @@
 @props(['title', 'breadcrumbs' => []])
 
-<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+<div class="page-heading mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
         @if(!empty($breadcrumbs))
-            <nav class="mb-1 flex items-center gap-1.5 text-xs text-muted" aria-label="Jejak navigasi">
+            <nav class="mb-1 flex items-center gap-1.5 text-sm text-muted" aria-label="Jejak navigasi">
                 <a href="{{ route('dashboard') }}" class="hover:text-primary transition flex items-center gap-1">
                     <x-icon name="home" class="size-3.5" />
                     <span>Dasbor</span>

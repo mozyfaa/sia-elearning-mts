@@ -13,12 +13,12 @@
         <div class="flex flex-wrap items-end gap-2"><button class="btn-primary">Terapkan</button><a class="btn-ghost" href="{{ route('admin.dashboard') }}">Reset</a></div>
     </form>
     <div class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <x-stat-card label="Siswa Aktif" :value="number_format($activeStudentsCount,0,',','.')" description="Status akademik aktif · seluruh madrasah" />
-        <x-stat-card label="Profil Guru" :value="number_format($teachersCount,0,',','.')" description="Jumlah profil guru dalam master data" />
-        <x-stat-card label="Rombongan Belajar" :value="number_format($classroomsCount,0,',','.')" :description="$selectedYear?->name ?? 'Belum ada tahun ajaran aktif'" />
-        <x-stat-card label="Pendaftar PPDB" :value="number_format($ppdbApplicantsCount,0,',','.')" :description="$selectedYear?->name ?? 'Pilih tahun ajaran untuk melihat data'" />
-        <x-stat-card label="Pemasukan SPP Bulan Ini" :value="'Rp '.number_format($monthlyIncome,0,',','.')" :description="'Transaksi sah · '.today()->locale('id')->translatedFormat('F Y').' · semua tahun tagihan'" />
-        <x-stat-card label="Total Tunggakan SPP" :value="'Rp '.number_format($totalArrears,0,',','.')" description="Seluruh periode · termasuk siswa tidak aktif" />
+        <x-stat-card icon="users" label="Siswa Aktif" :value="number_format($activeStudentsCount,0,',','.')" description="Status akademik aktif · seluruh madrasah" />
+        <x-stat-card icon="academic-cap" label="Profil Guru" :value="number_format($teachersCount,0,',','.')" description="Jumlah profil guru dalam master data" />
+        <x-stat-card icon="building-library" label="Rombongan Belajar" :value="number_format($classroomsCount,0,',','.')" :description="$selectedYear?->name ?? 'Belum ada tahun ajaran aktif'" />
+        <x-stat-card icon="document-check" label="Pendaftar PPDB" :value="number_format($ppdbApplicantsCount,0,',','.')" :description="$selectedYear?->name ?? 'Pilih tahun ajaran untuk melihat data'" />
+        <x-stat-card icon="banknote" label="Pemasukan SPP Bulan Ini" :value="'Rp '.number_format($monthlyIncome,0,',','.')" :description="'Transaksi sah · '.today()->locale('id')->translatedFormat('F Y').' · semua tahun tagihan'" />
+        <x-stat-card icon="clock" label="Total Tunggakan SPP" :value="'Rp '.number_format($totalArrears,0,',','.')" description="Seluruh periode · termasuk siswa tidak aktif" />
     </div>
     <div class="mb-8 grid min-w-0 gap-6 xl:grid-cols-2">
         <x-chart-card id="chartPpdb" title="Pendaftar per Gelombang & Jalur"

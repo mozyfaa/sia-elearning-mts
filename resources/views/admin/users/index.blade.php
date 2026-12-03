@@ -14,9 +14,9 @@
 
     <!-- Filter Card -->
     <div class="card p-4 mb-6">
-        <form method="GET" action="{{ route('admin.users.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <form x-data="{ submitting: false }" @submit="submitting = true" method="GET" action="{{ route('admin.users.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-                <input
+                <input id="ui-search" aria-label="Cari nama atau email"
                     type="text"
                     name="search"
                     value="{{ $search }}"
@@ -25,7 +25,8 @@
                 >
             </div>
             <div>
-                <select name="role" class="input text-xs">
+                <label for="ui-role" class="label">Role</label>
+                <select id="ui-role" aria-label="Role" name="role" class="input text-xs">
                     <option value="">Semua Role</option>
                     <option value="superadmin" {{ $role === 'superadmin' ? 'selected' : '' }}>Superadmin</option>
                     <option value="admin" {{ $role === 'admin' ? 'selected' : '' }}>Admin TU</option>
@@ -44,7 +45,7 @@
                     </a>
                 @endif
             </div>
-        <div><label class="label">Status Akun</label><select name="active" class="input"><option value="">Semua Status</option><option value="1" @selected(request("active")==="1")>Aktif</option><option value="0" @selected(request("active")==="0")>Nonaktif</option></select></div></form>
+        <div><label for="ui-active" class="label">Status Akun</label><select id="ui-active" aria-label="Status Akun" name="active" class="input"><option value="">Semua Status</option><option value="1" @selected(request("active")==="1")>Aktif</option><option value="0" @selected(request("active")==="0")>Nonaktif</option></select></div></form>
     </div>
 
     <!-- Data Table -->

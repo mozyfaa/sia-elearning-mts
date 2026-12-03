@@ -1,4 +1,4 @@
-<article class="card flex min-w-0 flex-col overflow-hidden">
+<article class="news-card card flex min-w-0 flex-col overflow-hidden">
     <a href="{{ route('news.detail', $news->slug) }}" class="mb-4 block aspect-video overflow-hidden rounded-xl bg-secondary" aria-label="Baca {{ $news->title }}">
         @if($news->image)
             <img src="{{ asset('storage/'.$news->image) }}" alt="{{ $news->title }}" loading="lazy" class="h-full w-full object-cover">

@@ -15,7 +15,7 @@
     $colorClasses = 'bg-secondary text-primary border-primary/10';
 @endphp
 
-<div class="{{ $highlight ? 'card-highlight' : 'card' }} flex flex-col justify-between">
+<div class="stat-card {{ $highlight ? 'card-highlight' : 'card' }} flex flex-col justify-between">
     <div class="flex items-start justify-between gap-3">
         <div>
             <p class="text-sm font-medium text-muted">{{ $displayTitle }}</p>

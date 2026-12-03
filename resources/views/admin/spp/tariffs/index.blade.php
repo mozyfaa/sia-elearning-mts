@@ -12,26 +12,29 @@
         </x-slot:actions>
     </x-page-header>
 
-    <!-- Filter Tahun Ajaran -->
-    <div class="card mb-6">
-        <form method="GET" action="{{ route('admin.spp-tariffs.index') }}" class="flex flex-wrap items-center gap-4">
-            <div class="w-full sm:w-72">
-                <label class="form-label text-xs">Pilih Tahun Ajaran</label>
-                <select name="academic_year_id" class="form-input text-xs" onchange="this.form.elements.wave_id.value = ''; this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
-                    @forelse($academicYears as $year)
-                        <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
-                            {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}
-                        </option>
-                    @empty
-                        <option value="">Belum ada tahun ajaran</option>
-                    @endforelse
-                </select>
+    <section class="card mb-6" aria-labelledby="tariff-filter-title">
+        <h2 id="tariff-filter-title" class="text-lg font-semibold">Filter Tarif SPP</h2>
+        <p class="help mb-5">Pilih tahun ajaran, gelombang, dan jalur. Default menampilkan semua gelombang dan jalur pada tahun ajaran aktif, atau tahun terbaru bila belum ada yang aktif.</p>
+        <form method="GET" action="{{ route('admin.spp-tariffs.index') }}">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div><label for="ui-academic_year_id" class="label">Pilih Tahun Ajaran</label>
+                    <select id="ui-academic_year_id" name="academic_year_id" class="input" onchange="this.form.elements.wave_id.value = ''; this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                    @forelse($academicYears as $year)<option value="{{ $year->id }}" @selected($selectedYearId == $year->id)>{{ $year->name }}{{ $year->is_active ? ' (Aktif)' : '' }}</option>@empty<option value="">Belum ada tahun ajaran</option>@endforelse
+                    </select>
+                </div>
+                <div><label for="ui-wave_id" class="label">Gelombang</label>
+                    <select id="ui-wave_id" name="wave_id" class="input"><option value="">Semua Gelombang</option>@foreach($waves as $wave)<option value="{{ $wave->id }}" @selected($selectedWaveId == $wave->id)>{{ $wave->name }}</option>@endforeach</select>
+                </div>
+                <div><label for="ui-track_id" class="label">Jalur</label>
+                    <select id="ui-track_id" name="track_id" class="input"><option value="">Semua Jalur</option>@foreach($tracks as $track)<option value="{{ $track->id }}" @selected($selectedTrackId == $track->id)>{{ $track->name }}</option>@endforeach</select>
+                </div>
             </div>
-            <div class="mt-4 sm:mt-5 text-xs text-muted">
-                Tarif SPP ditentukan berdasarkan kombinasi <strong>Tahun Ajaran</strong>, <strong>Gelombang Pendaftaran</strong>, dan <strong>Jalur PPDB</strong>.
+            <div class="mt-5 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+                <a href="{{ route('admin.spp-tariffs.index') }}" class="btn-ghost">Reset</a>
+                <button type="submit" class="btn-primary">Terapkan Filter</button>
             </div>
-        <div><label class="label">Gelombang</label><select name="wave_id" class="input"><option value="">Semua Gelombang</option>@foreach($waves as $wave)<option value="{{ $wave->id }}" @selected($selectedWaveId == $wave->id)>{{ $wave->name }}</option>@endforeach</select></div><div><label class="label">Jalur</label><select name="track_id" class="input"><option value="">Semua Jalur</option>@foreach($tracks as $track)<option value="{{ $track->id }}" @selected($selectedTrackId == $track->id)>{{ $track->name }}</option>@endforeach</select></div><div><a href="{{ route('admin.spp-tariffs.index') }}" class="btn-ghost">Reset</a><button type="submit" class="btn-primary">Terapkan Filter</button></div></form>
-    </div>
+        </form>
+    </section>
 
     @if($tariffs->isEmpty())
         <x-empty-state
@@ -44,8 +47,8 @@
     @else
         <div class="card p-0 overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
-                    <thead class="bg-surface-alt text-muted uppercase border-b border-line">
+                <table class="table">
+                    <thead class="bg-surface text-muted uppercase border-b border-line">
                         <tr>
                             <th class="py-3 px-4">Tahun Ajaran</th>
                             <th class="py-3 px-4">Gelombang PPDB</th>
@@ -56,7 +59,7 @@
                     </thead>
                     <tbody class="divide-y divide-line">
                         @foreach($tariffs as $tariff)
-                            <tr class="hover:bg-surface-alt/50">
+                            <tr class="hover:bg-surface/50">
                                 <td class="py-3 px-4 font-bold text-ink">
                                     {{ $tariff->academicYear->name }}
                                 </td>

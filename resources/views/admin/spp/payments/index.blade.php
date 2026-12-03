@@ -16,13 +16,13 @@
     <div class="card mb-6">
         <form method="GET" action="{{ route('admin.spp-payments.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
-                <label class="label text-xs">Cari No. Kwitansi / Santri</label>
-                <input type="text" name="search" value="{{ $search }}" placeholder="No. Kwitansi / Nama..." class="input text-xs">
+                <label for="ui-search" class="label text-xs">Cari No. Kwitansi / Santri</label>
+                <input id="ui-search" aria-label="Cari No. Kwitansi / Santri" type="text" name="search" value="{{ $search }}" placeholder="No. Kwitansi / Nama..." class="input text-xs">
             </div>
 
             <div>
-                <label class="label text-xs">Metode Pembayaran</label>
-                <select name="method" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                <label for="ui-method" class="label text-xs">Metode Pembayaran</label>
+                <select id="ui-method" aria-label="Metode Pembayaran" name="method" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">Semua Metode</option>
                     <option value="cash" {{ $method === 'cash' ? 'selected' : '' }}>Tunai</option>
                     <option value="transfer" {{ $method === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
@@ -31,8 +31,8 @@
             </div>
 
             <div>
-                <label class="label text-xs">Status Transaksi</label>
-                <select name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                <label for="ui-status" class="label text-xs">Status Transaksi</label>
+                <select id="ui-status" aria-label="Status Transaksi" name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     <option value="">Semua Status</option>
                     <option value="valid" {{ $status === 'valid' ? 'selected' : '' }}>Sah / Berhasil</option>
                     <option value="void" {{ $status === 'void' ? 'selected' : '' }}>Dibatalkan (Void)</option>
@@ -40,14 +40,14 @@
             </div>
 
             <div>
-                <label class="label text-xs">Tanggal Mulai</label>
-                <input type="date" name="start_date" value="{{ $startDate }}" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                <label for="ui-start_date" class="label text-xs">Tanggal Mulai</label>
+                <input id="ui-start_date" aria-label="Tanggal Mulai" type="date" name="start_date" value="{{ $startDate }}" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
             </div>
 
             <div>
-                <label class="label text-xs">Tanggal Akhir</label>
+                <label for="ui-end_date" class="label text-xs">Tanggal Akhir</label>
                 <div class="flex gap-2">
-                    <input type="date" name="end_date" value="{{ $endDate }}" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                    <input id="ui-end_date" aria-label="Tanggal Akhir" type="date" name="end_date" value="{{ $endDate }}" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                     @if($search || $method || $status || $startDate || $endDate)
                         <a href="{{ route('admin.spp-payments.index') }}" class="btn-ghost text-xs px-2.5" title="Reset filter">
                             <x-icon name="refresh" class="size-4" />

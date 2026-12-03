@@ -43,13 +43,13 @@
         <div class="card mb-6">
             <form method="GET" action="{{ route('admin.spp-bills.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
-                    <label class="label text-xs">Cari Santri / NIS</label>
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Nama / NIS..." class="input text-xs">
+                    <label for="ui-search" class="label text-xs">Cari Santri / NIS</label>
+                    <input id="ui-search" aria-label="Cari Santri / NIS" type="text" name="search" value="{{ $search }}" placeholder="Nama / NIS..." class="input text-xs">
                 </div>
 
                 <div>
-                    <label class="label text-xs">Tahun Ajaran</label>
-                    <select name="academic_year_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                    <label for="ui-academic_year_id" class="label text-xs">Tahun Ajaran</label>
+                    <select id="ui-academic_year_id" aria-label="Tahun Ajaran" name="academic_year_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                         @foreach($academicYears as $year)
                             <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
                                 {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}
@@ -59,8 +59,8 @@
                 </div>
 
                 <div>
-                    <label class="label text-xs">Kelas</label>
-                    <select name="classroom_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                    <label for="ui-classroom_id" class="label text-xs">Kelas</label>
+                    <select id="ui-classroom_id" aria-label="Kelas" name="classroom_id" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                         <option value="">Semua Kelas</option>
                         @foreach($classrooms as $cls)
                             <option value="{{ $cls->id }}" {{ $classroomId == $cls->id ? 'selected' : '' }}>
@@ -71,8 +71,8 @@
                 </div>
 
                 <div>
-                    <label class="label text-xs">Bulan</label>
-                    <select name="month" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                    <label for="ui-month" class="label text-xs">Bulan</label>
+                    <select id="ui-month" aria-label="Bulan" name="month" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                         <option value="">Semua Bulan</option>
                         @for($m = 1; $m <= 12; $m++)
                             @php
@@ -84,9 +84,9 @@
                 </div>
 
                 <div>
-                    <label class="label text-xs">Status Tagihan</label>
+                    <label for="ui-status" class="label text-xs">Status Tagihan</label>
                     <div class="flex gap-2">
-                        <select name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
+                        <select id="ui-status" aria-label="Status Tagihan" name="status" class="input text-xs" onchange="this.form.dispatchEvent(new Event('page-loader:submit', { bubbles: true })); this.form.submit()">
                             <option value="">Semua Status</option>
                             <option value="paid" {{ $status === 'paid' ? 'selected' : '' }}>Lunas</option>
                             <option value="unpaid" {{ $status === 'unpaid' ? 'selected' : '' }}>Belum Lunas</option>
@@ -181,11 +181,11 @@
         <div
             x-show="massModalOpen"
             x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50"
+            class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 bg-ink/50" role="dialog" aria-modal="true" aria-labelledby="mass-title"
             @keydown.escape.window="massModalOpen = false"
         >
             <div class="card max-w-md w-full bg-white p-6 shadow-xl" @click.outside="massModalOpen = false">
-                <h3 class="text-base font-bold text-ink mb-2 flex items-center gap-2">
+                <h3 id="mass-title" class="text-base font-bold text-ink mb-2 flex items-center gap-2">
                     <x-icon name="sparkles" class="size-5 text-primary" />
                     <span>Generate Tagihan SPP Massal</span>
                 </h3>
@@ -196,8 +196,8 @@
                 <form method="POST" action="{{ route('admin.spp-bills.generate-mass') }}" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="label text-xs">Tahun Ajaran Target <span class="text-danger">*</span></label>
-                        <select name="academic_year_id" class="input text-xs" required>
+                        <label for="mass-year" class="label text-xs">Tahun Ajaran Target <span class="text-danger">*</span></label>
+                        <select id="mass-year" name="academic_year_id" class="input text-xs" required>
                             @foreach($academicYears as $year)
                                 <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
                                     {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}
@@ -207,8 +207,8 @@
                     </div>
 
                     <div>
-                        <label class="label text-xs">Target Kelas (Opsional)</label>
-                        <select name="classroom_id" class="input text-xs">
+                        <label for="mass-classroom" class="label text-xs">Target Kelas (Opsional)</label>
+                        <select id="mass-classroom" name="classroom_id" class="input text-xs">
                             <option value="">Semua Kelas Aktif</option>
                             @foreach($classrooms as $cls)
                                 <option value="{{ $cls->id }}">Kelas {{ $cls->name }} (Tingkat {{ $cls->grade_level }})</option>

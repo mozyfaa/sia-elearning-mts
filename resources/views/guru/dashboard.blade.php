@@ -2,10 +2,10 @@
     <x-page-header title="Dasbor Guru & Wali Kelas" />
     <p class="mb-6 text-sm text-muted">Assalamu'alaikum, {{ auth()->user()->name }}. Pantau kelas ampuan Anda pada seluruh tahun ajaran.</p>
     <div class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-stat-card label="Kelas Ampuan" :value="$classrooms->count()" description="Termasuk penugasan tahun sebelumnya" />
-        <x-stat-card label="Seluruh Penghuni" :value="$totalStudents" description="Siswa aktif dan tidak aktif" />
-        <x-stat-card label="Siswa Aktif" :value="$activeStudents" description="Status akademik aktif" />
-        <x-stat-card label="Tunggakan Kelas" :value="'Rp '.number_format($totalArrears,0,',','.')" description="Termasuk kewajiban siswa tidak aktif" />
+        <x-stat-card icon="academic-cap" label="Kelas Ampuan" :value="$classrooms->count()" description="Termasuk penugasan tahun sebelumnya" />
+        <x-stat-card icon="users" label="Seluruh Penghuni" :value="$totalStudents" description="Siswa aktif dan tidak aktif" />
+        <x-stat-card icon="check-circle" label="Siswa Aktif" :value="$activeStudents" description="Status akademik aktif" />
+        <x-stat-card icon="banknote" label="Tunggakan Kelas" :value="'Rp '.number_format($totalArrears,0,',','.')" description="Termasuk kewajiban siswa tidak aktif" />
     </div>
     <section>
         <h2 class="mb-4 text-lg font-bold">Kelas Binaan Anda</h2>

@@ -7,14 +7,14 @@
     'emptyMessage' => 'Belum ada data untuk periode ini',
 ])
 
-<div class="card min-w-0 flex flex-col">
+<div class="chart-card card min-w-0 flex flex-col">
     <div class="mb-4 flex items-center justify-between">
         <div>
             <h3 class="text-base font-semibold text-ink md:text-lg">
                 {{ $title }}
             </h3>
             @if($subtitle)
-                <p class="text-xs text-muted mt-0.5">{{ $subtitle }}</p>
+                <p class="text-sm text-muted mt-0.5">{{ $subtitle }}</p>
             @endif
         </div>
         @if(isset($actions))
