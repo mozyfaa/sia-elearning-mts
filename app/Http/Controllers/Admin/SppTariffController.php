@@ -17,21 +17,35 @@ class SppTariffController extends Controller
 {
     public function index(Request $request): View
     {
-        $academicYearId = $request->get('academic_year_id');
+        $filters = $request->validate([
+            'academic_year_id' => ['nullable', 'integer', 'exists:academic_years,id'],
+            'wave_id' => ['nullable', 'integer', 'exists:ppdb_waves,id'],
+            'track_id' => ['nullable', 'integer', 'exists:ppdb_tracks,id'],
+        ]);
+        $academicYearId = $filters['academic_year_id'] ?? null;
 
         $academicYears = AcademicYear::orderByDesc('start_date')->get();
         $activeYear = AcademicYear::where('is_active', true)->first();
 
         $selectedYearId = $academicYearId ?: ($activeYear ? $activeYear->id : optional($academicYears->first())->id);
 
-        $tariffs = SppTariff::with(['academicYear', 'wave', 'track'])->when($request->integer('wave_id'), fn ($q, $id) => $q->where('ppdb_wave_id', $id))->when($request->integer('track_id'), fn ($q, $id) => $q->where('ppdb_track_id', $id))
+        $selectedWaveId = $filters['wave_id'] ?? null;
+        $selectedTrackId = $filters['track_id'] ?? null;
+        if ($selectedWaveId && ! PpdbWave::whereKey($selectedWaveId)->where('academic_year_id', $selectedYearId)->exists()) {
+            $selectedWaveId = null;
+        }
+        $request->query->set('academic_year_id', $selectedYearId);
+        $request->query->set('wave_id', $selectedWaveId);
+        $request->query->set('track_id', $selectedTrackId);
+
+        $tariffs = SppTariff::with(['academicYear', 'wave', 'track'])->when($selectedWaveId, fn ($q, $id) => $q->where('ppdb_wave_id', $id))->when($selectedTrackId, fn ($q, $id) => $q->where('ppdb_track_id', $id))
             ->when($selectedYearId, fn ($q) => $q->where('academic_year_id', $selectedYearId))
             ->paginate(15)->withQueryString();
 
         $waves = PpdbWave::when($selectedYearId, fn ($q) => $q->where('academic_year_id', $selectedYearId))->get();
         $tracks = PpdbTrack::all();
 
-        return view('admin.spp.tariffs.index', compact('tariffs', 'academicYears', 'selectedYearId', 'waves', 'tracks'));
+        return view('admin.spp.tariffs.index', compact('tariffs', 'academicYears', 'selectedYearId', 'selectedWaveId', 'selectedTrackId', 'waves', 'tracks'));
     }
 
     public function create(Request $request): View

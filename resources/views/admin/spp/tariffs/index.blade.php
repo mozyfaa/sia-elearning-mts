@@ -17,18 +17,20 @@
         <form method="GET" action="{{ route('admin.spp-tariffs.index') }}" class="flex flex-wrap items-center gap-4">
             <div class="w-full sm:w-72">
                 <label class="form-label text-xs">Pilih Tahun Ajaran</label>
-                <select name="academic_year_id" class="form-input text-xs" onchange="this.form.submit()">
-                    @foreach($academicYears as $year)
+                <select name="academic_year_id" class="form-input text-xs" onchange="this.form.elements.wave_id.value = ''; this.form.submit()">
+                    @forelse($academicYears as $year)
                         <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
                             {{ $year->name }} {{ $year->is_active ? '(Aktif)' : '' }}
                         </option>
-                    @endforeach
+                    @empty
+                        <option value="">Belum ada tahun ajaran</option>
+                    @endforelse
                 </select>
             </div>
             <div class="mt-4 sm:mt-5 text-xs text-muted">
                 Tarif SPP ditentukan berdasarkan kombinasi <strong>Tahun Ajaran</strong>, <strong>Gelombang Pendaftaran</strong>, dan <strong>Jalur PPDB</strong>.
             </div>
-        <div><label class="label">Gelombang</label><select name="wave_id" class="input"><option value="">Semua Gelombang</option>@foreach($waves as $wave)<option value="{{ $wave->id }}" @selected(request('wave_id')==$wave->id)>{{ $wave->name }}</option>@endforeach</select></div><div><label class="label">Jalur</label><select name="track_id" class="input"><option value="">Semua Jalur</option>@foreach($tracks as $track)<option value="{{ $track->id }}" @selected(request('track_id')==$track->id)>{{ $track->name }}</option>@endforeach</select></div></form>
+        <div><label class="label">Gelombang</label><select name="wave_id" class="input"><option value="">Semua Gelombang</option>@foreach($waves as $wave)<option value="{{ $wave->id }}" @selected($selectedWaveId == $wave->id)>{{ $wave->name }}</option>@endforeach</select></div><div><label class="label">Jalur</label><select name="track_id" class="input"><option value="">Semua Jalur</option>@foreach($tracks as $track)<option value="{{ $track->id }}" @selected($selectedTrackId == $track->id)>{{ $track->name }}</option>@endforeach</select></div><div><a href="{{ route('admin.spp-tariffs.index') }}" class="btn-ghost">Reset</a><button type="submit" class="btn-primary">Terapkan Filter</button></div></form>
     </div>
 
     @if($tariffs->isEmpty())
