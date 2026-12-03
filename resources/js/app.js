@@ -1,4 +1,5 @@
 import './page-loader';
+import './sidebar-scroll';
 import './dashboard-charts';
 import Alpine from 'alpinejs';
 

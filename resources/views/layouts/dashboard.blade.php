@@ -48,7 +48,7 @@
             <a href="{{ route($dashboard) }}" class="min-w-0 flex-1 truncate text-sm font-bold">{{ $schoolName }}</a>
             <button @click="sidebar = false" class="btn-ghost text-white lg:hidden" aria-label="Tutup menu"><x-icon name="x-mark" /></button>
         </div>
-        <nav aria-label="Menu utama" class="flex-1 space-y-6 overflow-y-auto p-3">
+        <nav aria-label="Menu utama" data-sidebar-scroll data-sidebar-role="{{ $user->role->value }}" data-sidebar-user="{{ $user->getKey() }}" data-sidebar-id="dashboard" class="flex-1 space-y-6 overflow-y-auto p-3">
             @foreach($menus as $group => $items)
                 <div><p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-white/50">{{ $group }}</p>
                     @foreach($items as [$routeName, $label, $icon])
@@ -61,6 +61,20 @@
         </nav>
         <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-3 border-t border-white/20 p-4 text-sm text-white/80 hover:bg-primary-dark"><x-icon name="arrow-right" />Portal Publik</a>
     </aside>
+    <script>
+            // Restore before the deferred Vite bundle loads to avoid a visible jump.
+            (() => {
+                const menu = document.currentScript.previousElementSibling.querySelector('[data-sidebar-scroll]');
+                if (!window.matchMedia('(min-width: 1024px)').matches) return;
+                try {
+                    const { sidebarRole, sidebarUser, sidebarId } = menu.dataset;
+                    const raw = sessionStorage.getItem(`sia:sidebar-scroll:v1:${sidebarRole}:${sidebarUser}:${sidebarId}`);
+                    if (raw === null || raw.trim() === '') return;
+                    const value = Number(raw);
+                    if (Number.isFinite(value) && value >= 0) menu.scrollTop = Math.min(value, Math.max(0, menu.scrollHeight - menu.clientHeight));
+                } catch { /* Storage is optional. */ }
+            })();
+    </script>
     <div class="min-w-0 lg:pl-64">
         <header class="dashboard-topbar sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4 md:px-6">
             <div class="flex min-w-0 items-center gap-2"><button @click="sidebar = !sidebar" :aria-expanded="sidebar" aria-controls="sidebar" class="btn-ghost lg:hidden" aria-label="Buka menu"><x-icon name="bars-3" /></button><span class="truncate text-sm font-semibold">{{ $title ?? 'Dasbor' }}</span></div>
