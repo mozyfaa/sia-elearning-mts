@@ -237,3 +237,16 @@ Otorisasi tambahan via Policy: siswa hanya akses data miliknya; guru hanya kelas
 - Pengeluaran/kas keluar, kenaikan kelas, dan kelulusan massal **di luar lingkup**.
 - Berita/pengumuman dikelola Superadmin dan Admin; profil sekolah & master data hanya Superadmin.
 - Export laporan = Excel; PDF hanya untuk kwitansi dan bukti pendaftaran.
+
+
+## Perluasan R1 — Fondasi Tes Seleksi PPDB
+
+Perluasan ini menyiapkan fondasi tes pilihan ganda untuk pengembangan seleksi PPDB; alur verifikasi berkas dan keputusan manual pada Bagian 6.1–6.3 tetap berlaku. R1 tidak mengubah lima status registrasi, keputusan diterima/ditolak, konversi siswa, kuota, tarif, NIS, atau tagihan. Nilai tes tidak mengubah status PPDB secara otomatis.
+
+- Paket dapat memiliki beberapa versi bernomor. Setiap penugasan menunjuk versi tertentu; perubahan untuk periode baru menggunakan versi baru. Status versi `draft`, `published`, `archived` terpisah dari status attempt `in_progress`, `submitted`, `expired`. Durasi disimpan per versi dalam menit.
+- Soal berupa teks dengan tepat empat opsi A–D dan satu jawaban benar sebelum versi siap diterbitkan. Pemeriksaan kelengkapan tersebut dilakukan pada lapisan aplikasi, bukan diklaim sebagai constraint lintas baris database. Transisi status melalui model menjalankan validasi tersebut; R1 belum membuat workflow publikasi operasional atau tampilan soal.
+- Satu registrasi dapat memiliki penugasan pada versi berbeda, tetapi pasangan registrasi dan versi unik. Setiap penugasan paling banyak satu attempt dan setiap soal paling banyak satu jawaban per attempt. R1 tidak membuat penugasan maupun attempt otomatis, timer, submit, penilaian, atau retake.
+- Fondasi konfigurasi kewajiban menyimpan cakupan tahun ajaran, tanggal mulai, versi, dan opsi gelombang/jalur serta status aktif. Default tidak aktif; enforcement dan kriteria cakupan operasional belum diaktifkan. Registrasi historis, termasuk yang diterima atau ditolak, tidak otomatis diwajibkan tes.
+- Superadmin dan Admin disiapkan untuk mengelola tes; Guru tidak otomatis memperoleh hak mengubah soal, membaca kunci, atau hasil. Siswa hanya berhak melihat penugasan dan attempt milik akun pendaftarnya berdasarkan `ppdb_registrations.user_id`; guest ditolak. Tidak ada route tes baru pada R1. Kunci jawaban harus dipilih secara eksplisit dan disembunyikan dari penyajian siswa pada tahap selanjutnya; penyembunyian serialisasi bukan pengganti otorisasi dan pemilihan field.
+- Versi yang diterbitkan atau sudah ditugaskan beserta soal dan opsinya dilindungi melalui jalur model aplikasi. Proteksi event model tidak menjamin immutability untuk raw SQL atau bulk update/delete query builder dan belum menyerialkan perubahan versi dengan penugasan lintas request; FK dan unique database hanya menjamin relasi dan keunikan yang dinyatakan oleh constraint.
+- R2 dan tahap berikutnya direncanakan menangani publikasi operasional, penugasan, pengerjaan, batas waktu, penyimpanan jawaban melalui HTTP, submit, penilaian server-side, dan keputusan terpisah tentang aktivasi kewajiban serta integrasi hasil. Semua itu belum diimplementasikan pada R1.

@@ -85,6 +85,11 @@ class PpdbRegistration extends Model
         return $this->hasMany(PpdbDocument::class);
     }
 
+    public function examAssignments(): HasMany
+    {
+        return $this->hasMany(PpdbExamAssignment::class, 'ppdb_registration_id');
+    }
+
     public function student(): HasOne
     {
         return $this->hasOne(Student::class);
