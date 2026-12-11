@@ -66,14 +66,17 @@ class PpdbExamVersion extends Model
     /** Validates the draft contents before a future publication operation. */
     public function validateForPublication(): void
     {
-        $questions = $this->questions()->with('options')->get();
+        $questions = $this->questions()->with('options')->orderBy('position')->get();
         if ($questions->isEmpty()) {
             throw ValidationException::withMessages(['questions' => 'Versi tes harus memiliki soal.']);
         }
 
-        foreach ($questions as $question) {
+        foreach ($questions as $index => $question) {
+            if (trim($question->question_text) === '' || (int) $question->position !== $index + 1) {
+                throw ValidationException::withMessages(['questions' => 'Teks soal wajib diisi dan nomor soal harus berurutan mulai dari 1.']);
+            }
             $codes = $question->options->pluck('option_code')->sort()->values()->all();
-            if ($codes !== ['A', 'B', 'C', 'D'] || $question->options->where('is_correct', true)->count() !== 1) {
+            if ($codes !== ['A', 'B', 'C', 'D'] || $question->options->contains(fn ($option) => trim($option->option_text) === '') || $question->options->where('is_correct', true)->count() !== 1) {
                 throw ValidationException::withMessages(['questions' => 'Setiap soal harus memiliki empat pilihan A–D dan satu jawaban benar.']);
             }
         }

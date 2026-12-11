@@ -1651,3 +1651,15 @@ CREATE TABLE ppdb_exam_requirements (
 -- event tidak melindungi raw SQL atau mass update/delete query builder dan
 -- belum menyerialkan perubahan versi dengan penugasan lintas request.
 -- Tidak ada kewajiban atau assignment otomatis, dan tidak ada scoring aktif.
+
+-- Ekstensi idempotensi R2 (migration 2026_12_05_000002; diterapkan pada MySQL lokal setelah backup dan persetujuan).
+CREATE TABLE ppdb_exam_package_requests (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    payload_hash CHAR(64) NOT NULL,
+    package_id BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (package_id) REFERENCES ppdb_exam_packages(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- id unik mengikat satu permintaan ke pemilik, hash isi, dan paket hasil transaksi.

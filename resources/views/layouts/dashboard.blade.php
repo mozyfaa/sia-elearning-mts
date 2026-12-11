@@ -9,7 +9,7 @@
     $dashboard = $admin ? 'admin.dashboard' : ($user->role === UserRole::GURU ? 'guru.dashboard' : 'siswa.dashboard');
     $menus = ['Utama' => [[$dashboard, 'Dasbor', 'home']]];
     if ($admin) {
-        $menus['Akademik'] = [['admin.ppdb.index','Pendaftar PPDB','document-check'],['admin.students.index','Siswa','users']];
+        $menus['Akademik'] = [['admin.ppdb.index','Pendaftar PPDB','document-check'],['admin.exams.index','Tes Seleksi PPDB','document-text'],['admin.students.index','Siswa','users']];
         $menus['SPP'] = [['admin.spp-bills.index','Tagihan','banknote'],['admin.spp-payments.index','Pembayaran','credit-card']];
         $menus['Laporan'] = [['admin.reports.payments','Pembayaran SPP','chart-bar'],['admin.reports.arrears','Tunggakan','document-text'],['admin.reports.ppdb','Pendaftar','folder']];
         $menus['Konten'] = [['admin.announcements.index','Berita','newspaper']];

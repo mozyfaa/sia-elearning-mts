@@ -10,6 +10,7 @@ use App\Models\PpdbExamPackage;
 use App\Models\PpdbExamQuestion;
 use App\Models\PpdbExamVersion;
 use App\Models\User;
+use App\Services\PpdbExamService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -139,5 +140,18 @@ class PpdbExamAuthorizationTest extends TestCase
         $draft->refresh();
         $this->assertFalse($gate->allows('update', $draft));
         $this->assertFalse($gate->allows('create', [PpdbExamQuestion::class, $draft]));
+    }
+
+    public function test_duration_update_rejects_assigned_and_published_versions(): void
+    {
+        $this->actingAs($this->admin);
+        $service = app(PpdbExamService::class);
+        $url = '/admin/ppdb/exams/'.$this->package->id.'/versions/';
+        $this->put($url.$this->version->id.'/duration', ['duration_minutes' => 45, 'expected_duration_fingerprint' => $service->durationFingerprint($this->version)])->assertForbidden();
+        $id = DB::table('ppdb_exam_versions')->insertGetId(['package_id' => $this->package->id, 'version_number' => 2, 'duration_minutes' => 30, 'status' => 'published']);
+        $published = PpdbExamVersion::findOrFail($id);
+        $this->put($url.$id.'/duration', ['duration_minutes' => 45, 'expected_duration_fingerprint' => $service->durationFingerprint($published)])->assertForbidden();
+        $this->assertSame(30, $this->version->fresh()->duration_minutes);
+        $this->assertSame(30, $published->fresh()->duration_minutes);
     }
 }

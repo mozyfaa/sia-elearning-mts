@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\PpdbExamController;
 use App\Http\Controllers\Admin\PpdbQuotaController;
 use App\Http\Controllers\Admin\PpdbTrackController;
 use App\Http\Controllers\Admin\PpdbVerificationController;
@@ -114,6 +115,23 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::post('students/{student}/transfer', [StudentController::class, 'transferClassroom'])->name('students.transfer-classroom');
     Route::patch('students/{student}/status', [StudentController::class, 'updateStatus'])->name('students.update-status');
 
+    Route::prefix('ppdb/exams')->name('exams.')->controller(PpdbExamController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{package}', 'show')->name('show');
+        Route::get('/{package}/edit', 'edit')->name('edit');
+        Route::put('/{package}', 'update')->name('update');
+        Route::post('/{package}/versions', 'createVersion')->name('versions.store');
+        Route::get('/{package}/versions/{version}', 'showVersion')->name('versions.show');
+        Route::put('/{package}/versions/{version}/duration', 'updateDuration')->name('versions.duration');
+        Route::post('/{package}/versions/{version}/publish', 'publish')->name('versions.publish');
+        Route::get('/{package}/versions/{version}/questions/create', 'createQuestion')->name('questions.create');
+        Route::post('/{package}/versions/{version}/questions', 'storeQuestion')->name('questions.store');
+        Route::get('/{package}/versions/{version}/questions/{question}/edit', 'editQuestion')->name('questions.edit');
+        Route::put('/{package}/versions/{version}/questions/{question}', 'updateQuestion')->name('questions.update');
+        Route::delete('/{package}/versions/{version}/questions/{question}', 'deleteQuestion')->name('questions.destroy');
+    });
     // Verifikasi administratif dan keputusan akhir PPDB.
     Route::get('ppdb/registrations', [PpdbVerificationController::class, 'index'])->name('ppdb.index');
     Route::get('ppdb/registrations/{registration}', [PpdbVerificationController::class, 'show'])->name('ppdb.show');

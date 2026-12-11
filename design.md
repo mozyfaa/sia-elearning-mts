@@ -247,3 +247,7 @@ Dompdf tidak mendukung utilitas Tailwind modern: gunakan **CSS inline sederhana*
 - [x] Toast, konfirmasi modal, empty state, dan state loading konsisten
 - [x] Tanggal Masehi + Hijriah muncul di header; label UI 100% bahasa Indonesia
 - [x] Kwitansi dan bukti pendaftaran PDF sesuai Bagian 13
+
+## R2 — Antarmuka Tes Seleksi PPDB
+
+Sidebar Admin dan Superadmin menyediakan menu Tes Seleksi PPDB. Daftar paket menampilkan versi terbaru dan jumlah soal; detail paket menyediakan pembuatan draft dan daftar versi. Halaman versi menampilkan pratinjau pilihan dan kunci khusus pengelola, pengaturan durasi, serta publikasi dengan konfirmasi. Form soal menyediakan empat isian A–D dan radio satu kunci; versi terkunci ditampilkan tanpa aksi edit. Tampilan menggunakan komponen dashboard, token emerald, ringkasan validasi, empty state, dan konfirmasi yang tersedia. Pemeriksaan lebar index, form paket, detail paket, versi dan editor pada 360/390/768/1280 tidak menunjukkan overflow halaman; modal 360 px menerima Tab dan Escape. Interaksi lengkap pada seluruh ukuran masih perlu diuji.
