@@ -204,6 +204,15 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
 
     // Portal Calon Siswa / Pendaftar PPDB
     Route::prefix('ppdb')->name('ppdb.')->group(function () {
+        Route::controller(App\Http\Controllers\Siswa\PpdbExamController::class)->prefix('tes')->name('exam.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{assignment}', 'instructions')->name('instructions');
+            Route::post('/{assignment}/mulai', 'start')->name('start');
+            Route::get('/{assignment}/kerjakan', 'work')->name('work');
+            Route::patch('/{assignment}/jawaban', 'answer')->name('answer');
+            Route::post('/{assignment}/kirim', 'submit')->name('submit');
+            Route::get('/{assignment}/selesai', 'finished')->name('finished');
+        });
         Route::get('/', [SiswaPpdbController::class, 'index'])->name('index');
         Route::get('/proof', [SiswaPpdbController::class, 'proof'])->name('proof');
         Route::get('/biodata', [SiswaPpdbController::class, 'editBiodata'])->name('edit-biodata');

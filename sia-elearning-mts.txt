@@ -1620,6 +1620,7 @@ CREATE TABLE ppdb_exam_answers (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     attempt_id BIGINT UNSIGNED NOT NULL, question_id BIGINT UNSIGNED NOT NULL,
     selected_option_id BIGINT UNSIGNED NOT NULL,
+    revision BIGINT UNSIGNED NOT NULL DEFAULT 0,
     created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
     UNIQUE KEY ppdb_exam_answer_unique (attempt_id, question_id),
     CONSTRAINT ppdb_exam_answers_attempt_id_foreign FOREIGN KEY (attempt_id) REFERENCES ppdb_exam_attempts(id) ON DELETE RESTRICT,

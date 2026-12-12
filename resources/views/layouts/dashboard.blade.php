@@ -25,6 +25,7 @@
         $menus['Layanan Siswa'] = $isActiveStudent
             ? [['siswa.profile','Profil','user'],['siswa.spp.index','Tagihan SPP','banknote'],['siswa.spp.history','Riwayat Pembayaran','clock'],['siswa.ppdb.index','Status PPDB','document-check']]
             : [['siswa.ppdb.index','Status PPDB','document-check'],['siswa.ppdb.index','Berkas','folder']];
+        $menus['Layanan Siswa'][] = ['siswa.ppdb.exam.index','Tes Seleksi PPDB','document-text'];
     }
 @endphp
 <!DOCTYPE html>
