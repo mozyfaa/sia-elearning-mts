@@ -6,7 +6,10 @@ use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\PpdbExamAssignmentController;
 use App\Http\Controllers\Admin\PpdbExamController;
+use App\Http\Controllers\Admin\PpdbExamRequirementController;
+use App\Http\Controllers\Admin\PpdbExamResultsController;
 use App\Http\Controllers\Admin\PpdbQuotaController;
 use App\Http\Controllers\Admin\PpdbTrackController;
 use App\Http\Controllers\Admin\PpdbVerificationController;
@@ -115,6 +118,12 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
     Route::post('students/{student}/transfer', [StudentController::class, 'transferClassroom'])->name('students.transfer-classroom');
     Route::patch('students/{student}/status', [StudentController::class, 'updateStatus'])->name('students.update-status');
 
+    Route::get('ppdb/exams/assignments', [PpdbExamResultsController::class, 'index'])->name('exams.assignments.index');
+    Route::get('ppdb/exams/results', [PpdbExamResultsController::class, 'index'])->name('exams.results.index');
+    Route::get('ppdb/exams/results/{assignment}', [PpdbExamResultsController::class, 'show'])->name('exams.results.show');
+    Route::get('ppdb/exams/requirements', [PpdbExamRequirementController::class, 'index'])->name('exams.requirements.index');
+    Route::post('ppdb/exams/requirements', [PpdbExamRequirementController::class, 'store'])->middleware('role:superadmin')->name('exams.requirements.store');
+    Route::put('ppdb/exams/requirements/{requirement}', [PpdbExamRequirementController::class, 'update'])->middleware('role:superadmin')->name('exams.requirements.update');
     Route::prefix('ppdb/exams')->name('exams.')->controller(PpdbExamController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
@@ -133,6 +142,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->prefix('admin')->name('adm
         Route::delete('/{package}/versions/{version}/questions/{question}', 'deleteQuestion')->name('questions.destroy');
     });
     // Verifikasi administratif dan keputusan akhir PPDB.
+    Route::post('ppdb/registrations/{registration}/exam-assignment', [PpdbExamAssignmentController::class, 'store'])->name('exams.assignments.store');
     Route::get('ppdb/registrations', [PpdbVerificationController::class, 'index'])->name('ppdb.index');
     Route::get('ppdb/registrations/{registration}', [PpdbVerificationController::class, 'show'])->name('ppdb.show');
     Route::get('ppdb/registrations/{registration}/documents/{document}/preview', [PpdbVerificationController::class, 'preview'])->name('ppdb.preview-document');

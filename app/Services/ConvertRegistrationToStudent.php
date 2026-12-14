@@ -40,6 +40,7 @@ class ConvertRegistrationToStudent
         return $this->transaction(function () use ($registration, $classroomId, $decidedBy, $version) {
             $reg = $this->eligible($registration, $decidedBy, $version);
             $year = AcademicYear::whereKey($reg->academic_year_id)->lockForUpdate()->firstOrFail();
+            app(PpdbExamRequirementService::class)->assertSatisfied($reg);
             $wave = PpdbWave::whereKey($reg->ppdb_wave_id)->lockForUpdate()->firstOrFail();
             if ($wave->academic_year_id !== $year->id) {
                 $this->fail('Tahun ajaran gelombang tidak sesuai dengan pendaftaran.');

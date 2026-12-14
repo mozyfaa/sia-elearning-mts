@@ -13,6 +13,7 @@ use App\Http\Requests\Ppdb\VerifyDocumentRequest;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\PpdbDocument;
+use App\Models\PpdbExamVersion;
 use App\Models\PpdbQuota;
 use App\Models\PpdbRegistration;
 use App\Models\PpdbTrack;
@@ -43,7 +44,7 @@ class PpdbVerificationController extends Controller
 
     public function show(PpdbRegistration $registration)
     {
-        $registration->load(['academicYear', 'wave', 'track', 'documents', 'user', 'student.classroom', 'decidedBy']);
+        $registration->load(['academicYear', 'wave', 'track', 'documents', 'user', 'student.classroom', 'decidedBy', 'examAssignments.version.package', 'examAssignments.attempt', 'examAssignments.assignedBy']);
         $requiredTypes = $registration->getRequiredDocumentTypes();
         $documents = $registration->documents->keyBy(fn ($d) => $d->type->value);
         $requiredDocuments = collect($requiredTypes)->map(fn ($type) => $documents->get($type->value))->filter();
@@ -56,8 +57,9 @@ class PpdbVerificationController extends Controller
         $classrooms = Classroom::where('academic_year_id', $registration->academic_year_id)->whereIn('grade_level', [7, 8, 9])->withCount('students')->orderBy('grade_level')->orderBy('name')->get();
         $tariff = SppTariff::where('academic_year_id', $registration->academic_year_id)->where('ppdb_wave_id', $registration->ppdb_wave_id)->where('ppdb_track_id', $registration->ppdb_track_id)->first();
         $decisionVersion = ConvertRegistrationToStudent::version($registration);
+        $examVersions = PpdbExamVersion::where('status', 'published')->with('package')->withCount('questions')->orderBy('package_id')->orderBy('version_number')->get();
 
-        return view('admin.ppdb.show', compact('registration', 'requiredTypes', 'documents', 'allApproved', 'hasRejected', 'quota', 'remainingQuota', 'classrooms', 'tariff', 'decisionVersion'));
+        return view('admin.ppdb.show', compact('registration', 'requiredTypes', 'documents', 'allApproved', 'hasRejected', 'quota', 'remainingQuota', 'classrooms', 'tariff', 'decisionVersion', 'examVersions'));
     }
 
     public function accept(FinalDecisionRequest $request, PpdbRegistration $registration, ConvertRegistrationToStudent $conversion)

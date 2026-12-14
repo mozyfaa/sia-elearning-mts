@@ -2,6 +2,7 @@
     <x-page-header title="Tes Seleksi PPDB" :breadcrumbs="['Tes Seleksi PPDB' => null]">
         <x-slot:actions><a class="btn-primary" href="{{ route('admin.exams.create') }}">Tambah Paket</a></x-slot:actions>
     </x-page-header>
+    <nav class="mb-5 flex flex-wrap gap-3" aria-label="Menu tes seleksi"><a class="btn-outline" href="{{ route('admin.exams.assignments.index') }}">Daftar Penugasan</a><a class="btn-outline" href="{{ route('admin.exams.results.index') }}">Hasil Tes</a><a class="btn-outline" href="{{ route('admin.exams.requirements.index') }}">Kewajiban Tes</a></nav>
     @if($packages->isEmpty())
         <x-empty-state icon="folder" title="Belum ada paket tes" description="Buat paket untuk mulai menyusun soal seleksi." actionLabel="Tambah Paket" :actionUrl="route('admin.exams.create')" />
     @else

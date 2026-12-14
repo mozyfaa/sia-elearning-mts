@@ -11,6 +11,8 @@ use App\Enums\UserRole;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\PpdbDocument;
+use App\Models\PpdbExamPackage;
+use App\Models\PpdbExamVersion;
 use App\Models\PpdbQuota;
 use App\Models\PpdbRegistration;
 use App\Models\PpdbTrack;
@@ -21,6 +23,8 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\ConvertRegistrationToStudent;
 use App\Services\NisGenerator;
+use App\Services\PpdbExamAssignmentService;
+use App\Services\PpdbExamRequirementService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +32,33 @@ use Tests\TestCase;
 
 class PpdbFinalDecisionTest extends TestCase
 {
+    public function test_required_exam_blocks_acceptance_until_final_and_preserves_conversion(): void
+    {
+        $package = PpdbExamPackage::create(['name' => 'Tes wajib']);
+        $version = PpdbExamVersion::create(['package_id' => $package->id, 'version_number' => 1, 'duration_minutes' => 30]);
+        $question = $version->questions()->create(['question_text' => 'Soal', 'position' => 1]);
+        foreach (['A', 'B', 'C', 'D'] as $code) {
+            $question->options()->create(['option_code' => $code, 'option_text' => $code, 'is_correct' => $code === 'A']);
+        }
+        $version->update(['status' => 'published']);
+        $service = app(PpdbExamRequirementService::class);
+        $requirement = $service->create($this->super, ['academic_year_id' => $this->year->id, 'exam_version_id' => $version->id, 'effective_from' => today()->addDay()->toDateString()]);
+        $service->setEnabled($this->super, $requirement, true);
+        $this->travel(2)->days();
+        $reg = $this->registration();
+        $this->accept($reg)->assertSessionHasErrors('decision');
+        $this->assertUnconverted($reg);
+        $this->assertDatabaseCount('students', 0);
+        $this->assertDatabaseCount('spp_bills', 0);
+        $assignment = app(PpdbExamAssignmentService::class)->assign($this->admin, $reg, $package, $version);
+        $this->accept($reg)->assertSessionHasErrors('decision');
+        $assignment->attempt()->create(['started_at' => now()->subHour(), 'expires_at' => now()->subMinutes(30), 'submitted_at' => now(), 'status' => 'expired', 'score' => 0]);
+        $this->accept($reg)->assertSessionHasNoErrors();
+        $this->assertSame(RegistrationStatus::ACCEPTED, $reg->fresh()->status);
+        $this->assertDatabaseCount('students', 1);
+        $this->assertDatabaseCount('spp_bills', 12);
+    }
+
     private User $admin;
 
     private User $super;

@@ -256,3 +256,8 @@ Sidebar Admin dan Superadmin menyediakan menu Tes Seleksi PPDB. Daftar paket men
 ## R3 — Pengerjaan Tes Siswa
 
 Menu Tes Seleksi PPDB pada layanan siswa menuju daftar penugasan dan pesan tunggu. Petunjuk menampilkan jumlah soal, durasi, satu kesempatan, risiko koneksi dan konfirmasi mulai. Layar pengerjaan menempatkan nama tes, penghitung waktu, pilihan A–D, status autosave, tombol navigasi dan nomor soal terjawab dalam kartu responsif; modal pengiriman merangkum jawaban tersimpan dan belum dijawab. Halaman selesai menampilkan konfirmasi tanpa nilai maupun kunci. Ketika skema revisi belum tersedia, halaman daftar menampilkan pesan layanan belum tersedia.
+
+
+## R4 — Checkpoint kartu penugasan
+
+Detail pendaftar menampilkan kartu Tes Seleksi, status penugasan dan pilihan versi terbit dengan konfirmasi. Status dan nilai hanya muncul untuk pengelola; nilai ditampilkan hanya setelah attempt final. Daftar penugasan dan hasil menyediakan filter, ringkasan, paginasi, status dan tautan detail; skor hanya ditampilkan setelah selesai. Pengaturan kewajiban menampilkan cakupan dan status, dengan tindakan Superadmin dan konfirmasi aktivasi. Pemeriksaan responsif awal pada halaman hasil dan pengaturan lulus untuk lebar 360, 390, 768 dan 1280 px; Alur utama penugasan, pengerjaan, hasil dan penerimaan sudah diperiksa pada browser sintetis; modal penugasan 360 px tanpa overflow. Sebagian kombinasi role, viewport dan keyboard masih belum diverifikasi.

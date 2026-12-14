@@ -5,16 +5,119 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\PpdbExamAssignment;
 use App\Models\PpdbExamPackage;
+use App\Models\PpdbExamRequirement;
 use App\Models\PpdbExamVersion;
 use App\Models\User;
+use App\Services\PpdbExamAssignmentService;
 use App\Services\PpdbExamAttemptService;
+use App\Services\PpdbExamRequirementService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class PpdbExamTakingTest extends TestCase
 {
+    public function test_requirement_pages_and_mutations_are_restricted(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+        $super = User::factory()->create(['role' => UserRole::SUPERADMIN, 'is_active' => true]);
+        $teacher = User::factory()->create(['role' => UserRole::GURU, 'is_active' => true]);
+        $data = ['academic_year_id' => $this->assignment->registration->academic_year_id, 'exam_version_id' => $this->assignment->exam_version_id, 'effective_from' => today()->addDay()->toDateString(), 'is_enabled' => true];
+        $url = '/admin/ppdb/exams/requirements';
+        $this->get($url)->assertRedirect('/login');
+        $this->actingAs($this->student)->get($url)->assertForbidden();
+        $this->actingAs($teacher)->get($url)->assertForbidden();
+        $this->post($url, $data)->assertForbidden();
+        $this->actingAs($admin)->get($url)->assertOk()->assertSee('Kewajiban Tes');
+        $this->post($url, $data)->assertForbidden();
+        $this->actingAs($super)->post($url, $data)->assertSessionHasNoErrors();
+        $requirement = PpdbExamRequirement::firstOrFail();
+        $this->assertFalse($requirement->is_enabled);
+        $this->put($url.'/'.$requirement->id, ['is_enabled' => 1])->assertSessionHasNoErrors();
+        $this->assertTrue($requirement->fresh()->is_enabled);
+        $this->assertDatabaseCount('ppdb_exam_attempts', 0);
+    }
+
+    public function test_requirement_is_prospective_conflict_checked_and_requires_final_score(): void
+    {
+        $super = User::factory()->create(['role' => UserRole::SUPERADMIN, 'is_active' => true]);
+        $registration = $this->assignment->registration;
+        $service = app(PpdbExamRequirementService::class);
+        $data = ['academic_year_id' => $registration->academic_year_id, 'exam_version_id' => $this->assignment->exam_version_id, 'effective_from' => today()->addDay()->toDateString()];
+        $requirement = $service->create($super, $data);
+        $this->assertFalse($requirement->is_enabled);
+        $service->setEnabled($super, $requirement, true);
+        $this->assertTrue($requirement->fresh()->is_enabled);
+        $other = $service->create($super, $data);
+        try {
+            $service->setEnabled($super, $other, true);
+            $this->fail('Cakupan bertabrakan harus ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('requirement', $e->errors());
+        }
+        $this->travel(2)->days();
+        $service->assertSatisfied($registration->fresh()); // Historical registration remains optional.
+        DB::table('ppdb_registrations')->where('id', $registration->id)->update(['created_at' => now()]);
+        try {
+            $service->assertSatisfied($registration->fresh());
+            $this->fail('Tes wajib yang belum selesai harus ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('decision', $e->errors());
+        }
+        $this->assignment->attempt()->create(['started_at' => now()->subHour(), 'expires_at' => now()->subMinutes(30), 'submitted_at' => now(), 'status' => 'expired', 'score' => 0]);
+        $service->assertSatisfied($registration->fresh());
+        $this->assertSame('waiting_verification', $registration->fresh()->status->value);
+    }
+
+    public function test_admin_results_are_authorized_and_hide_unfinished_scores(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+        $teacher = User::factory()->create(['role' => UserRole::GURU, 'is_active' => true]);
+        $base = '/admin/ppdb/exams/results';
+        $this->get($base)->assertRedirect('/login');
+        $this->actingAs($this->student)->get($base)->assertForbidden();
+        $this->get($base.'/'.$this->assignment->id)->assertForbidden();
+        $this->actingAs($teacher)->get($base)->assertForbidden();
+        $this->get($base.'/'.$this->assignment->id)->assertForbidden();
+        $this->actingAs($admin)->get($base)->assertOk()->assertSee('Belum Mulai');
+        $this->get($base.'/'.$this->assignment->id)->assertOk()->assertSee('Hasil belum tersedia');
+        $this->get('/admin/ppdb/exams/assignments')->assertOk()->assertSee('Belum Mulai');
+        $this->get($base.'?status=expired')->assertOk()->assertSee('Belum ada penugasan');
+    }
+
+    public function test_assignment_service_is_idempotent_and_does_not_start_attempt(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+        $package = PpdbExamPackage::create(['name' => 'Paket penugasan']);
+        $version = PpdbExamVersion::create(['package_id' => $package->id, 'version_number' => 1, 'duration_minutes' => 30]);
+        $question = $version->questions()->create(['position' => 1, 'question_text' => 'Soal uji']);
+        foreach (['A', 'B', 'C', 'D'] as $code) {
+            $question->options()->create(['option_code' => $code, 'option_text' => $code, 'is_correct' => $code === 'A']);
+        }
+        $version->update(['status' => 'published']);
+        $service = app(PpdbExamAssignmentService::class);
+        $registration = $this->assignment->registration;
+        $first = $service->assign($admin, $registration, $package, $version);
+        $second = $service->assign($admin, $registration, $package, $version);
+        $this->assertSame($first->id, $second->id);
+        $this->assertSame($admin->id, $first->assigned_by);
+        $this->assertSame(1, $registration->examAssignments()->where('exam_version_id', $version->id)->count());
+        $this->assertNull($first->attempt);
+    }
+
+    public function test_admin_assignment_endpoint_is_idempotent_and_student_is_forbidden(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+        $url = '/admin/ppdb/registrations/'.$this->assignment->ppdb_registration_id.'/exam-assignment';
+        $data = ['exam_version_id' => $this->assignment->exam_version_id, 'assigned_by' => 999];
+        $this->actingAs($admin)->post($url, $data)->assertSessionHasNoErrors();
+        $this->actingAs($this->student)->post($url, $data)->assertForbidden();
+        $this->assertSame(1, PpdbExamAssignment::where('ppdb_registration_id', $this->assignment->ppdb_registration_id)->count());
+        $this->assertDatabaseCount('ppdb_exam_attempts', 0);
+    }
+
     private User $student;
 
     private PpdbExamAssignment $assignment;
