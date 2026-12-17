@@ -154,11 +154,13 @@ Pastikan perangkat lunak dan ekstensi berikut tersedia di lingkungan lokal:
    ```
 3. **Seeder pengembangan (opsional, khusus lingkungan terisolasi)**:
    - `DatabaseSeeder` memanggil `SchoolProfileSeeder`, `UserSeeder`, `AcademicDataSeeder`, `AnnouncementSeeder`, dan `ExampleStudentSeeder` secara idempoten untuk kebutuhan pengembangan/demo lokal.
+   - Isi `DEMO_SEEDER_PASSWORD` di `.env` lokal dengan password baru minimal 12 karakter. Jangan gunakan password lama atau memasukkannya ke Git. Seeder hanya diizinkan pada `APP_ENV=local` atau `testing`; perubahan konfigurasi memerlukan pembaruan config cache.
+   - Akun yang sudah ada tidak diperbarui password, role, nama, atau statusnya oleh `UserSeeder`. Gunakan database demo kosong agar data contoh tidak bercampur dengan data nyata.
    - Jalankan hanya pada database pengembangan yang terisolasi:
      ```powershell
      php artisan db:seed
      ```
-   - Kredensial contoh pada seeder hanya ditujukan untuk lingkungan pengembangan lokal terisolasi; segera ubah kata sandi dan kelola akun secara aman melalui pengelola akun bila lingkungan dapat diakses pihak lain.
+   - Password demo hanya ditujukan untuk lingkungan pengembangan lokal terisolasi. Mengubah variabel ini tidak merotasi akun yang sudah ada.
 4. **Fixture demo R5 terisolasi**:
    - Proyek menyediakan `scripts/r5-demo/prepare.php` dan `scripts/r5-demo/router.php` untuk membuat database MySQL sementara baru (`sia_r5_demo_*`) beserta direktori storage sementara di `%TEMP%` tanpa menyentuh database utama. Panduan lengkap tersedia di [docs/r5-demo-runbook.md](docs/r5-demo-runbook.md).
 

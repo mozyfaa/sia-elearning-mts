@@ -27,6 +27,8 @@ class ExampleStudentSeeder extends Seeder
 {
     public function run(NisGenerator $nisGenerator, ReceiptNumberGenerator $receiptGenerator): void
     {
+        $password = DemoSeederGuard::password();
+
         $year = AcademicYear::where('name', '2026/2027')->firstOrFail();
         $admin = User::where('email', 'admin@mts.com')->firstOrFail();
         $wave = PpdbWave::where('academic_year_id', $year->id)->where('name', 'Gelombang 2')->firstOrFail();
@@ -38,9 +40,9 @@ class ExampleStudentSeeder extends Seeder
             ['siswa2@mts.com', 'Aisyah Putri', '0000000002', 'VIII A', Gender::FEMALE],
             ['siswa3@mts.com', 'Ahmad Farhan', '0000000003', 'IX A', Gender::MALE],
         ] as [$email, $name, $nisn, $className, $gender]) {
-            DB::transaction(function () use ($email, $name, $nisn, $className, $gender, $year, $admin, $wave, $track, $tariff, $nisGenerator, $receiptGenerator) {
+            DB::transaction(function () use ($email, $name, $nisn, $className, $gender, $year, $admin, $wave, $track, $tariff, $nisGenerator, $receiptGenerator, $password) {
                 $user = User::firstOrCreate(['email' => $email], [
-                    'name' => $name, 'password' => Hash::make(bin2hex(random_bytes(24))), 'role' => UserRole::SISWA, 'is_active' => true,
+                    'name' => $name, 'password' => Hash::make($password), 'role' => UserRole::SISWA, 'is_active' => true,
                 ]);
                 $class = Classroom::where('academic_year_id', $year->id)->where('name', $className)->firstOrFail();
                 $student = Student::where('user_id', $user->id)->first();

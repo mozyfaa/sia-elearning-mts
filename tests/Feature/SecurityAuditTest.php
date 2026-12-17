@@ -36,7 +36,7 @@ class SecurityAuditTest extends TestCase
     public function test_profile_cannot_bypass_superadmin_self_deletion_guard(): void
     {
         $user = User::where('role', UserRole::SUPERADMIN)->firstOrFail();
-        $this->actingAs($user)->from('/profile')->delete('/profile', ['password' => 'isolated-fixture-pass-2026'])
+        $this->actingAs($user)->from('/profile')->delete('/profile', ['password' => config('demo.seeder_password')])
             ->assertRedirect('/profile')->assertSessionHasErrorsIn('userDeletion', 'account');
         $this->assertAuthenticatedAs($user);
         $this->assertDatabaseHas('users', ['id' => $user->id, 'role' => 'superadmin']);
@@ -45,7 +45,7 @@ class SecurityAuditTest extends TestCase
     public function test_profile_deletion_referenced_by_student_fails_cleanly_and_keeps_session(): void
     {
         $user = Student::firstOrFail()->user;
-        $this->actingAs($user)->from('/profile')->delete('/profile', ['password' => 'isolated-fixture-pass-2026'])
+        $this->actingAs($user)->from('/profile')->delete('/profile', ['password' => config('demo.seeder_password')])
             ->assertRedirect('/profile')->assertSessionHasErrorsIn('userDeletion', 'account');
         $this->assertAuthenticatedAs($user);
         $this->assertDatabaseHas('users', ['id' => $user->id]);

@@ -12,15 +12,17 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        $password = DemoSeederGuard::password();
+
         foreach ([
             ['superadmin@mts.com', 'Superadmin', UserRole::SUPERADMIN],
             ['admin@mts.com', 'Admin TU', UserRole::ADMIN],
             ['guru@mts.com', 'Ahmad Fauzi', UserRole::GURU],
             ['siswa@mts.com', 'Muhammad Rizky Pratama', UserRole::SISWA],
         ] as [$email, $name, $role]) {
-            User::updateOrCreate(['email' => $email], [
+            User::firstOrCreate(['email' => $email], [
                 'name' => $name,
-                'password' => Hash::make(bin2hex(random_bytes(24))),
+                'password' => Hash::make($password),
                 'role' => $role,
                 'is_active' => true,
             ]);
