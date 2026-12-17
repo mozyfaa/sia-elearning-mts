@@ -2,7 +2,7 @@
 
 ## Kondisi
 
-Pembaruan: rotasi dan penulisan ulang clone selesai; backup database dipulihkan terisolasi dan integritas diperiksa. Publikasi tetap ditunda selama kandidat data identitas historis belum ditangani.
+Pembaruan: rotasi dan penulisan ulang clone selesai; backup database dipulihkan terisolasi dan integritas diperiksa. Kandidat identitas historis telah diganti dengan fixture sintetis dalam seluruh riwayat clone; audit akhir memeriksa kedua branch secara terpisah.
 
 Seeder pengguna dan siswa contoh pada riwayat sejak commit `5dd2be1` memuat password yang masih cocok dengan akun di database lokal. Pemeriksaan hanya-baca menemukan enam akun unik terdampak; daftar ID, email dan role disimpan di luar repository pada direktori backup lokal. Jangan masukkan daftar tersebut atau password ke Git. Kedua branch lokal `master` dan `codex/satu` mengandung commit tersebut. Pemeriksaan berbasis pola tidak membuktikan seluruh riwayat bebas data pribadi atau rahasia lain.
 
@@ -19,7 +19,7 @@ Seeder pengguna dan siswa contoh pada riwayat sejak commit `5dd2be1` memuat pass
 2. Pasang dan verifikasi `git-filter-repo` dari sumber tepercaya bila disetujui; alat tersebut telah dipasang. Kerjakan hanya pada clone terisolasi, setelah perubahan remediasi siap dimasukkan ke riwayat publikasi.
 3. Inventarisasi semua branch, tag dan refs yang akan dipublikasikan. Batasi hasil ke refs yang disetujui. Terapkan pembersihan yang peka terhadap konteks pada setiap blob yang memuat penggunaan kredensial sebagai nilai, termasuk dokumentasi historis. Nilai lama juga dapat muncul sebagai kata umum atau nama field yang sah: penggantian global buta dapat merusak kode dan tidak boleh dilakukan. Jangan taruh nilai atau berkas aturan pengganti di repository, argumen, atau log.
 4. Hash commit yang ditulis ulang akan berubah. Periksa hubungan dan isi commit R1–R5, bandingkan source dan fitur, serta audit seluruh riwayat hasil termasuk branch/tag yang dipilih. Tinjau tiap kecocokan secara kontekstual; audit juga file environment, backup, unggahan dan data pribadi. Uji aplikasi dan suite regresi pada database terisolasi.
-5. Riwayat clone telah ditulis ulang dan pemeriksaan kontekstual kredensial lulus. Kandidat nomor identitas historis masih memerlukan konfirmasi privasi sebelum publikasi. Jangan gunakan force push, jangan timpa riwayat pada repository utama, dan jangan publikasikan bundle atau clone asli.
+5. Riwayat clone telah ditulis ulang dan pemeriksaan kontekstual kredensial lulus. Kandidat nomor identitas historis diganti secara spesifik dengan nilai sintetis; pencarian ulang pada seluruh referensi tidak menemukan nilai asli. Jangan gunakan force push, jangan timpa riwayat pada repository utama, dan jangan publikasikan bundle atau clone asli.
 
 ## Kondisi operasional
 
