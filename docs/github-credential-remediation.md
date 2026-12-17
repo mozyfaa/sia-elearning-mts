@@ -2,7 +2,7 @@
 
 ## Kondisi
 
-Pembaruan: rotasi dan penulisan ulang clone selesai; backup database dipulihkan terisolasi dan integritas diperiksa. Publikasi tetap ditunda selama kandidat data identitas historis dan sesi lama belum ditangani.
+Pembaruan: rotasi dan penulisan ulang clone selesai; backup database dipulihkan terisolasi dan integritas diperiksa. Publikasi tetap ditunda selama kandidat data identitas historis belum ditangani.
 
 Seeder pengguna dan siswa contoh pada riwayat sejak commit `5dd2be1` memuat password yang masih cocok dengan akun di database lokal. Pemeriksaan hanya-baca menemukan enam akun unik terdampak; daftar ID, email dan role disimpan di luar repository pada direktori backup lokal. Jangan masukkan daftar tersebut atau password ke Git. Kedua branch lokal `master` dan `codex/satu` mengandung commit tersebut. Pemeriksaan berbasis pola tidak membuktikan seluruh riwayat bebas data pribadi atau rahasia lain.
 
@@ -11,7 +11,7 @@ Seeder pengguna dan siswa contoh pada riwayat sejak commit `5dd2be1` memuat pass
 1. Verifikasi target database dan daftar enam akun, serta catat ID, role dan relasi sebelum perubahan. Buat backup database sesuai prosedur operator, tanpa memasukkannya ke Git.
 2. Dalam sesi lokal privat, gunakan password baru yang unik dan kuat untuk setiap akun, melalui input tersembunyi atau mekanisme reset aman. Jangan menaruhnya pada argumen perintah, source, log, atau chat; jangan gunakan password lama.
 3. Dalam transaksi, ubah hanya hash password akun yang telah diverifikasi. Pertahankan ID, role, status dan seluruh relasi; jangan menghapus akun atau data. Pastikan password lama tidak lagi cocok dan password baru cocok tanpa mencetak nilainya. Periksa kembali identitas dan relasi setelahnya.
-4. Rotasi juga setiap lingkungan lain yang mungkin memakai password yang sama. Rotasi enam akun telah dijalankan setelah backup dan persetujuan; validasi Laravel menolak password lama dan menerima password baru. Satu sesi database lama masih ada dan belum dihapus.
+4. Rotasi juga setiap lingkungan lain yang mungkin memakai password yang sama. Rotasi enam akun telah dijalankan setelah backup dan persetujuan; validasi Laravel menolak password lama dan menerima password baru. Satu sesi database lama dibuat kedaluwarsa tanpa menghapus baris.
 
 ## Pembersihan riwayat pada clone terisolasi
 
