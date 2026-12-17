@@ -24,3 +24,7 @@ Seeder pengguna dan siswa contoh pada riwayat sejak commit `5dd2be1` memuat pass
 ## Kondisi operasional
 
 Seeder demo hanya berjalan pada `local` atau `testing` dan memerlukan `DEMO_SEEDER_PASSWORD` lokal minimal 12 karakter. Seeder tidak memperbarui atribut akun yang telah ada; perubahan variabel tidak merotasi password akun lama. Gunakan database kosong terisolasi untuk data contoh.
+
+## Audit akhir clone
+
+Kandidat identitas pada seeder historis diganti dengan fixture sintetis secara spesifik di kedua riwayat. Audit memeriksa seluruh commit dan blob yang terjangkau, pola rahasia, file privat dan kandidat data identitas; ini tidak menjamin tidak ada data sensitif yang terlewat. Branch `codex/satu` juga mendapat guard seeder dan pembaruan lockfile. Audit npm dan Composer tidak melaporkan advisory pada lockfile yang diperbarui. Publikasi belum dilakukan; gunakan repository PRIVATE setelah pemeriksaan pemilik.
