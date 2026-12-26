@@ -1,7 +1,7 @@
-@props(['title', 'breadcrumbs' => []])
+@props(['title', 'subtitle' => null, 'breadcrumbs' => []])
 
 <div class="page-heading mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div>
+    <div class="min-w-0">
         @if(!empty($breadcrumbs))
             <nav class="mb-1 flex items-center gap-1.5 text-sm text-muted" aria-label="Jejak navigasi">
                 <a href="{{ route('dashboard') }}" class="hover:text-primary transition flex items-center gap-1">
@@ -21,10 +21,13 @@
         <h1 class="text-2xl font-bold md:text-3xl text-ink tracking-tight">
             {{ $title }}
         </h1>
+        @if($subtitle)
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ $subtitle }}</p>
+        @endif
     </div>
 
     @if(isset($actions) && $actions->isNotEmpty())
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
             {{ $actions }}
         </div>
     @endif

@@ -1,5 +1,7 @@
 @php
     $school = \App\Models\SchoolProfile::first() ?? new \App\Models\SchoolProfile(['name' => 'Madrasah']);
+    $telHref = is_string($school->phone) ? preg_replace('/[^0-9+]/', '', $school->phone) : '';
+    $validEmail = is_string($school->email) && filter_var(trim($school->email), FILTER_VALIDATE_EMAIL) ? trim($school->email) : null;
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -40,15 +42,26 @@
                 <x-icon name="calendar" class="size-3.5 text-accent" />
                 <x-hijri-date />
             </div>
-            <div class="flex items-center gap-4 text-white/70">
-                <span class="flex items-center gap-1">
-                    <x-icon name="clock" class="size-3.5" />
-                    {{ $school->service_hours }}
-                </span>
-                <span class="flex items-center gap-1">
-                    <x-icon name="phone" class="size-3.5" />
-                    {{ $school->phone }}
-                </span>
+            <div class="flex items-center gap-4 text-white/80">
+                @if($school->service_hours)
+                    <span class="flex items-center gap-1.5">
+                        <x-icon name="clock" class="size-3.5 text-white/70" />
+                        <span>{{ $school->service_hours }}</span>
+                    </span>
+                @endif
+                @if($school->phone)
+                    @if($telHref !== '')
+                        <a href="tel:{{ $telHref }}" class="flex items-center gap-1.5 text-white/85 transition hover:text-white">
+                            <x-icon name="phone" class="size-3.5 text-white/70" />
+                            <span class="tabular-nums">{{ $school->phone }}</span>
+                        </a>
+                    @else
+                        <span class="flex items-center gap-1.5">
+                            <x-icon name="phone" class="size-3.5 text-white/70" />
+                            <span class="tabular-nums">{{ $school->phone }}</span>
+                        </span>
+                    @endif
+                @endif
             </div>
         </div>
     </div>
@@ -58,14 +71,14 @@
         <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
             <div class="flex h-16 items-center justify-between">
                 <!-- Brand Logo & Name -->
-                <a href="{{ route('home') }}" class="flex items-center gap-3 min-w-0 lg:max-w-xs xl:max-w-sm">
-                    <x-school-logo class="size-10 bg-white/10 p-1" :school="$school" />
-                    <div class="truncate">
-                        <span class="block text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">
+                <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 lg:max-w-xs xl:max-w-sm">
+                    <x-school-logo :school="$school" :framed="true" class="size-10" />
+                    <div class="min-w-0">
+                        <span class="block truncate text-sm font-extrabold leading-tight tracking-tight text-white sm:text-base">
                             {{ $school->name }}
                         </span>
-                        <span class="block text-[11px] text-white/75 font-medium tracking-wide">
-                            Madrasah Tsanawiyah Unggul
+                        <span class="block truncate text-[11px] font-medium tracking-wide text-white/80">
+                            {{ $school->npsn ? 'NPSN ' . $school->npsn : 'Madrasah Tsanawiyah' }}
                         </span>
                     </div>
                 </a>
@@ -170,52 +183,66 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <!-- Col 1: Identitas -->
                 <div>
-                    <div class="flex items-center gap-3 mb-4">
-                        <x-school-logo class="size-10 bg-white/10 p-1" :school="$school" />
-                        <div>
-                            <h3 class="text-lg font-bold text-white">{{ $school->name }}</h3>
-                            <span class="text-xs text-white/80">Akreditasi: {{ $school->accreditation }}</span>
+                    <div class="mb-4 flex items-center gap-3">
+                        <x-school-logo :school="$school" :framed="true" class="size-11" />
+                        <div class="min-w-0">
+                            <h3 class="text-base font-bold leading-snug text-white sm:text-lg">{{ $school->name }}</h3>
+                            @if($school->accreditation || $school->npsn)
+                                <p class="mt-0.5 text-xs text-white/80">
+                                    @if($school->accreditation)Akreditasi {{ $school->accreditation }}@endif
+                                    @if($school->accreditation && $school->npsn) · @endif
+                                    @if($school->npsn)NPSN {{ $school->npsn }}@endif
+                                </p>
+                            @endif
                         </div>
                     </div>
-                    <p class="text-sm text-white/80 leading-relaxed mb-4">
-                        {{ $school->address }}
+                    <p class="mb-4 text-sm leading-relaxed text-white/85">
+                        {{ $school->address ?: 'Alamat madrasah belum tersedia.' }}
                     </p>
-                    <p class="text-xs text-white/60">
-                        Mendidik santri berilmu amaliyah, beramal ilmiah, dan berakhlakul karimah.
+                    <p class="text-xs leading-relaxed text-white/70">
+                        Portal resmi Sistem Informasi Akademik (SIA) &amp; PPDB Online Madrasah.
                     </p>
                 </div>
 
                 <!-- Col 2: Kontak & Jam Layanan -->
                 <div>
-                    <h4 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                    <h4 class="mb-4 flex items-center gap-2 text-base font-bold text-white">
                         <x-icon name="phone" class="size-4 text-accent" />
-                        <span>Kontak & Layanan</span>
+                        <span>Kontak &amp; Layanan</span>
                     </h4>
-                    <ul class="space-y-2.5 text-sm text-white/85">
-                        <li class="flex items-start gap-2">
-                            <x-icon name="envelope" class="size-4 text-white/60 shrink-0 mt-0.5" />
-                            <span>{{ $school->email }}</span>
+                    <ul class="space-y-2.5 text-sm text-white/90">
+                        <li class="flex items-start gap-2.5">
+                            <x-icon name="envelope" class="mt-0.5 size-4 shrink-0 text-white/70" />
+                            @if($validEmail)
+                                <a href="mailto:{{ $validEmail }}" class="min-h-0 break-all transition hover:text-white hover:underline">{{ $validEmail }}</a>
+                            @else
+                                <span>{{ $school->email ?: 'Belum tersedia' }}</span>
+                            @endif
                         </li>
-                        <li class="flex items-start gap-2">
-                            <x-icon name="phone" class="size-4 text-white/60 shrink-0 mt-0.5" />
-                            <span>{{ $school->phone }}</span>
+                        <li class="flex items-start gap-2.5">
+                            <x-icon name="phone" class="mt-0.5 size-4 shrink-0 text-white/70" />
+                            @if($telHref !== '')
+                                <a href="tel:{{ $telHref }}" class="min-h-0 tabular-nums transition hover:text-white hover:underline">{{ $school->phone }}</a>
+                            @else
+                                <span>{{ $school->phone ?: 'Belum tersedia' }}</span>
+                            @endif
                         </li>
-                        <li class="flex items-start gap-2">
-                            <x-icon name="clock" class="size-4 text-white/60 shrink-0 mt-0.5" />
-                            <span>{{ $school->service_hours }}</span>
+                        <li class="flex items-start gap-2.5">
+                            <x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-white/70" />
+                            <span>{{ $school->service_hours ?: 'Belum tersedia' }}</span>
                         </li>
                     </ul>
                 </div>
 
                 <!-- Col 3: Tautan Cepat & Media Sosial -->
                 <div>
-                    <h4 class="text-base font-bold text-white mb-4">Tautan Cepat</h4>
-                    <ul class="space-y-2 text-sm text-white/85 mb-6">
-                        <li><a href="{{ route('home') }}" class="hover:text-accent transition">Beranda Utama</a></li>
-                        <li><a href="{{ route('profile.school') }}" class="hover:text-accent transition">Profil & Visi Misi</a></li>
-                        <li><a href="{{ route('news.index') }}" class="hover:text-accent transition">Berita & Informasi Madrasah</a></li>
-                        <li><a href="{{ route('ppdb.info') }}" class="hover:text-accent transition">Informasi PPDB Online</a></li>
-                        <li><a href="{{ route('ppdb.register') }}" class="hover:text-accent transition font-semibold text-accent">Formulir Pendaftaran Siswa Baru</a></li>
+                    <h4 class="mb-4 text-base font-bold text-white">Tautan Cepat</h4>
+                    <ul class="mb-6 space-y-1 text-sm text-white/90">
+                        <li><a href="{{ route('home') }}" class="transition hover:text-white hover:underline">Beranda Utama</a></li>
+                        <li><a href="{{ route('profile.school') }}" class="transition hover:text-white hover:underline">Profil &amp; Visi Misi</a></li>
+                        <li><a href="{{ route('news.index') }}" class="transition hover:text-white hover:underline">Berita &amp; Informasi Madrasah</a></li>
+                        <li><a href="{{ route('ppdb.info') }}" class="transition hover:text-white hover:underline">Informasi PPDB Online</a></li>
+                        <li><a href="{{ route('ppdb.register') }}" class="font-semibold text-white underline decoration-accent decoration-2 underline-offset-4 transition hover:text-secondary">Formulir Pendaftaran Siswa Baru</a></li>
                     </ul>
 
                     @if(!empty($school->social_links))
