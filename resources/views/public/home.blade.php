@@ -61,23 +61,25 @@
 
     <section class="bg-secondary py-12 md:py-20" aria-labelledby="statistik-title">
         <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
-                <h2 id="statistik-title" class="text-xl font-bold md:text-2xl">Madrasah dalam Angka</h2>
-                @if($school->accreditation)<span class="badge-success bg-white ring-1 ring-primary/20">Akreditasi {{ $school->accreditation }}</span>@endif
+            <div data-reveal>
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+                    <h2 id="statistik-title" class="text-xl font-bold md:text-2xl">Madrasah dalam Angka</h2>
+                    @if($school->accreditation)<span class="badge-success bg-white ring-1 ring-primary/20">Akreditasi {{ $school->accreditation }}</span>@endif
+                </div>
+                <p class="mb-6 text-sm text-muted">Rombel dan pendaftar dihitung untuk {{ $academicYear ? 'tahun ajaran '.$academicYear->name : 'tahun ajaran aktif yang belum ditetapkan' }}.</p>
             </div>
-            <p class="mb-6 text-sm text-muted">Rombel dan pendaftar dihitung untuk {{ $academicYear ? 'tahun ajaran '.$academicYear->name : 'tahun ajaran aktif yang belum ditetapkan' }}.</p>
             <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <x-stat-card label="Siswa Aktif" color="primary" :value="$stats['students']" icon="users" />
-                <x-stat-card label="Guru" color="info" :value="$stats['teachers']" icon="academic-cap" />
-                <x-stat-card label="Rombel" color="info" :value="$stats['classrooms']" icon="building-library" />
-                <x-stat-card label="Pendaftar PPDB" color="accent" :value="$stats['ppdb_applicants']" icon="document-check" />
+                <x-stat-card data-reveal data-reveal-delay="0" label="Siswa Aktif" color="primary" :value="$stats['students']" icon="users" />
+                <x-stat-card data-reveal data-reveal-delay="60" label="Guru" color="info" :value="$stats['teachers']" icon="academic-cap" />
+                <x-stat-card data-reveal data-reveal-delay="120" label="Rombel" color="info" :value="$stats['classrooms']" icon="building-library" />
+                <x-stat-card data-reveal data-reveal-delay="180" label="Pendaftar PPDB" color="accent" :value="$stats['ppdb_applicants']" icon="document-check" />
             </div>
         </div>
     </section>
 
     <section class="bg-surface py-12 md:py-20" aria-labelledby="sambutan-title">
         <div class="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 sm:px-6 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-10 lg:px-8">
-            <div class="card overflow-hidden p-5 text-center">
+            <div data-reveal class="card overflow-hidden p-5 text-center">
                 @if($hasHeadmasterPhoto)
                     <img src="{{ asset('storage/'.$school->headmaster_photo) }}" alt="{{ $school->headmaster_name ?: 'Kepala Madrasah' }}" loading="lazy" class="mx-auto aspect-square w-full max-w-64 rounded-xl object-cover">
                 @else
@@ -90,7 +92,7 @@
                 <p class="mt-0.5 text-sm font-medium text-primary">Kepala Madrasah</p>
                 <p class="mt-2 border-t border-line pt-2.5 text-xs text-muted">{{ $school->official_name ?: $school->name }}</p>
             </div>
-            <div class="card min-w-0">
+            <div data-reveal data-reveal-delay="80" class="card min-w-0">
                 <p class="mb-2 text-xs font-bold uppercase tracking-wider text-primary">Sambutan Kepala Madrasah</p>
                 <h2 id="sambutan-title" class="text-xl font-bold text-ink md:text-2xl">Assalamu'alaikum Warahmatullahi Wabarakatuh</h2>
                 @if($school->welcome_message)
@@ -108,7 +110,7 @@
 
     <section class="bg-secondary py-12 md:py-20" aria-labelledby="alur-ppdb-title">
         <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div data-reveal class="mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 id="alur-ppdb-title" class="text-xl font-bold md:text-2xl">Alur PPDB</h2>
                     <p class="mt-1 text-sm text-muted">Empat langkah pendaftaran peserta didik baru secara daring dan terverifikasi.</p>
@@ -117,7 +119,7 @@
             </div>
             <ol class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($ppdbSteps as [$stepTitle, $stepDesc])
-                    <li class="flex flex-col rounded-2xl border border-primary/10 bg-white p-5 shadow-card">
+                    <li data-reveal data-reveal-delay="{{ $loop->index * 60 }}" class="flex flex-col rounded-2xl border border-primary/10 bg-white p-5 shadow-card">
                         <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-white">{{ $loop->iteration }}</span>
                         <h3 class="mt-4 text-base font-bold text-ink">{{ $stepTitle }}</h3>
                         <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ $stepDesc }}</p>
@@ -125,7 +127,7 @@
                 @endforeach
             </ol>
             @if($school->ppdb_flow)
-                <div class="card border-primary/15">
+                <div data-reveal data-reveal-delay="120" class="card border-primary/15">
                     <h3 class="mb-3 flex items-center gap-2 text-base font-bold text-primary-dark">
                         <x-icon name="document-check" class="size-5 shrink-0 text-primary" />
                         <span>Rincian Tahapan Pendaftaran</span>
@@ -137,14 +139,16 @@
                     </div>
                 </div>
             @else
-                <x-empty-state icon="document-check" title="Alur pendaftaran belum tersedia" description="Silakan pantau informasi PPDB atau hubungi madrasah." actionLabel="Lihat Panduan PPDB" :actionUrl="route('ppdb.info')" />
+                <div data-reveal data-reveal-delay="120">
+                    <x-empty-state icon="document-check" title="Alur pendaftaran belum tersedia" description="Silakan pantau informasi PPDB atau hubungi madrasah." actionLabel="Lihat Panduan PPDB" :actionUrl="route('ppdb.info')" />
+                </div>
             @endif
         </div>
     </section>
 
     <section class="bg-surface py-12 md:py-20" aria-labelledby="berita-title">
         <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div data-reveal class="mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 id="berita-title" class="text-xl font-bold md:text-2xl">Berita Terbaru</h2>
                     <p class="mt-1 text-sm text-muted">Pengumuman resmi, agenda, dan kabar kegiatan terbaru madrasah.</p>
@@ -153,9 +157,11 @@
             </div>
             <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @forelse($latestNews as $news)
-                    @include('public.partials.news-card')
+                    <div data-reveal data-reveal-delay="{{ ($loop->index % 3) * 60 }}" class="grid min-w-0">
+                        @include('public.partials.news-card')
+                    </div>
                 @empty
-                    <div class="col-span-full">
+                    <div data-reveal class="col-span-full">
                         <x-empty-state icon="newspaper" title="Belum ada berita" description="Berita dan pengumuman resmi madrasah akan ditampilkan di sini." actionLabel="Buka Halaman Berita" :actionUrl="route('news.index')" />
                     </div>
                 @endforelse
@@ -165,18 +171,18 @@
 
     <section class="bg-secondary py-12 md:py-20" aria-labelledby="galeri-title">
         <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div class="mb-6">
+            <div data-reveal class="mb-6">
                 <h2 id="galeri-title" class="text-xl font-bold md:text-2xl">Galeri Kegiatan</h2>
                 <p class="mt-1 text-sm text-muted">Dokumentasi kegiatan belajar, keagamaan, dan prestasi peserta didik.</p>
             </div>
             <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
                 @forelse($gallery as $item)
-                    <figure class="card min-w-0 p-2.5">
+                    <figure data-reveal data-reveal-delay="{{ ($loop->index % 4) * 60 }}" class="card min-w-0 p-2.5">
                         <img src="{{ asset('storage/'.$item->image) }}" alt="{{ $item->title }}" loading="lazy" class="aspect-square w-full rounded-xl bg-surface object-cover">
                         <figcaption class="mt-2.5 px-1 text-sm font-medium text-ink">{{ $item->title }}</figcaption>
                     </figure>
                 @empty
-                    <div class="col-span-full">
+                    <div data-reveal class="col-span-full">
                         <x-empty-state icon="photo" title="Galeri kegiatan sedang diperbarui" description="Dokumentasi kegiatan madrasah akan tampil di sini setelah dipublikasikan pengelola." actionLabel="Lihat Profil Madrasah" :actionUrl="route('profile.school')" />
                     </div>
                 @endforelse
@@ -186,12 +192,12 @@
 
     <section class="bg-surface py-12 md:py-20" aria-labelledby="kontak-title">
         <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div class="mb-6">
+            <div data-reveal class="mb-6">
                 <h2 id="kontak-title" class="text-xl font-bold md:text-2xl">Kontak &amp; Layanan</h2>
                 <p class="mt-1 text-sm text-muted">Hubungi atau kunjungi madrasah pada jam pelayanan berikut.</p>
             </div>
             <div class="grid items-stretch gap-5 md:grid-cols-3">
-                <article class="card flex min-w-0 flex-col justify-between gap-5">
+                <article data-reveal data-reveal-delay="0" class="card flex min-w-0 flex-col justify-between gap-5">
                     <div>
                         <div class="mb-4 flex size-11 items-center justify-center rounded-xl border border-primary/15 bg-secondary text-primary-dark">
                             <x-icon name="map-pin" class="size-5" />
@@ -207,7 +213,7 @@
                     @endif
                 </article>
 
-                <article class="card flex min-w-0 flex-col justify-between gap-5">
+                <article data-reveal data-reveal-delay="60" class="card flex min-w-0 flex-col justify-between gap-5">
                     <div>
                         <div class="mb-4 flex size-11 items-center justify-center rounded-xl border border-primary/15 bg-secondary text-primary-dark">
                             <x-icon name="phone" class="size-5" />
@@ -238,7 +244,7 @@
                     </div>
                 </article>
 
-                <article class="card flex min-w-0 flex-col justify-between gap-5">
+                <article data-reveal data-reveal-delay="120" class="card flex min-w-0 flex-col justify-between gap-5">
                     <div>
                         <div class="mb-4 flex size-11 items-center justify-center rounded-xl border border-primary/15 bg-secondary text-primary-dark">
                             <x-icon name="clock" class="size-5" />

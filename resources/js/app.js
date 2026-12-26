@@ -1,6 +1,7 @@
 import './page-loader';
 import './sidebar-scroll';
 import './dashboard-charts';
+import './scroll-reveal';
 import Alpine from 'alpinejs';
 
 Alpine.data('ppdbExam', (questions, answerUrl, submitUrl, remaining) => ({
